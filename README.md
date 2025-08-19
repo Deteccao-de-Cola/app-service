@@ -32,24 +32,6 @@ php artisan key:generate
 php artisan serve
 ```
 
-
-## ⚙️ Instalação Frontend
-```bash
-cd ./front
-```
-
-Se o angular não estiver instalado rode
-```bash
-npm install -g @angular/cli@15.2.4
-```
-
-```bash
-npm install --legacy-peer-deps
-ng s --configuration=development
-```
-
-
-Obs: Lembre o .env do backend deve estar apontando tambem para o banco de dados correto. 
 ## ⚙️ Banco de dados
 Rode direto
 ```bash
