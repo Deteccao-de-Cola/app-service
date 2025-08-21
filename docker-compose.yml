@@ -6,7 +6,7 @@ services:
     ports:
       - 8080:80
     volumes:
-      - ./backend:/var/www/tcc-cola
+      - ./src:/var/www/tcc-cola
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
     networks:
       - tcc-cola-network
@@ -14,7 +14,7 @@ services:
       - tcc-cola-back
 
   tcc-cola-back:
-    build: ./backend
+    build: ./src
     container_name: tcc-cola-back
     restart: unless-stopped
     tty: true
@@ -28,7 +28,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
     working_dir: /var/www/tcc-cola
     volumes:
-      - ./backend:/var/www/tcc-cola
+      - ./src:/var/www/tcc-cola
       - ./php/local.ini:/usr/local/etc/php/conf.d/local.ini
     networks:
       - tcc-cola-network
