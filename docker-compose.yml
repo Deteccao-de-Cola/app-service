@@ -14,7 +14,7 @@ services:
       - tcc-cola-back
 
   tcc-cola-back:
-    build: ./src
+    build: .
     container_name: tcc-cola-back
     restart: unless-stopped
     tty: true
@@ -69,8 +69,8 @@ services:
 
 networks:
   tcc-cola-network:
-    driver: bridge
-
+    external: true
+    
 volumes:
   dbdata:
     driver: local

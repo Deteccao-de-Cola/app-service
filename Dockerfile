@@ -32,17 +32,18 @@ RUN docker-php-ext-install mysqli
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
 # Add user for laravel application
-RUN groupadd -g 1000 www
-RUN useradd -u 1000 -ms /bin/bash -g www www
 
+RUN mkdir -p storage/logs storage/app storage/framework/cache \
+    storage/framework/sessions storage/framework/views bootstrap/cache \
 
-WORKDIR /var/www/tcc-cola
-# RUN su composer install --optimize-autoloader --no-dev
-# RUN php artisan config:cache
-# RUN php artisan event:cache
-# RUN php artisan route:cache
-# RUN php artisan view:cache
+RUN touch storage/logs/laravel.log
 
+# Corrige permissões para www-data (que já existe na imagem php-fpm)
+RUN chown -R www-data:www-data storage bootstrap/cache
+RUN chmod -R 775 storage bootstrap/cache
 
 EXPOSE 9000
+
+USER www-data
+
 CMD ["php-fpm"]
