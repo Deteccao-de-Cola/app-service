@@ -2,6 +2,12 @@ Bem-vindo(a) ao repositório do **deteccao-cola-tcc**! Este projeto foi iniciado
 
 
 # Rodar pelo docker 
+
+```bash
+docker network create tcc-cola-network
+```
+
+
 ```bash
   docker-compose up --build
 ```
