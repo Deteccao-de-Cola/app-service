@@ -24,18 +24,13 @@ final class QUESTAOFactory extends Factory
     *
     * @return array
     */
-
     public function definition(): array
     {
-
-
         return [
-            'nomeQuestao' => fake()->text,
-            'descricaoQuestao' => fake()->text,
-            'opcaoCorreta' => null,
-            'idBanca' => (\App\Models\BANCA::inRandomOrder()->first()->idBanca == null) ?
-                            \App\Models\BANCA::factory()->create()->idBanca :
-                            \App\Models\BANCA::inRandomOrder()->first()->idBanca,
+            'nome' => fake()->optional()->word,
+            'descricao' => fake()->optional()->text,
+            'opcaoCorreta' => fake()->optional()->randomNumber(),
+            'idProva' => \App\Models\PROVA::factory(),
         ];
     }
 }

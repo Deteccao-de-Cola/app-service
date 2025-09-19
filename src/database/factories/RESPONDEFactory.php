@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Models\Responde;
+use App\Models\RESPONDE;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\Responde>
+ * @extends Factory<\App\Models\RESPONDE>
  */
-final class RespondeFactory extends Factory
+final class RESPONDEFactory extends Factory
 {
     /**
     * The name of the factory's corresponding model.
     *
     * @var string
     */
-    protected $model = Responde::class;
+    protected $model = RESPONDE::class;
 
     /**
     * Define the model's default state.
@@ -27,11 +27,10 @@ final class RespondeFactory extends Factory
     public function definition(): array
     {
         return [
-            'idAluno' => \App\Models\ALUNO::factory(),
+            'cpf' => \App\Models\User::factory(),
             'idQuestao' => \App\Models\QUESTAO::factory(),
-            'resposta' => fake()->optional()->text,
-            'dataHora' => fake()->optional()->dateTime(),
-            'idUser' => fake()->optional()->randomNumber(),
+            'resposta' => fake()->optional()->randomNumber(),
+            'dataHoraResposta' => fake()->optional()->date(),
         ];
     }
 }

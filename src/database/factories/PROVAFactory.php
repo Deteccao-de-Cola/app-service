@@ -27,9 +27,11 @@ final class PROVAFactory extends Factory
     public function definition(): array
     {
         return [
-            'nomeProva' => fake()->lexify('prova-????????????????'),
-            'descricaoProva' => fake()->paragraph(),
-            'dataAplicacao' => fake()->dateTime(),
+            'titulo' => fake()->word,
+            'tempoMaximo' => fake()->optional()->randomNumber(),
+            'dataHoraAplicacao' => fake()->optional()->date(),
+            'dataHoraInicio' => fake()->optional()->dateTime(),
+            'dataHoraFim' => fake()->optional()->dateTime(),
         ];
     }
 }

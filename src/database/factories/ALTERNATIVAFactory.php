@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Models\ALUNO;
+use App\Models\ALTERNATIVA;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\ALUNO>
+ * @extends Factory<\App\Models\ALTERNATIVA>
  */
-final class ALUNOFactory extends Factory
+final class ALTERNATIVAFactory extends Factory
 {
     /**
     * The name of the factory's corresponding model.
     *
     * @var string
     */
-    protected $model = ALUNO::class;
+    protected $model = ALTERNATIVA::class;
 
     /**
     * Define the model's default state.
@@ -27,9 +27,8 @@ final class ALUNOFactory extends Factory
     public function definition(): array
     {
         return [
-            'idAluno' => fake()->randomNumber(),
-            'metasEObjetivos' => fake()->optional()->text,
-            'idUser' => \App\Models\User::factory(),
+            'descricao' => fake()->optional()->text,
+            'idQuestao' => \App\Models\QUESTAO::factory(),
         ];
     }
 }
