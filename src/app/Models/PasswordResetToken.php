@@ -14,13 +14,13 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property string $email
  * @property string $token
- * @property Carbon|null $createdat
+ * @property Carbon|null $created_at
  *
  * @package App\Models
  */
 class PasswordResetToken extends Model
 {
-    protected $table = 'passwordresettokens';
+    protected $table = 'password_reset_tokens';
     protected $primaryKey = 'email';
     public $incrementing = false;
     public $timestamps = false;

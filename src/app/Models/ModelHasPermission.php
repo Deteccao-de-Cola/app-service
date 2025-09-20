@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Class ModelHasPermission
  *
- * @property int $permissionid
- * @property string $modeltype
- * @property int $modelid
+ * @property int $permission_id
+ * @property string $model_type
+ * @property int $model_id
  *
  * @property Permission $permission
  *
@@ -21,13 +21,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ModelHasPermission extends Model
 {
-    protected $table = 'modelhaspermissions';
+    protected $table = 'model_has_permissions';
     public $incrementing = false;
     public $timestamps = false;
 
     protected $casts = [
-        'permissionid' => 'int',
-        'modelid' => 'int'
+        'permission_id' => 'int',
+        'model_id' => 'int'
     ];
 
     public function permission()

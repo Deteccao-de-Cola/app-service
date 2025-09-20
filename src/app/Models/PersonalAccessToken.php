@@ -13,26 +13,26 @@ use Illuminate\Database\Eloquent\Model;
  * Class PersonalAccessToken
  *
  * @property int $id
- * @property string $tokenabletype
- * @property int $tokenableid
+ * @property string $tokenable_type
+ * @property int $tokenable_id
  * @property string $name
  * @property string $token
  * @property string|null $abilities
- * @property Carbon|null $lastusedat
- * @property Carbon|null $expiresat
- * @property Carbon|null $createdat
- * @property Carbon|null $updatedat
+ * @property Carbon|null $last_used_at
+ * @property Carbon|null $expires_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  *
  * @package App\Models
  */
 class PersonalAccessToken extends Model
 {
-    protected $table = 'personalaccesstokens';
+    protected $table = 'personal_access_tokens';
 
     protected $casts = [
-        'tokenableid' => 'int',
-        'lastusedat' => 'datetime',
-        'expiresat' => 'datetime'
+        'tokenable_id' => 'int',
+        'last_used_at' => 'datetime',
+        'expires_at' => 'datetime'
     ];
 
     protected $hidden = [
@@ -40,12 +40,12 @@ class PersonalAccessToken extends Model
     ];
 
     protected $fillable = [
-        'tokenabletype',
-        'tokenableid',
+        'tokenable_type',
+        'tokenable_id',
         'name',
         'token',
         'abilities',
-        'lastusedat',
-        'expiresat'
+        'last_used_at',
+        'expires_at'
     ];
 }

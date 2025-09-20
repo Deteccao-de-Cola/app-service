@@ -1,98 +1,74 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\DB;
-use Laravel\Sanctum\HasApiTokens;
-use Spatie\Permission\Traits\HasRoles;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 
-class User extends Authenticatable implements MustVerifyEmail
+/**
+ * Class User
+ *
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property Carbon|null $email_verified_at
+ * @property string $password
+ * @property string|null $remember_token
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property string|null $apelido
+ * @property int|null $cpf
+ * @property Carbon|null $dataNascimento
+ * @property float|null $status
+ * @property string|null $lastIpAddress
+ * @property string|null $fotoPerfil
+ * @property int|null $telefone
+ * @property string|null $schoolSufix
+ *
+ * @property Collection|RESPONDE[] $r_e_s_p_o_n_d_e_s
+ *
+ * @package App\Models
+ */
+class User extends Model
 {
-    use HasApiTokens;
-    use HasFactory;
-    use Notifiable;
-    use HasRoles;
+    protected $table = 'users';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'cpf' => 'int',
+        'dataNascimento' => 'datetime',
+        'status' => 'float',
+        'telefone' => 'int'
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token'
+    ];
+
     protected $fillable = [
         'name',
         'email',
-        'created_at',
-        'updated_at',
+        'email_verified_at',
+        'password',
+        'remember_token',
         'apelido',
         'cpf',
         'dataNascimento',
         'status',
         'lastIpAddress',
         'fotoPerfil',
-        'password',
         'telefone',
         'schoolSufix'
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
-
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
-    protected $casts = [
-        'email_verified_at' => 'datetime',
-    ];
-
-    protected $dates = [
-        'email_verified_at',
-        'created_at',
-        'updated_at',
-        'dataNascimento',
-    ];
-
-    // public function profile()
-    // {
-    //     return $this->hasOne(Professor::class);
-    // }
-    public static function schoolUser($user)
+    public function r_e_s_p_o_n_d_e_s()
     {
-        $query = DB::table('users')
-        ->select('schoolSufix')
-        ->where('schoolSufix', 'IS NOT', null);
-        if ($user && $user->hasRole('client')) {
-            $query->where("schoolSufix", "=", $user->schoolSufix);
-        }
-        $data = $query->get()
-        ->pluck('schoolSufix');
-        return $data;
-    }
-
-    public function professor()
-    {
-        return $this->hasOne(PROFESSOR::class, 'idUser');
-    }
-
-    public function aluno()
-    {
-        return $this->hasOne(ALUNO::class, 'idUser');
-    }
-
-    public function address()
-    {
-        return $this->hasOne(Address::class, 'user_id');
+        return $this->hasMany(RESPONDE::class, 'cpf', 'cpf');
     }
 }

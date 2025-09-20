@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Created by Reliese Model.
- */
+* Created by Reliese Model.
+*/
 
 namespace App\Models;
 
@@ -11,12 +11,12 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Class RESPONDE
- * 
+ *
  * @property int $cpf
  * @property int $idQuestao
  * @property int|null $resposta
  * @property Carbon|null $dataHoraResposta
- * 
+ *
  * @property QUESTAO $questao
  * @property User $user
  *
@@ -24,29 +24,29 @@ use Illuminate\Database\Eloquent\Model;
  */
 class RESPONDE extends Model
 {
-	protected $table = 'RESPONDE';
-	public $incrementing = false;
-	public $timestamps = false;
+    protected $table = 'RESPONDE';
+    public $incrementing = false;
+    public $timestamps = false;
 
-	protected $casts = [
-		'cpf' => 'int',
-		'idQuestao' => 'int',
-		'resposta' => 'int',
-		'dataHoraResposta' => 'datetime'
-	];
+    protected $casts = [
+        'cpf' => 'int',
+        'idQuestao' => 'int',
+        'resposta' => 'int',
+        'dataHoraResposta' => 'datetime'
+    ];
 
-	protected $fillable = [
-		'resposta',
-		'dataHoraResposta'
-	];
+    protected $fillable = [
+        'resposta',
+        'dataHoraResposta'
+    ];
 
-	public function questao()
-	{
-		return $this->belongsTo(QUESTAO::class, 'idQuestao');
-	}
+    public function questao()
+    {
+        return $this->belongsTo(QUESTAO::class, 'idQuestao');
+    }
 
-	public function user()
-	{
-		return $this->belongsTo(User::class, 'cpf', 'cpf');
-	}
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'cpf', 'cpf');
+    }
 }

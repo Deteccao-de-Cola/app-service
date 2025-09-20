@@ -11,13 +11,13 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Class QUESTAO
- * 
+ *
  * @property int $idQuestao
  * @property string|null $nome
  * @property string|null $descricao
  * @property int|null $opcaoCorreta
  * @property int|null $idProva
- * 
+ *
  * @property PROVA|null $prova
  * @property Collection|ALTERNATIVA[] $alternativas
  * @property Collection|RESPONDE[] $responde
@@ -26,34 +26,34 @@ use Illuminate\Database\Eloquent\Model;
  */
 class QUESTAO extends Model
 {
-	protected $table = 'QUESTAO';
-	protected $primaryKey = 'idQuestao';
-	public $timestamps = false;
+    protected $table = 'QUESTAO';
+    protected $primaryKey = 'idQuestao';
+    public $timestamps = false;
 
-	protected $casts = [
-		'opcaoCorreta' => 'int',
-		'idProva' => 'int'
-	];
+    protected $casts = [
+        'opcaoCorreta' => 'int',
+        'idProva' => 'int'
+    ];
 
-	protected $fillable = [
-		'nome',
-		'descricao',
-		'opcaoCorreta',
-		'idProva'
-	];
+    protected $fillable = [
+        'nome',
+        'descricao',
+        'opcaoCorreta',
+        'idProva'
+    ];
 
-	public function prova()
-	{
-		return $this->belongsTo(PROVA::class, 'idProva');
-	}
+    public function prova()
+    {
+        return $this->belongsTo(PROVA::class, 'idProva');
+    }
 
-	public function alternativas()
-	{
-		return $this->hasMany(ALTERNATIVA::class, 'idQuestao');
-	}
+    public function alternativas()
+    {
+        return $this->hasMany(ALTERNATIVA::class, 'idQuestao');
+    }
 
-	public function responde()
-	{
-		return $this->hasMany(RESPONDE::class, 'idQuestao');
-	}
+    public function responde()
+    {
+        return $this->hasMany(RESPONDE::class, 'idQuestao');
+    }
 }

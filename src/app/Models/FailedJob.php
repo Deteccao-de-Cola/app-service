@@ -18,17 +18,17 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $queue
  * @property string $payload
  * @property string $exception
- * @property Carbon $failedat
+ * @property Carbon $failed_at
  *
  * @package App\Models
  */
 class FailedJob extends Model
 {
-    protected $table = 'failedjobs';
+    protected $table = 'failed_jobs';
     public $timestamps = false;
 
     protected $casts = [
-        'failedat' => 'datetime'
+        'failed_at' => 'datetime'
     ];
 
     protected $fillable = [
@@ -37,6 +37,6 @@ class FailedJob extends Model
         'queue',
         'payload',
         'exception',
-        'failedat'
+        'failed_at'
     ];
 }

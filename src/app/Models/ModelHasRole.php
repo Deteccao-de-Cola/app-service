@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Class ModelHasRole
  *
- * @property int $roleid
- * @property string $modeltype
- * @property int $modelid
+ * @property int $role_id
+ * @property string $model_type
+ * @property int $model_id
  *
  * @property Role $role
  *
@@ -21,13 +21,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ModelHasRole extends Model
 {
-    protected $table = 'modelhasroles';
+    protected $table = 'model_has_roles';
     public $incrementing = false;
     public $timestamps = false;
 
     protected $casts = [
-        'roleid' => 'int',
-        'modelid' => 'int'
+        'role_id' => 'int',
+        'model_id' => 'int'
     ];
 
     public function role()
