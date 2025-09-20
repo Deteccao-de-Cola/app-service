@@ -49,7 +49,7 @@ class Helper
     public static function convertQueryBuilderPaginationToEloquent($data)
     {
         $converted_data = [];
-        
+
         $converted_data['links'] = [];
         $converted_data['links']['first']    = $data->first_page_url;
         $converted_data['links']['last']     = $data['last_page_url'];
