@@ -31,10 +31,10 @@ jobs:
             ${{ runner.os }}-php-
 
       - name: Install Composer dependencies
-        run: cd backend && composer install --prefer-dist --no-progress
+        run: cd src && composer install --prefer-dist --no-progress
 
       - name: Check code formatting (PHP CS Fixer)
-        run: backend/vendor/bin/php-cs-fixer  fix --config=backend/.php-cs-fixer.php --dry-run --diff --verbose
+        run: src/vendor/bin/php-cs-fixer  fix --config=src/.php-cs-fixer.php --dry-run --diff --verbose
 
   lint:
     runs-on: ubuntu-latest
@@ -57,10 +57,10 @@ jobs:
             ${{ runner.os }}-php-
 
       - name: Install Composer dependencies
-        run: cd backend && composer install --prefer-dist --no-progress
+        run: cd src && composer install --prefer-dist --no-progress
         
       - name: Run PHPStan analysis
-        run: backend/vendor/bin/phpstan analyse ./backend/app --level=5 
+        run: src/vendor/bin/phpstan analyse ./src/app --level=5 
 
   test:
     runs-on: ubuntu-latest
@@ -102,16 +102,16 @@ jobs:
             ${{ runner.os }}-php-
 
       - name: Install Composer dependencies
-        run: cd backend && composer install --prefer-dist --no-progress
+        run: cd src && composer install --prefer-dist --no-progress
 
       - name: Copy environment file
-        run: cd ./backend && cp .env.testing .env
+        run: cd ./src && cp .env.testing .env
 
       - name: Run database migrations
-        run: cd ./backend && php artisan migrate --force
+        run: cd ./src && php artisan migrate --force
 
       - name: Run test suite
-        run: backend/vendor/bin/phpunit --coverage-clover=coverage.xml
+        run: src/vendor/bin/phpunit --coverage-clover=coverage.xml
 
   docker-build:
     runs-on: ubuntu-latest
@@ -187,19 +187,19 @@ jobs:
             ${{ runner.os }}-php-
 
       - name: Install Composer dependencies
-        run: cd backend && composer install --prefer-dist --no-progress
+        run: cd src && composer install --prefer-dist --no-progress
 
       - name: Copy environment file
-        run: cd ./backend && cp .env.testing .env
+        run: cd ./src && cp .env.testing .env
 
       - name: Run database migrations
-        run: cd ./backend && php artisan migrate --force
+        run: cd ./src && php artisan migrate --force
 
       - name: Generate PHPStan report
-        run: backend/vendor/bin/phpstan analyse ./app --level=5 --error-format=json > reports/phpstan-report.json || true
+        run: src/vendor/bin/phpstan analyse ./app --level=5 --error-format=json > reports/phpstan-report.json || true
 
       - name: Run tests with coverage
-        run: backend/vendor/bin/phpunit --coverage-clover=coverage.xml --log-junit=reports/phpunit-report.xml
+        run: src/vendor/bin/phpunit --coverage-clover=coverage.xml --log-junit=reports/phpunit-report.xml
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@main
