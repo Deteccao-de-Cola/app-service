@@ -14,13 +14,6 @@ class AdministradorController extends UserController
     {
 
     }
-    /**
-     * Display a listing of the resource.
-     */
-    private function getSalesStatistics()
-    {
-
-    }
 
     public function deleteUserAccountUnderDemand($userId)
     {

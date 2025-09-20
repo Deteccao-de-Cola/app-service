@@ -60,7 +60,7 @@ jobs:
         run: cd src && composer install --prefer-dist --no-progress
         
       - name: Run PHPStan analysis
-        run: src/vendor/bin/phpstan analyse ./src/app --level=5 
+        run: src/vendor/bin/phpstan analyse --configuration=phpstan.neon ./src/app --level=5 
 
   test:
     runs-on: ubuntu-latest
@@ -196,7 +196,7 @@ jobs:
         run: cd ./src && php artisan migrate --force
 
       - name: Generate PHPStan report
-        run: src/vendor/bin/phpstan analyse ./app --level=5 --error-format=json > reports/phpstan-report.json || true
+        run: src/vendor/bin/phpstan analyse --configuration=./src/phpstan.neon ./app --level=5 --error-format=json > reports/phpstan-report.json || true
 
       - name: Run tests with coverage
         run: src/vendor/bin/phpunit --coverage-clover=coverage.xml --log-junit=reports/phpunit-report.xml
