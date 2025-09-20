@@ -1,28 +1,28 @@
-# Laravel (back)
-back/vendor/
-back/node_modules/
-back/public/storage/
-back/storage/*.key
-back/.env
-back/.env.*
-back/.phpunit.result.cache
-back/Homestead.json
-back/Homestead.yaml
-back/npm-debug.log
-back/yarn-error.log
-back/.idea/
-back/.vscode/
-back/bootstrap/cache/*
-!back/bootstrap/cache/.gitignore
-
+# Laravel (src)
+src/vendor/
+src/node_modules/
+src/public/storage/
+src/storage/*.key
+src/.env
+src/.env.*
+src/.phpunit.result.cache
+src/Homestead.json
+src/Homestead.yaml
+src/npm-debug.log
+src/yarn-error.log
+src/.idea/
+src/.vscode/
+src/bootstrap/cache/*
+!src/bootstrap/cache/.gitignore
+src/storage/phpstan/
 # Laravel Telescope
-back/storage/telescope/
+src/storage/telescope/
 
 # Laravel Horizon
-back/storage/horizon/
+src/storage/horizon/
 
 # Laravel Nova (se usar)
-back/nova-components/
+src/nova-components/
 
 # Angular (front)
 front/node_modules/

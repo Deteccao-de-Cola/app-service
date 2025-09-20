@@ -5,10 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\permission_roles;
 use App\Http\Requests\Storepermission_rolesRequest;
-use App\Http\Requests\Updatepermission_rolesRequest;
 use Spatie\Permission\Models\Role;
-use App\Http\Requests\StorerolesRequest;
-use App\Http\Requests\UpdaterolesRequest;
 use Illuminate\Http\Request;
 
 class PermissionRolesController extends Controller

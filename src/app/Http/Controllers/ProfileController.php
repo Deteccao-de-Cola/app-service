@@ -11,7 +11,6 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\Profile;
-use App\Models\Address;
 
 class ProfileController extends Controller
 {
@@ -21,7 +20,6 @@ class ProfileController extends Controller
     public function edit(Request $request)
     {
         $profileInfo = User::all();
-        // $userInfo = User::find($request->user()->id);
 
         $userInfo = DB::table('users')
         ->select('name', 'status', 'email', DB::raw('LPAD(cpf,11,0) AS cpf'), 'telefone')
@@ -33,11 +31,9 @@ class ProfileController extends Controller
                 'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
                 'status' => session('status'),
                 'profile' => $request->user()->name,
-                'email' => $request->user()->email,
                 'telefone' => $userInfo->telefone,
                 'cpf' => $userInfo->cpf,
                 'name' => $userInfo->name,
-                'status' => $userInfo->status,
                 'email' => $userInfo->email,
             ]]
         );

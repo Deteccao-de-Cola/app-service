@@ -18,19 +18,6 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
- * @property string|null $remember_token
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
- * @property string|null $apelido
- * @property int|null $cpf
- * @property Carbon|null $dataNascimento
- * @property float|null $status
- * @property string|null $lastIpAddress
- * @property string|null $fotoPerfil
- * @property int|null $telefone
- * @property string|null $schoolSufix
- *
- * @property Collection|RESPONDE[] $r_e_s_p_o_n_d_e_s
  *
  * @package App\Models
  */

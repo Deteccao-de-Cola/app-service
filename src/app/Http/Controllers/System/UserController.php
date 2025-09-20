@@ -11,7 +11,6 @@ use App\Http\Requests\StoreusersRequest;
 use App\Http\Requests\UpdateusersRequest;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User as USER;
-use App\Services\UserServiceContainer;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\Shared\Helper;
 use Illuminate\Support\Facades\Storage;
@@ -19,7 +18,7 @@ use Illuminate\Validation\Rules;
 
 class UserController extends Controller
 {
-    public function __construct(private UserServiceContainer $userServiceContainer)
+    public function __construct()
     {
     }
     /**
@@ -186,7 +185,7 @@ class UserController extends Controller
         }
         $password = DB::table('users')->select('password')->where('id', '=', $userId)->first()->password;
         if (isset($validated['password'])) {
-            $password = Hash::make($request->password);
+            $password = Hash::make($validated['password']);
         }
         if (!isset($validated['telefone'])) {
             $validated['telefone'] = DB::table('users')->select('telefone')->where('id', '=', $userId)->first()->telefone;
@@ -219,11 +218,5 @@ class UserController extends Controller
     public function grantAdminRole(User $user)
     {
         $user->assignRole('admin');
-    }
-
-    public function grantStudentRole(User $user)
-    {
-        $user->assignRole('professor');
-        $this->linkNewEmptyProfessor($user->id);
     }
 }

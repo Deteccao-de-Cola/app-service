@@ -2,15 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
-// use App\Models\Permissions;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePermissionsRequest;
 use App\Http\Requests\UpdatepermissionsRequest;
-use Spatie\Permission\Models\Role;
-// use Spatie\Permission\Models\Permission;
 use App\Models\Permissions as Permission;
-use Illuminate\Validation\Validator;
 use App\Http\Resources\PermissionResource;
 use App\Models\Shared\UtilQueries;
 
@@ -121,7 +117,6 @@ class PermissionsController extends Controller
         $permissions = $user->getAllPermissions();
         return PermissionResource::collection($permissions);
 
-        // return [$permissions];
     }
 
 }

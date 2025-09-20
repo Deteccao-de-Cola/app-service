@@ -20,14 +20,6 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            // 'apelido' => $this->apelido == null ? "" : $this->apelido,
-            // // 'cpf' => $this->cpf == null ? "" : $this->cpf,
-            // 'dataNascimento' => $this->dataNascimento == null ? "" : $this->dataNascimento,
-            // 'status' => $this->status  == null ? "" : $this->status,
-            // 'lastIpAddress' => $this->lastIpAddress == null ? "" : $this->lastIpAddress,
-            // 'email_verified_at' => Carbon::parse($this->email_verified_at)->format('Y-m-d H:i:s'),
-            // 'fotoPerfil' => $this->fotoPerfil == null ? "" : $this->fotoPerfil
-
             'cpf' => $this->cpf,
             'dataNascimento' => $this->dataNascimento,
             'status' => $this->status,
