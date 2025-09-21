@@ -35,7 +35,6 @@ parameters:
         - '#Call to an undefined method Illuminate\\Contracts\\Auth\\Authenticatable.*#'
         - '#Call to an undefined static method App\\Models\\User.*#'
         - '#Access to an undefined property App\\Models\\User::.*#'
-        - '#Call to an undefined method App\\Models\\User.*#'
         - '#Call to an undefined static method App\\Models\\Permissions::.*#'
         - '#Spatie\\Permission\\Contracts\\Permission::.*#'
     

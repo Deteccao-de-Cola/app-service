@@ -27,7 +27,10 @@ use Spatie\Permission\Traits\HasRoles;
  */
 class User extends Model
 {
-    use HasApiTokens, HasFactory, Notifiable, HasRoles;
+    use HasApiTokens;
+    use HasFactory;
+    use Notifiable;
+    use HasRoles;
 
     protected $table = 'users';
 

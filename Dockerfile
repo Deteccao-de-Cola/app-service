@@ -58,5 +58,7 @@ EXPOSE 9000
 USER www-data
 
 RUN php artisan config:clear
+RUN php artisan optimize:clear
+RUN rm -f bootstrap/cache/*.php
 
 CMD ["php-fpm"]
