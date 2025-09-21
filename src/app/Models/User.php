@@ -8,7 +8,11 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * Class User
@@ -23,6 +27,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class User extends Model
 {
+    use HasApiTokens, HasFactory, Notifiable, HasRoles;
+
     protected $table = 'users';
 
     protected $casts = [
@@ -54,7 +60,7 @@ class User extends Model
         'schoolSufix'
     ];
 
-    public function r_e_s_p_o_n_d_e_s()
+    public function responde()
     {
         return $this->hasMany(RESPONDE::class, 'cpf', 'cpf');
     }

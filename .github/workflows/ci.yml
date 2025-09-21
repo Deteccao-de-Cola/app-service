@@ -107,9 +107,6 @@ jobs:
       - name: Copy environment file
         run: cd ./src && cp .env.testing .env
 
-      - name: Run database migrations
-        run: cd ./src && php artisan migrate --force
-
       - name: Run test suite
         run: src/vendor/bin/phpunit --coverage-clover=coverage.xml
 

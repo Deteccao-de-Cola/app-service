@@ -1,0 +1,2 @@
+CREATE DATABASE IF NOT EXISTS tccdb_test;
+GRANT ALL PRIVILEGES ON tccdb_test.* TO 'root'@'%';

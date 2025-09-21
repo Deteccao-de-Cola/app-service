@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y \
         && docker-php-ext-configure gd --with-freetype --with-jpeg \
         && docker-php-ext-install -j$(nproc) gd
 
-#php artisan migrate:generate --tables="PROVA,QUESTAO,ALTERNATIVA,RESPONDE"
+#php artisan migrate:generate 
 
 RUN apt-get update && apt-get install -y \
     build-essential \
@@ -33,23 +33,30 @@ RUN docker-php-ext-install mysqli
 
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
-# Add user for laravel application
-WORKDIR /var/www/tcc-cola
-COPY . .
 
-RUN mkdir -p storage/logs storage/app storage/framework/cache \
-    storage/framework/sessions storage/framework/views bootstrap/cache 
+COPY ./src /var/www/html/tcc-cola
+RUN ls -la 
+RUN pwd
 
-RUN touch storage/logs/laravel.log
+WORKDIR /var/www/html/tcc-cola
+RUN ls -la 
 
-# Corrige permissões para www-data (que já existe na imagem php-fpm)
-RUN chown -R www-data:www-data storage bootstrap/cache /var/www/tcc-cola
+#RUN mkdir -p storage/logs storage/app storage/framework/cache \
+#    storage/framework/sessions storage/framework/views bootstrap/cache 
+
+#RUN touch storage/logs/laravel.log
+
+RUN chown -R www-data:www-data storage bootstrap/cache /var/www/html/tcc-cola
 RUN chmod -R 775 storage bootstrap/cache
+
+RUN ls -la 
+
+#RUN chmod -R 775 database/migrations
 
 EXPOSE 9000
 
 USER www-data
 
-
+RUN php artisan config:clear
 
 CMD ["php-fpm"]

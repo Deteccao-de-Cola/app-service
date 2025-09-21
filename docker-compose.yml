@@ -6,7 +6,7 @@ services:
     ports:
       - 8080:80
     volumes:
-      - ./src:/var/www/tcc-cola
+      - ./src:/var/www/html/tcc-cola
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
     networks:
       - tcc-cola-network
@@ -26,9 +26,9 @@ services:
       DB_DATABASE: ${DB_DATABASE}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
-    working_dir: /var/www/tcc-cola
+    working_dir: /var/www/html/tcc-cola
     volumes:
-      - ./src:/var/www/tcc-cola
+      - ./src:/var/www/html/tcc-cola
       - ./php/local.ini:/usr/local/etc/php/conf.d/local.ini
     networks:
       - tcc-cola-network
@@ -36,6 +36,7 @@ services:
       - db-tcc-cola
     ports:
       - "9000:9000"
+
 
   db-tcc-cola:
     container_name: tcc-cola
