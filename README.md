@@ -1,5 +1,11 @@
 Bem-vindo(a) ao repositório do **deteccao-cola-tcc**! Este projeto foi iniciado com [Laravel](https://laravel.com), um framework PHP elegante e poderoso para construção de aplicações web modernas.
 
+# Rodar do zero
+
+```bash
+docker stop $(docker ps -aq) &&  docker system prune -a && docker network create tcc-cola-network && docker compose up --build
+```
+
 
 # Rodar pelo docker 
 

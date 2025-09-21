@@ -50,7 +50,23 @@ services:
     ports:
       - "3309:3306"
     volumes:
-      - dbdata:/var/lib/mysql
+      - ./backups:/docker-entrypoint-initdb.d
+    networks:
+      - tcc-cola-network
+
+
+  db-tcc-cola-tests:
+    container_name: tcc-cola-db-tests
+    image: mysql:8.0.33
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE_TEST}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3310:3306"
+    volumes:
       - ./backups:/docker-entrypoint-initdb.d
     networks:
       - tcc-cola-network
