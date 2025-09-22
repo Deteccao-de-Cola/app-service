@@ -18,11 +18,17 @@
         </include>
     </coverage>
     <php>
-        <env name="APP_ENV" value="testing"/>
-        <env name="BCRYPT_ROUNDS" value="4"/>
-        <env name="CACHE_DRIVER" value="array"/>
-        <!-- <env name="DB_CONNECTION" value="sqlite"/> -->
-        <!-- <env name="DB_DATABASE" value=":memory:"/> -->
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="CACHE_DRIVER" value="array" force="true"/>
+        <env name="SESSION_DRIVER" value="array" force="true"/>
+        <env name="QUEUE_DRIVER" value="sync" force="true"/>
+        <env name="DB_CONNECTION" value="sqlite_testing" force="true"/>
+        <env name="DB_DATABASE" value=":memory:"/> 
+        <env name="DB_HOST" value="db-tcc-cola-tests"/> 
+        <env name="DB_PORT" value="3306"/> 
+        <env name="DB_DATABASE" value="tccdb"/>
+        <env name="DB_USERNAME" value="user"/>
+        <env name="DB_PASSWORD" value="force8104"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
