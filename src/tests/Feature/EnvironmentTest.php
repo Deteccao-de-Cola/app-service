@@ -14,18 +14,18 @@ class EnvironmentTest extends TestCase
             'DB_DATABASE' => 'tccdb',
             'APP_URL' => 'localhost:9000'
         ];
-        
+
         $actualValues = [
             'APP_NAME' => env('APP_NAME'),
             'DB_HOST' => env('DB_HOST'),
             'DB_DATABASE' => env('DB_DATABASE'),
             'APP_URL' => env('APP_URL')
         ];
-        
+
         dump('Expected (from .env.testing):', $expectedValues);
         dump('Actual (currently loaded):', $actualValues);
         dump('Values match .env.testing?', $expectedValues === $actualValues);
-        
+
         if ($expectedValues !== $actualValues) {
             dump('⚠️  Likely using .env instead of .env.testing');
         } else {
