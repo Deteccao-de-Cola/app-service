@@ -64,24 +64,6 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: test_password
-          MYSQL_DATABASE: test_db
-        ports:
-          - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
-
-    env:
-      DB_HOST: 127.0.0.1
-      DB_PORT: 3306
-      DB_DATABASE: test_db
-      DB_USERNAME: root
-      DB_PASSWORD: test_password
-      APP_ENV: testing
       
     steps:
       - name: Checkout code
@@ -91,24 +73,46 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, dom, filter, gd, json
+          extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_sqlite, dom, filter, gd, json
 
       - name: Cache Composer dependencies
         uses: actions/cache@v3
         with:
-          path: vendor
-          key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
+          path: src/vendor
+          key: ${{ runner.os }}-php-${{ hashFiles('src/composer.lock') }}
           restore-keys: |
             ${{ runner.os }}-php-
 
       - name: Install Composer dependencies
-        run: cd src && composer install --prefer-dist --no-progress
+        run: cd src && composer install --prefer-dist --no-progress --no-interaction
 
       - name: Copy environment file
-        run: cd ./src && cp .env.testing .env
+        run: cd src && cp .env.testing .env
+
+      - name: Generate application key
+        run: cd src && php artisan key:generate
+
+      - name: Clear config and cache
+        run: |
+          cd src
+          php artisan config:clear
+          php artisan cache:clear
+
+      - name: Create SQLite database
+        run: cd src && touch database/database.sqlite
+
+      - name: Run database migrations
+        run: cd src && php artisan migrate --force
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: database/database.sqlite
 
       - name: Run test suite
-        run: src/vendor/bin/phpunit --coverage-clover=coverage.xml
+        run: cd src && php artisan test --coverage-clover=coverage.xml
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: database/database.sqlite
+
 
   docker-build:
     runs-on: ubuntu-latest
