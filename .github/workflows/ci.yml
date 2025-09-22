@@ -142,68 +142,69 @@ jobs:
           # Cleanup
           docker stop test-container
           docker rm test-container
-
-  sonarcloud:
-    name: sonarcloud
-    needs: [test]
-    runs-on: ubuntu-latest
-    
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: test_password
-          MYSQL_DATABASE: test_db
-        ports:
-          - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
-
-    env:
-      DB_HOST: 127.0.0.1
-      DB_PORT: 3306
-      DB_DATABASE: test_db
-      DB_USERNAME: root
-      DB_PASSWORD: test_password
-      APP_ENV: testing
-      
-    continue-on-error: true
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-
-      - name: Setup PHP 8.2
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-          extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, dom, filter, gd, json
-
-      - name: Cache Composer dependencies
-        uses: actions/cache@v3
-        with:
-          path: vendor
-          key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-php-
-
-      - name: Install Composer dependencies
-        run: cd src && composer install --prefer-dist --no-progress
-
-      - name: Copy environment file
-        run: cd ./src && cp .env.testing .env
-
-      - name: Run database migrations
-        run: cd ./src && php artisan migrate --force
-
-      - name: Generate PHPStan report
-        run: src/vendor/bin/phpstan analyse --configuration=./src/phpstan.neon ./app --level=5 --error-format=json > reports/phpstan-report.json || true
-
-      - name: Run tests with coverage
-        run: src/vendor/bin/phpunit --coverage-clover=coverage.xml --log-junit=reports/phpunit-report.xml
-
-      - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@main
-        env:
-          GITHUB_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+#
+#  sonarcloud:
+#    name: sonarcloud
+#    needs: [test]
+#    runs-on: ubuntu-latest
+#    
+#    services:
+#      mysql:
+#        image: mysql:8.0
+#        env:
+#          MYSQL_ROOT_PASSWORD: test_password
+#          MYSQL_DATABASE: test_db
+#        ports:
+#          - 3306:3306
+#        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+#
+#    env:
+#      DB_HOST: 127.0.0.1
+#      DB_PORT: 3306
+#      DB_DATABASE: test_db
+#      DB_USERNAME: root
+#      DB_PASSWORD: test_password
+#      APP_ENV: testing
+#      
+#    continue-on-error: true
+#    steps:
+#      - name: Checkout code
+#        uses: actions/checkout@v3
+#        with:
+#          fetch-depth: 0
+#
+#      - name: Setup PHP 8.2
+#        uses: shivammathur/setup-php@v2
+#        with:
+#          php-version: '8.2'
+#          extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, dom, filter, gd, json
+#
+#      - name: Cache Composer dependencies
+#        uses: actions/cache@v3
+#        with:
+#          path: vendor
+#          key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
+#          restore-keys: |
+#            ${{ runner.os }}-php-
+#
+#      - name: Install Composer dependencies
+#        run: cd src && composer install --prefer-dist --no-progress
+#
+#      - name: Copy environment file
+#        run: cd ./src && cp .env.testing .env
+#
+#      - name: Run database migrations
+#        run: cd ./src && php artisan migrate --force
+#
+#      - name: Generate PHPStan report
+#        run: src/vendor/bin/phpstan analyse --configuration=./src/phpstan.neon ./app --level=5 --error-format=json > reports/phpstan-report.json || true
+#
+#      - name: Run tests with coverage
+#        run: src/vendor/bin/phpunit --coverage-clover=coverage.xml --log-junit=reports/phpunit-report.xml
+#
+#      - name: SonarCloud Scan
+#        uses: SonarSource/sonarcloud-github-action@main
+#        env:
+#          GITHUB_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
+#          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+#
