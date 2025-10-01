@@ -31,7 +31,7 @@
         <env name="DB_PORT" value="3306"/> 
         <env name="DB_DATABASE" value="tccdb"/>
         <env name="DB_USERNAME" value="user"/>
-        <env name="DB_PASSWORD" value="force8104"/>
+        <env name="DB_PASSWORD" value="mysqlPass"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

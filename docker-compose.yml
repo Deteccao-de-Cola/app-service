@@ -49,7 +49,7 @@ services:
 
 
   db-tcc-cola-tests:
-    container_name: tcc-cola-db-tests
+    container_name: tcc-cola-db-testsc
     image: mysql:8.0.33
     restart: always
     environment:
