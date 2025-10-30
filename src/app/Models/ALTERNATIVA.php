@@ -1,12 +1,9 @@
 <?php
 
-/**
- * Created by Reliese Model.
- */
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
  * Class ALTERNATIVA
@@ -15,17 +12,21 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $descricao
  * @property int $idQuestao
  *
- * @property QUESTAO $q_u_e_s_t_a_o
+ * @property QUESTAO $questao
  *
  * @package App\Models
  */
 class ALTERNATIVA extends Model
 {
+    use HasFactory;
+
     protected $table = 'ALTERNATIVA';
     protected $primaryKey = 'idAlternativa';
+    public $incrementing = true;
     public $timestamps = false;
 
     protected $casts = [
+        'idAlternativa' => 'int',
         'idQuestao' => 'int'
     ];
 
@@ -34,8 +35,8 @@ class ALTERNATIVA extends Model
         'idQuestao'
     ];
 
-    public function q_u_e_s_t_a_o()
+    public function questao()
     {
-        return $this->belongsTo(QUESTAO::class, 'idQuestao');
+        return $this->belongsTo(QUESTAO::class, 'idQuestao', 'idQuestao');
     }
 }
