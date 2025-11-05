@@ -1,13 +1,10 @@
 <?php
 
-/**
- * Created by Reliese Model.
- */
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
  * Class QUESTAO
@@ -20,17 +17,22 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property PROVA|null $prova
  * @property Collection|ALTERNATIVA[] $alternativas
- * @property Collection|RESPONDE[] $responde
+ * @property Collection|RESPONDE[] $respostas
  *
  * @package App\Models
  */
 class QUESTAO extends Model
 {
+    use HasFactory;
+
     protected $table = 'QUESTAO';
     protected $primaryKey = 'idQuestao';
+    public $incrementing = true;
     public $timestamps = false;
+    protected $hidden = ['pivot'];
 
     protected $casts = [
+        'idQuestao' => 'int',
         'opcaoCorreta' => 'int',
         'idProva' => 'int'
     ];
@@ -44,16 +46,21 @@ class QUESTAO extends Model
 
     public function prova()
     {
-        return $this->belongsTo(PROVA::class, 'idProva');
+        return $this->belongsTo(PROVA::class, 'idProva', 'idProva');
     }
 
     public function alternativas()
     {
-        return $this->hasMany(ALTERNATIVA::class, 'idQuestao');
+        return $this->hasMany(ALTERNATIVA::class, 'idQuestao', 'idQuestao');
+    }
+
+    public function respostas()
+    {
+        return $this->hasMany(RESPONDE::class, 'idQuestao', 'idQuestao');
     }
 
     public function responde()
     {
-        return $this->hasMany(RESPONDE::class, 'idQuestao');
+        return $this->hasMany(RESPONDE::class, 'idQuestao', 'idQuestao');
     }
 }
