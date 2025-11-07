@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Collection;
@@ -33,20 +37,23 @@ class QUESTAO extends Model
 
     protected $casts = [
         'idQuestao' => 'int',
-        'opcaoCorreta' => 'int',
-        'idProva' => 'int'
+        'opcaoCorreta' => 'int'
     ];
 
     protected $fillable = [
         'nome',
         'descricao',
-        'opcaoCorreta',
-        'idProva'
+        'opcaoCorreta'
     ];
-
-    public function prova()
+    
+    public function provas()
     {
-        return $this->belongsTo(PROVA::class, 'idProva', 'idProva');
+        return $this->belongsToMany(
+            PROVA::class,
+            'contem',        
+            'idQuestao',     
+            'idProva'        
+        ); 
     }
 
     public function alternativas()

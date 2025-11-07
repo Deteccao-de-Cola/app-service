@@ -2,14 +2,14 @@ CREATE TABLE respostas_lake (
     id INT AUTO_INCREMENT PRIMARY KEY,
     respondida_em DATETIME NOT NULL,
     tipo_acao VARCHAR(50) NOT NULL,
-    item_id int NOT NULL AFTER,
+    item_id int NOT NULL,
     fonte VARCHAR(50) NOT NULL,
     resposta_usuario VARCHAR(255),
     plataforma VARCHAR(50) NOT NULL,
     user_id INT NOT NULL,
     INDEX idx_user_id (user_id),
     INDEX idx_item_id (item_id)
-);ALTER TABLE `respostas_lake`
+);
 
 
 -- Queries uteis para esta tabela

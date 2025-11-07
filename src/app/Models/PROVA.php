@@ -9,30 +9,37 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Class PROVA
  *
  * @property int $idProva
- * @property string $titulo
+ * @property string|null $titulo
  * @property int|null $tempoMaximo
  * @property Carbon|null $dataHoraAplicacao
  * @property Carbon|null $dataHoraInicio
  * @property Carbon|null $dataHoraFim
  *
- * @property Collection|QUESTAO[] $q_u_e_s_t_a_o_s
+ * @property Collection|QUESTAO[] $questoes
  *
  * @package App\Models
  */
 class PROVA extends Model
 {
+    use HasFactory;
+
     protected $table = 'PROVA';
     protected $primaryKey = 'idProva';
+    public $incrementing = true;
     public $timestamps = false;
 
     protected $casts = [
+        'idProva' => 'int',
         'tempoMaximo' => 'int',
-        'dataHoraAplicacao' => 'datetime',
+        'dataHoraAplicacao' => 'date',
         'dataHoraInicio' => 'datetime',
         'dataHoraFim' => 'datetime'
     ];
@@ -42,11 +49,106 @@ class PROVA extends Model
         'tempoMaximo',
         'dataHoraAplicacao',
         'dataHoraInicio',
-        'dataHoraFim'
+        'dataHoraFim',
+        'createdByUser',
+        'updatedByUser'
     ];
 
     public function questoes()
     {
-        return $this->hasMany(QUESTAO::class, 'idProva');
+        return $this->belongsToMany(
+            QUESTAO::class,
+            'contem',          
+            'idProva',       
+            'idQuestao'      
+        )->orderBy('contem.idQuestao');
     }
+
+    
+    public function abrange()
+    {
+        return $this->questoes();
+    }
+
+    public static function contestEnded($idProva, $cpf = null)
+    {
+        if (!$cpf) {
+            $user = Auth::user();
+            $cpf = $user ? $user->cpf : null;
+        }
+
+        if (!$cpf) {
+            return false;
+        }
+
+        $totalQuestions = DB::table('contem')
+            ->where('idProva', $idProva)
+            ->count();
+
+        if ($totalQuestions == 0) {
+            return false;
+        }
+
+        $answeredQuestions = DB::table('RESPONDE')
+            ->where('cpf', $cpf)
+            ->whereIn('idQuestao', function($query) use ($idProva) {
+                $query->select('idQuestao')
+                    ->from('contem')
+                    ->where('idProva', $idProva);
+            })
+            ->count();
+
+        return $answeredQuestions >= $totalQuestions;
+    }
+
+
+    public static function getStatsFromExam($idProva, $cpf = null)
+    {
+        if (!$cpf) {
+            $user = Auth::user();
+            $cpf = $user ? $user->cpf : null;
+        }
+
+        if (!$cpf) {
+            return [
+                'TotalQuestions' => 0,
+                'correctQuestions' => 0,
+                'wrongQuestions' => 0,
+                'unansweredQuestions' => 0
+            ];
+        }
+
+        // Get total questions from contem table
+        $totalQuestions = DB::table('contem')
+            ->where('idProva', $idProva)
+            ->count();
+
+
+        $correctQuestions = DB::table('QUESTAO')
+            ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
+            ->join('RESPONDE', 'QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
+            ->where('contem.idProva', $idProva)
+            ->where('RESPONDE.cpf', $cpf)
+            ->whereColumn('QUESTAO.opcaoCorreta', '=', 'RESPONDE.resposta')
+            ->count();
+
+        $wrongQuestions = DB::table('QUESTAO')
+            ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
+            ->join('RESPONDE', 'QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
+            ->where('contem.idProva', $idProva)
+            ->where('RESPONDE.cpf', $cpf)
+            ->whereColumn('QUESTAO.opcaoCorreta', '!=', 'RESPONDE.resposta')
+            ->count();
+
+        $answeredQuestions = $correctQuestions + $wrongQuestions;
+        $unansweredQuestions = $totalQuestions - $answeredQuestions;
+
+        return [
+            'TotalQuestions' => $totalQuestions,
+            'correctQuestions' => $correctQuestions,
+            'wrongQuestions' => $wrongQuestions,
+            'unansweredQuestions' => $unansweredQuestions
+        ];
+    }
+
 }

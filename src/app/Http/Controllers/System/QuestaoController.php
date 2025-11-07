@@ -146,7 +146,7 @@ class QuestaoController extends Controller
     public function show(QUESTAO $Questao)
     {
         $data = QuestaoResource::make(
-            $Questao->load('alternativas', 'prova')
+            $Questao->load('alternativas', 'provas')
         );
         return $data;
     }

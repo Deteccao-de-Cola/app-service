@@ -297,14 +297,20 @@ CREATE TABLE PROVA (
     dataHoraFim DATETIME
 );
 
+CREATE TABLE contem (
+    idProva INT NOT NULL,
+    idQuestao INT NOT NULL,
+    PRIMARY KEY (idProva, idQuestao),
+    FOREIGN KEY (idProva) REFERENCES PROVA(idProva) ON DELETE CASCADE,
+    FOREIGN KEY (idQuestao) REFERENCES QUESTAO(idQuestao) ON DELETE CASCADE
+);
+
 -- Criando tabela QUESTAO
 CREATE TABLE QUESTAO (
     idQuestao INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(255),
     descricao TEXT,
     opcaoCorreta INT,
-    idProva INT,
-    FOREIGN KEY (idProva) REFERENCES PROVA(idProva) ON DELETE CASCADE
 );
 
 -- Criando tabela ALTERNATIVA
