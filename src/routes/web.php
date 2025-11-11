@@ -37,11 +37,13 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('users', [UserController::class, 'index']);
     Route::get('roles', [RolesController::class, 'index']);
+
 });
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('permissions-user', [PermissionsController::class, 'getCurrentUserPermissions']);
 });
+
 
 Route::group(['middleware' => ['auth:sanctum', 'verified']], function () {
 
@@ -49,6 +51,8 @@ Route::group(['middleware' => ['auth:sanctum', 'verified']], function () {
 
 
     Route::group(['middleware' => ['role:admin']], function () {
+
+        Route::get('role/assign-role', [RolesController::class, 'getUsersFromRoleId']);
         Route::resource('role', RolesController::class);
         Route::get('role-verify-name', [ RolesController::class, 'verifyUnique']);
 

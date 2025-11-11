@@ -191,25 +191,44 @@ class RolesController extends Controller
     {
         $validated = $request->validate(
             [
-                'userId' => 'required|integer',
-                'roleNames' => 'required|array',
-                "roleNames.*"  => "required|string|distinct"
-            ],
-            [
-                'userId.integer' => 'O id do usuário deve ser no formato inteiro',
+                'userId' => 'required|array',
+                'userId.*' => 'integer|exists:users,id',
+                'roleId' => 'required|integer|exists:roles,id',
             ]
         );
-        $user = User::where('id', '=', $validated['userId']);
 
-        $user->syncRoles($validated['roleNames']);
-        return [$user];
+        $role = Role::findById($validated['roleId']);
+        $newUserIds = $validated['userId'];
+
+        // Get all users in the system
+        $allUsers = User::all();
+
+        foreach ($allUsers as $user) {
+            if (in_array($user->id, $newUserIds)) {
+                // User should have this role - assign it (won't duplicate if already has it)
+                $user->assignRole($role);
+            } else {
+                // User should NOT have this role - remove it if they have it
+                if ($user->hasRole($role)) {
+                    $user->removeRole($role);
+                }
+            }
+        }
+
+        // Get updated users who now have the role
+        $users = User::whereIn('id', $newUserIds)->with('roles')->get();
+
+        return response()->json([
+            'message' => 'Papel sincronizado com sucesso',
+            'users' => $users,
+            'role' => $role,
+            'count' => $users->count()
+        ], 200);
     }
 
 
     public function assignSuperAdmin()
     {
-
-
         $admin = User::where('email', '=', 'admin@admin.com');
         if (!$admin->exists()) {
             $admin = User::create([
@@ -258,5 +277,20 @@ class RolesController extends Controller
         //     $join->on('C.idCorrecao', '=', 'E.idCorrecao');
         // })->first();
         return ['data' => $role_permissions];
+    }
+
+    public function getUsersFromRoleId(Request $request){
+        $validated = $request->validate(
+            [
+                'roleId' => 'required|integer',
+                "roleId.*"  => "required|string|distinct"
+            ],
+            [
+                'roleId.integer' => 'O id da role deve ser no formato inteiro',
+            ]
+        );
+        
+        $users = User::role(Role::findById($validated['roleId'])->name)->get();
+        return $users;
     }
 }
