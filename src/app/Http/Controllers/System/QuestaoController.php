@@ -124,13 +124,14 @@ class QuestaoController extends Controller
         $cpf = $user->cpf;
 
         $question = DB::table('QUESTAO')
-            ->select('QUESTAO.idQuestao AS id', 'nome', 'RESPONDE.resposta')
-            ->leftJoin('RESPONDE', function ($query) use ($cpf, $idProva) {
+            ->select('QUESTAO.idQuestao AS id', 'QUESTAO.nome', 'QUESTAO.descricao', 'RESPONDE.resposta')
+            ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
+            ->leftJoin('RESPONDE', function ($query) use ($cpf) {
                 $query->on('QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
                     ->where('RESPONDE.cpf', '=', $cpf);
             })
+            ->where('contem.idProva', '=', $idProva)
             ->where('QUESTAO.idQuestao', '=', $idQuestao)
-            ->where('QUESTAO.idProva', '=', $idProva)
             ->first();
 
         if ($question) {
@@ -142,7 +143,7 @@ class QuestaoController extends Controller
 
         return ['data' => $question];
     }
-
+    
     public function show(QUESTAO $Questao)
     {
         $data = QuestaoResource::make(
@@ -214,19 +215,21 @@ class QuestaoController extends Controller
         $data = [];
         $error = '';
 
-        if (PROVA::contestEnded($idProva, $cpf)) {
-            $userRespondeData = QUESTAO::with('alternativas')
-                ->with(['responde' => function ($query) use ($cpf) {
-                    $query->where('cpf', '=', $cpf)
-                        ->orderBy('dataHoraResposta', 'DESC');
-                }])
-                ->whereIn('idQuestao', $questionList)
-                ->get();
+        //return ['data' => [$idProva, $cpf]];
+        //if (PROVA::contestEnded($idProva, $cpf)) {
+        $userRespondeData = QUESTAO::with('alternativas')
+            ->with(['responde' => function ($query) use ($cpf) {
+                $query->where('cpf', '=', $cpf)
+                    ->orderBy('dataHoraResposta', 'DESC');
+            }])
+            ->whereIn('idQuestao', $questionList)
+            ->get();
 
-            $data = QuestaoResource::collection($userRespondeData);
-        } else {
-            $error = 'É necessário finalizar a prova antes de prosseguir para a visualização do resultado';
-        }
+        $data = QuestaoResource::collection($userRespondeData);
+        //} 
+        //else {
+            //$error = 'É necessário finalizar a prova antes de prosseguir para a visualização do resultado';
+        //}
 
         return ['data' => $data, 'error' => $error];
     }

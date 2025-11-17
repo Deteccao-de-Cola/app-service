@@ -250,28 +250,24 @@ CREATE TABLE `users` (
   `remember_token` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  `apelido` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `cpf` bigint DEFAULT NULL,
   `dataNascimento` date DEFAULT NULL,
   `status` decimal(1,0) DEFAULT '1',
   `lastIpAddress` varchar(46) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `fotoPerfil` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `telefone` bigint DEFAULT NULL,
-  `schoolSufix` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `fotoPerfil` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL
+
   PRIMARY KEY (`id`),
   UNIQUE KEY `users_email_unique` (`email`), 
   UNIQUE KEY `users_cpf_unique` (`cpf`)
-  
 ) ENGINE=InnoDB AUTO_INCREMENT=136 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `users`
 --
 
-/*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (121,'admin','admin@gmail.com','2023-12-27 19:22:54','$2y$10$thcUoum9Gv0LSvlts68PL.ulyMcyWkMk5YVLmJZSlJAuDlXRavOYe',NULL,'2023-09-26 21:00:16','2025-05-17 05:54:53',NULL,NULL,NULL,1,NULL,'users/1CQgOU3cWIuc6DYCIe23PxUJ6LiEZf7iuoNJoMqx.jpg',61991675903,'(AVIAOZINHO)');
-
+INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `cpf`, `dataNascimento`, `status`, `lastIpAddress`) 
+VALUES (121, 'admin', 'admin@gmail.com', '2023-12-27 19:22:54', '$2y$10$thcUoum9Gv0LSvlts68PL.ulyMcyWkMk5YVLmJZSlJAuDlXRavOYe', NULL, '2023-09-26 21:00:16', '2025-05-17 05:54:53', NULL, NULL, '1', NULL, NULL);
 -- Dump completed on 2025-06-03  1:45:52
 
 -- CREATE TABLE USUARIO (
@@ -286,7 +282,6 @@ INSERT INTO `users` VALUES (121,'admin','admin@gmail.com','2023-12-27 19:22:54',
 -- Criando tabela PROVA
 -- Criando tabela USUARIO
 
-
 -- Criando tabela PROVA
 CREATE TABLE PROVA (
     idProva INT PRIMARY KEY AUTO_INCREMENT,
@@ -297,20 +292,21 @@ CREATE TABLE PROVA (
     dataHoraFim DATETIME
 );
 
+-- Criando tabela QUESTAO
+CREATE TABLE QUESTAO (
+    idQuestao INT PRIMARY KEY AUTO_INCREMENT,
+    nome VARCHAR(255),
+    descricao TEXT,
+    opcaoCorreta INT
+);
+
+-- Criando tabela contem
 CREATE TABLE contem (
     idProva INT NOT NULL,
     idQuestao INT NOT NULL,
     PRIMARY KEY (idProva, idQuestao),
     FOREIGN KEY (idProva) REFERENCES PROVA(idProva) ON DELETE CASCADE,
     FOREIGN KEY (idQuestao) REFERENCES QUESTAO(idQuestao) ON DELETE CASCADE
-);
-
--- Criando tabela QUESTAO
-CREATE TABLE QUESTAO (
-    idQuestao INT PRIMARY KEY AUTO_INCREMENT,
-    nome VARCHAR(255),
-    descricao TEXT,
-    opcaoCorreta INT,
 );
 
 -- Criando tabela ALTERNATIVA

@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Auth;
 class PROVA extends Model
 {
     use HasFactory;
-
+    
     protected $table = 'PROVA';
     protected $primaryKey = 'idProva';
     public $incrementing = true;
@@ -97,7 +97,7 @@ class PROVA extends Model
                     ->where('idProva', $idProva);
             })
             ->count();
-
+        
         return $answeredQuestions >= $totalQuestions;
     }
 

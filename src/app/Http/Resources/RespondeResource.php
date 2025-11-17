@@ -19,7 +19,7 @@ class RespondeResource extends JsonResource
             'cpf' => $this->cpf,
             'idQuestao' => $this->idQuestao,
             'resposta' => $this->resposta,
-            'dataHoraResposta' => $this->dataHoraResposta ? Carbon::parse($this->dataHoraResposta)->format('Y-m-d') : null,
+            'dataHoraResposta' => $this->dataHoraResposta ? Carbon::parse($this->dataHoraResposta)->format('Y-m-d H:i:s') : null,
         ];
     }
 }

@@ -49,19 +49,14 @@ Route::group(['middleware' => ['auth:sanctum', 'verified']], function () {
 
     Route::get('current-user', [UserController::class, 'currentUserData']);
 
-
     Route::group(['middleware' => ['role:admin']], function () {
-
         Route::get('role/assign-role', [RolesController::class, 'getUsersFromRoleId']);
         Route::resource('role', RolesController::class);
         Route::get('role-verify-name', [ RolesController::class, 'verifyUnique']);
-
         Route::resource('permission', PermissionsController::class);
-
         Route::resource('permission', controller: PermissionsController::class);
         Route::get('permission-verify-name', [ PermissionsController::class, 'verifyUnique']);
         Route::post('/assign-roles', [RolesController::class, 'assingUserToRoles']);
-
     });
 });
 Route::put('user-confirm-info', [UserController::class, 'updateCurrentUser']);

@@ -127,7 +127,7 @@ class UserController extends Controller
         }
 
         // Handle null/undefined values
-        $fieldsToCheck = ['apelido', 'dataNascimento', 'lastIpAddress'];
+        $fieldsToCheck = ['dataNascimento', 'lastIpAddress'];
         foreach ($fieldsToCheck as $field) {
             if ($request->input($field) === 'null' || $request->input($field) === 'undefined') {
                 $validated[$field] = null;
@@ -141,11 +141,6 @@ class UserController extends Controller
             } else {
                 $validated['cpf'] = $request->input('CPF');
             }
-        }
-
-        // Add schoolSufix if present
-        if ($request->has('schoolSufix')) {
-            $validated['schoolSufix'] = $request->input('schoolSufix');
         }
 
         // Sync roles with the user

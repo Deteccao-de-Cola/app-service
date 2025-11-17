@@ -42,14 +42,12 @@ class User extends Authenticatable implements MustVerifyEmail
         'email_verified_at',
         'password',
         'remember_token',
-        'apelido',
         'cpf',
         'dataNascimento',
         'status',
         'lastIpAddress',
         'fotoPerfil',
         'telefone',
-        'schoolSufix'
     ];
 
     public function responde()

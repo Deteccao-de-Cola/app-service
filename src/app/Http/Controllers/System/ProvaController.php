@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PROVA;
 use App\Http\Requests\StorePROVARequest;
 use App\Http\Requests\UpdatePROVARequest;
+use App\Http\Resources\ProvaAnswerResource;
 use App\Http\Resources\ProvaResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -157,7 +158,23 @@ class ProvaController extends Controller
         $cpf = $user->cpf;
 
         $provas = DB::table('PROVA')
-            ->select('PROVA.*', DB::raw('COUNT(DISTINCT RESPONDE.idQuestao) as answered_count'))
+            ->select(
+                'PROVA.*',
+                DB::raw('COUNT(DISTINCT RESPONDE.idQuestao) as answered_count')
+            )
+            ->selectRaw(
+                '(SELECT COUNT(DISTINCT r.idQuestao)
+                    FROM RESPONDE r
+                    INNER JOIN contem c ON r.idQuestao = c.idQuestao
+                    INNER JOIN QUESTAO q ON r.idQuestao = q.idQuestao
+                    INNER JOIN ALTERNATIVA a 
+                        ON r.idQuestao = a.idQuestao
+                    WHERE c.idProva = PROVA.idProva 
+                    AND r.cpf = ?
+                    AND q.opcaoCorreta = r.resposta
+                ) as corrects_count',
+                [$cpf]
+            )
             ->join('contem', 'PROVA.idProva', '=', 'contem.idProva')
             ->join('QUESTAO', 'contem.idQuestao', '=', 'QUESTAO.idQuestao')
             ->leftJoin('RESPONDE', function ($join) use ($cpf) {
@@ -166,9 +183,9 @@ class ProvaController extends Controller
             })
             ->groupBy('PROVA.idProva')
             ->having('answered_count', '>', 0)
-            ->get();
+            ->paginate();
 
-        return ['data' => ['provas' => $provas]];
+        return ProvaAnswerResource::collection($provas);
     }
 
     public function userContest(PROVA $Prova)

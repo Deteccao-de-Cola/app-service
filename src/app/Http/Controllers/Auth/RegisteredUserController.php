@@ -27,12 +27,12 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'fotoPerfil' => 'nullable|string|max:120',
         ]);
         $path = "";
-        if ($request->file('fotoPerfil')) {
+        
+        /*if ($request->file('fotoPerfil')) {
             $path = Storage::putFile('users', $request->file('fotoPerfil'));
-        }
+        }*/
 
         $validated['fotoPerfil'] = $path;
 

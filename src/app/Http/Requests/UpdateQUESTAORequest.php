@@ -18,7 +18,6 @@ class UpdateQUESTAORequest extends FormRequest
             'nome' => 'sometimes|required|string|max:255',
             'descricao' => 'sometimes|required|string',
             'opcaoCorreta' => 'sometimes|required|integer',
-            'idProva' => 'sometimes|required|integer|exists:PROVA,idProva',
         ];
     }
 
@@ -35,9 +34,6 @@ class UpdateQUESTAORequest extends FormRequest
             'opcaoCorreta.required' => 'O campo Opção Correta é obrigatório.',
             'opcaoCorreta.integer' => 'O campo Opção Correta deve ser um número inteiro.',
             
-            'idProva.required' => 'O campo ID da Prova é obrigatório.',
-            'idProva.integer' => 'O campo ID da Prova deve ser um número inteiro.',
-            'idProva.exists' => 'A Prova selecionada não existe.',
         ];
     }
 }
