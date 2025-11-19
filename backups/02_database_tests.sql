@@ -1,16 +1,23 @@
-0,CREATE TABLE respostas_lake (
+CREATE TABLE lake_source (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    respondida_em DATETIME NOT NULL,
-    tipo_acao VARCHAR(50) NOT NULL,
-    item_id int NOT NULL,
-    fonte VARCHAR(50) NOT NULL,
-    resposta_usuario VARCHAR(255),
-    plataforma VARCHAR(50) NOT NULL,
-    user_id INT NOT NULL,
-    INDEX idx_user_id (user_id),
-    INDEX idx_item_id (item_id)
+    name VARCHAR(50) NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL
 );
 
+
+CREATE TABLE respostas_lake (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    source_id INT NOT NULL,
+    contest_id INT NULL DEFAULT 0,
+    respondida_em DATETIME NOT NULL,
+    item_id INT NOT NULL,
+    resposta_usuario VARCHAR(255),
+    user_id INT NOT NULL,
+    INDEX idx_user_id (user_id),
+    INDEX idx_item_id (item_id),
+    CONSTRAINT lake_source_respostas_fk FOREIGN KEY (source_id) REFERENCES lake_source(id)
+);
 
 -- Queries uteis para esta tabela
 -- SELECT DISTINCT(item_id), COUNT(item_id) AS total FROM respostas_lake GROUP BY item_id ORDER BY  total DESC
