@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\PermissionsController;
 use App\Http\Controllers\Admin\RolesController;
 use App\Http\Controllers\System\AlternativaController;
+use App\Http\Controllers\System\DetectionApiController;
 use App\Http\Controllers\System\ProvaController;
 use App\Http\Controllers\System\QuestaoController;
 use App\Http\Controllers\System\UserController;
@@ -107,5 +108,8 @@ Route::prefix('alternativas')->group(function () {
     Route::delete('/{Alternativa}', [AlternativaController::class, 'destroy'])->name('alternativas.destroy');
 });
 
+Route::prefix('api/detection')->group(function () {
+    Route::get('/', [DetectionApiController::class, 'index'])->name('alternativas.index');
+});
 
 require __DIR__.'/auth.php';
