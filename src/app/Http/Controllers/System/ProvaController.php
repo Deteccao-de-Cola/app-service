@@ -56,27 +56,27 @@ class ProvaController extends Controller
             'idQuestao' => 'required|array',
             'idQuestao.*' => 'integer|exists:QUESTAO,idQuestao'
         ];
-        
+
         $messages = [
             'idQuestao.required' => 'A prova deve possuir pelo menos uma questão.',
             'idQuestao.array' => 'As questões devem ser um array.',
             'idQuestao.*.integer' => 'Cada questão deve ser um número inteiro.',
             'idQuestao.*.exists' => 'Uma ou mais questões não existem.',
         ];
-        
+
         $validator = Validator::make($request->all(), $rules, $messages);
-        
+
         if ($validator->fails()) {
             return response()->json([
                 'message' => 'Validation failed',
                 'errors' => $validator->errors()
             ], 422);
         }
-        
+
         $validated = $validator->validated();
-        
+
         $Prova->abrange()->sync($validated['idQuestao']);
-        
+
         return response()->json([
             'message' => 'Questões atualizadas com sucesso',
             'total_questions' => count($validated['idQuestao'])
@@ -90,27 +90,27 @@ class ProvaController extends Controller
             'questoes.*.idQuestao' => 'required|integer|exists:QUESTAO,idQuestao',
             'questoes.*.pontuacao' => 'nullable|numeric'
         ];
-        
+
         $validator = Validator::make($request->all(), $rules);
-        
+
         if ($validator->fails()) {
             return response()->json([
                 'message' => 'Validation failed',
                 'errors' => $validator->errors()
             ], 422);
         }
-        
+
         $validated = $validator->validated();
-        
+
         $syncData = [];
         foreach ($validated['questoes'] as $questao) {
             $syncData[$questao['idQuestao']] = [
                 'pontuacao' => $questao['pontuacao'] ?? null
             ];
         }
-        
+
         $Prova->abrange()->sync($syncData);
-        
+
         return response()->json([
             'message' => 'Questões atualizadas com sucesso',
             'total_questions' => count($syncData)

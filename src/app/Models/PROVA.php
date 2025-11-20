@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Auth;
 class PROVA extends Model
 {
     use HasFactory;
-    
+
     protected $table = 'PROVA';
     protected $primaryKey = 'idProva';
     public $incrementing = true;
@@ -58,13 +58,13 @@ class PROVA extends Model
     {
         return $this->belongsToMany(
             QUESTAO::class,
-            'contem',          
-            'idProva',       
-            'idQuestao'      
+            'contem',
+            'idProva',
+            'idQuestao'
         )->orderBy('contem.idQuestao');
     }
 
-    
+
     public function abrange()
     {
         return $this->questoes();
@@ -91,13 +91,13 @@ class PROVA extends Model
 
         $answeredQuestions = DB::table('RESPONDE')
             ->where('cpf', $cpf)
-            ->whereIn('idQuestao', function($query) use ($idProva) {
+            ->whereIn('idQuestao', function ($query) use ($idProva) {
                 $query->select('idQuestao')
                     ->from('contem')
                     ->where('idProva', $idProva);
             })
             ->count();
-        
+
         return $answeredQuestions >= $totalQuestions;
     }
 

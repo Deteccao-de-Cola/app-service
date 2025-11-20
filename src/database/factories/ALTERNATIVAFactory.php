@@ -18,7 +18,7 @@ class ALTERNATIVAFactory extends Factory
             'idQuestao' => Questao::factory(),
         ];
     }
-        public function configure()
+    public function configure()
     {
         return $this->afterCreating(function ($alternativa) {
             // Get all alternatives for this question
@@ -26,10 +26,10 @@ class ALTERNATIVAFactory extends Factory
                 ->where('idQuestao', $alternativa->idQuestao)
                 ->pluck('idAlternativa')
                 ->toArray();
-            
+
             // Get the question
             $questao = Questao::find($alternativa->idQuestao);
-            
+
             // If the question doesn't have a correct answer yet, set one randomly
             if ($questao && empty($questao->opcaoCorreta)) {
                 $questao->update([

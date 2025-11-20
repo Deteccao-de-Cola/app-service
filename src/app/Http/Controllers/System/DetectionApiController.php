@@ -10,23 +10,23 @@ use Illuminate\Support\Facades\Http;
 
 class DetectionApiController extends Controller
 {
-
     public function index(RetriveAnalyticsRequest $request)
-    {       
-        $this->migrarRespostas($request->examId); 
+    {
+        $this->migrarRespostas($request->examId);
 
         $lakeSource = DB::table('lake_source')
             ->where('name', 'unb-tcc')
             ->first();
-        
-        $response = Http::get('http://detection-service:8000/api/jaccard/compare',
+
+        $response = Http::get(
+            'http://detection-service:8000/api/jaccard/compare',
             [
                 'examId' => $request->examId,
                 'jaccardIndex' => $request->jaccardIndex,
                 'sourceId' => $lakeSource->id
             ]
         );
-        
+
         return $response->json();
     }
 
@@ -62,11 +62,11 @@ class DetectionApiController extends Controller
                 'r.resposta as resposta_usuario',
                 'u.id as user_id'
             )
-            ->whereNotNull('u.id') 
+            ->whereNotNull('u.id')
             ->get();
 
         $totalInseridos = 0;
-        
+
         foreach ($respostasMigradas as $resposta) {
             DB::table('respostas_lake')->insert([
                 'source_id' => $resposta->source_id,

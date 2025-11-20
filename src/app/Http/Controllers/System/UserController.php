@@ -14,6 +14,7 @@ use App\Models\User as USER;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\Shared\Helper;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 
 class UserController extends Controller
@@ -38,7 +39,6 @@ class UserController extends Controller
         $userType = $request->input('userType');
         $userStatus = $request->input('status');
 
-        // $name, $userType, $email
         $builder = USER::where('name', 'LIKE', "%" . $name . "%")
             ->where('email', 'LIKE', "%" . $email . "%");
         if ($userType != "") {
@@ -79,7 +79,6 @@ class UserController extends Controller
      */
     public function show(user $user)
     {
-        //Need to recover the user with aluno and professor field, if they exists!!!
         $professor = DB::table('PROFESSOR')->where('idUser', '=', $user->id)->first();
         $user['professor'] = $professor;
 
@@ -101,32 +100,26 @@ class UserController extends Controller
     public function update(UpdateusersRequest $request, User $user)
     {
 
-        // Get validated data from the request
         $validated = $request->validated();
 
-        // Handle the password (keep existing if empty)
         if ($request->input('password') != "") {
             $validated['password'] = Hash::make($request->input('password'));
         } else {
             $validated['password'] = $user->password;
         }
 
-        // Handle roles (convert comma-separated string to array if needed)
         if (is_string($request->input('roles'))) {
             $roles = explode(',', $request->input('roles'));
             $validated['roles'] = $roles;
         }
 
-        // Handle file upload - BEFORE handling null values
         if ($request->hasFile('fotoPerfil') && $request->file('fotoPerfil')->isValid()) {
             $path = Storage::putFile('users', $request->file('fotoPerfil'));
             $validated['fotoPerfil'] = $path;
         } elseif ($user->fotoPerfil != null) {
-            // Keep existing image if no new one uploaded
             $validated['fotoPerfil'] = $user->fotoPerfil;
         }
 
-        // Handle null/undefined values
         $fieldsToCheck = ['dataNascimento', 'lastIpAddress'];
         foreach ($fieldsToCheck as $field) {
             if ($request->input($field) === 'null' || $request->input($field) === 'undefined') {
@@ -134,7 +127,6 @@ class UserController extends Controller
             }
         }
 
-        // Fix the CPF field name to match the database column (lowercase)
         if ($request->has('CPF')) {
             if ($request->input('CPF') === 'null' || $request->input('CPF') === 'undefined') {
                 $validated['cpf'] = null;
@@ -143,14 +135,10 @@ class UserController extends Controller
             }
         }
 
-        // Sync roles with the user
         $user->syncRoles($validated['roles'] ?? []);
 
-        // Remove roles from validated data before updating user
         unset($validated['roles']);
 
-        // return $validated;
-        // Update user with validated data
         $result = $user->update($validated);
 
         return $user;
@@ -161,16 +149,17 @@ class UserController extends Controller
         $userId = Auth::id();
         $userRequest = new UpdateusersRequest();
         $rules = [
-            'CPF'  => 'required',
+            'CPF'  => 'required|unique:users',
+            Rule::unique('users')->ignore($userId),
             'telefone'  => 'numeric',
             'email' => 'required|email',
+            Rule::unique('users')->ignore($userId),
             'name' => 'required|string|max:255',
         ];
 
         if ($request->input('password') != "") {
             $rules['password'] = ['confirmed', Rules\Password::defaults()];
         }
-
 
         $validator = Validator::make($request->all(), $rules, $userRequest->messages());
         $validated = $validator->validated();
@@ -195,19 +184,12 @@ class UserController extends Controller
                 'password' => $password,
             ]);
     }
-    /**
-     * Remove the specified resource from storage.
-     */
+
     public function destroy(user $user)
     {
         $deleted = $user->delete();
         return $deleted;
     }
-
-    /**
-     * The following set of functions gonna make new row in database to corresponded user Role, then set their privileges
-     * in the roles - permissions system
-     */
 
 
     public function grantAdminRole(User $user)

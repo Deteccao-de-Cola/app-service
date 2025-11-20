@@ -50,7 +50,7 @@ class RESPONDE extends Model
     {
         return $this->belongsTo(QUESTAO::class, 'idQuestao', 'idQuestao');
     }
-    
+
     public function user()
     {
         return $this->belongsTo(User::class, 'cpf', 'cpf');

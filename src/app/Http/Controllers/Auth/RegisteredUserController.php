@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Shared\Helper;
 use App\Models\User;
 use App\Models\ALUNO;
 use Illuminate\Auth\Events\Registered;
@@ -25,14 +26,24 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'cpf' => ['required', 'string', 'max:255', 'min:11'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
+
         $path = "";
-        
+
         /*if ($request->file('fotoPerfil')) {
             $path = Storage::putFile('users', $request->file('fotoPerfil'));
         }*/
+
+        if (!Helper::validaCPF($request->cpf)) {
+            return response(
+                ['code' => 4, "message" => "Por favor insira um CPF válido para continuar"],
+                400
+            );
+        }
+
 
         $validated['fotoPerfil'] = $path;
 
@@ -40,6 +51,7 @@ class RegisteredUserController extends Controller
             'email_verified_at' => date("Y-m-d H:i:s"),
             'name' => $request->name,
             'email' => $request->email,
+            'cpf' => $request->cpf,
             'password' => Hash::make($request->password),
             'status' => 1,
             'fotoPerfil' => $validated['fotoPerfil']

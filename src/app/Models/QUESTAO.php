@@ -45,15 +45,15 @@ class QUESTAO extends Model
         'descricao',
         'opcaoCorreta'
     ];
-    
+
     public function provas()
     {
         return $this->belongsToMany(
             PROVA::class,
-            'contem',        
-            'idQuestao',     
-            'idProva'        
-        ); 
+            'contem',
+            'idQuestao',
+            'idProva'
+        );
     }
 
     public function alternativas()

@@ -15,7 +15,7 @@ class AlternativaController extends Controller
     public function index(Request $request)
     {
         $fatherId = $request->input('idQuestao');
-        
+
         $AlternativasList = DB::table('ALTERNATIVA')
             ->where('idQuestao', '=', $fatherId)
             ->orderBy('idAlternativa')

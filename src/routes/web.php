@@ -9,6 +9,7 @@ use App\Http\Controllers\System\DetectionApiController;
 use App\Http\Controllers\System\ProvaController;
 use App\Http\Controllers\System\QuestaoController;
 use App\Http\Controllers\System\UserController;
+use Illuminate\Support\Facades\Artisan;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,7 +25,17 @@ use App\Http\Controllers\System\UserController;
 /**
  * Run the following routes if is the app first run
  */
-Route::post('user/{user}', [UserController::class , 'update'])->name('user.update');
+
+Route::get('/clear', function () {
+    Artisan::call('cache:clear');
+    Artisan::call('config:clear');
+    Artisan::call('config:cache');
+    Artisan::call('view:clear');
+
+    return "Cleared!";
+});
+
+Route::post('user/{user}', [UserController::class, 'update'])->name('user.update');
 
 Route::get('/', function () {
     echo "aloooha";
@@ -36,76 +47,173 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 });
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
-    Route::get('users', [UserController::class, 'index']);
-    Route::get('roles', [RolesController::class, 'index']);
-
+    Route::get('users', [UserController::class, 'index'])->middleware('can:read usuario');
+    Route::get('roles', [RolesController::class, 'index'])->middleware('can:read role');
 });
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('permissions-user', [PermissionsController::class, 'getCurrentUserPermissions']);
 });
 
-
 Route::group(['middleware' => ['auth:sanctum', 'verified']], function () {
-
     Route::get('current-user', [UserController::class, 'currentUserData']);
 
     Route::group(['middleware' => ['role:admin']], function () {
         Route::get('role/assign-role', [RolesController::class, 'getUsersFromRoleId']);
         Route::resource('role', RolesController::class);
-        Route::get('role-verify-name', [ RolesController::class, 'verifyUnique']);
+        Route::get('role-verify-name', [RolesController::class, 'verifyUnique']);
         Route::resource('permission', PermissionsController::class);
-        Route::resource('permission', controller: PermissionsController::class);
-        Route::get('permission-verify-name', [ PermissionsController::class, 'verifyUnique']);
+        Route::get('permission-verify-name', [PermissionsController::class, 'verifyUnique']);
         Route::post('/assign-roles', [RolesController::class, 'assingUserToRoles']);
     });
 });
+
 Route::put('user-confirm-info', [UserController::class, 'updateCurrentUser']);
 
+Route::prefix('questoes')->middleware(['auth:sanctum','verified'])->group(function () {
+    Route::get('/', [QuestaoController::class, 'index'])
+        ->middleware('can:read questao')
+        ->name('questoes.index');
 
-Route::prefix('questoes')->group(function () {
-    Route::get('/', [QuestaoController::class, 'index'])->name('questoes.index');
-    Route::get('/student', [QuestaoController::class, 'studentIndex'])->name('questoes.student.index');
-    Route::post('/verify-unique', [QuestaoController::class, 'verifyUnique'])->name('questoes.verify.unique');
-    Route::post('/', [QuestaoController::class, 'store'])->name('questoes.store');
-    Route::get('/{idQuestao}/simple', [QuestaoController::class, 'show_simple'])->name('questoes.show.simple');
-    Route::get('/exam/{idProva}/question/{idQuestao}', [QuestaoController::class, 'getQuestionFromExam'])->name('questoes.exam.show');
-    Route::get('/{Questao}', [QuestaoController::class, 'show'])->name('questoes.show');
-    Route::post('/{Questao}/answer', [QuestaoController::class, 'updateUserQuestionAnswer'])->name('questoes.answer.update');
-    Route::put('/{Questao}', [QuestaoController::class, 'update'])->name('questoes.update');
-    Route::patch('/{Questao}', [QuestaoController::class, 'update'])->name('questoes.patch');
-    Route::post('/list/by-response', [QuestaoController::class, 'getQuestionListByUserResponse'])->name('questoes.list.by.response');
-    Route::post('/response/single', [QuestaoController::class, 'getSingleQuestionResponse'])->name('questoes.response.single');
-    Route::delete('/{Questao}', [QuestaoController::class, 'destroy'])->name('questoes.destroy');
+    Route::get('/student', [QuestaoController::class, 'studentIndex'])
+        ->middleware('can:read questao student')
+        ->name('questoes.student.index');
+
+    Route::post('/verify-unique', [QuestaoController::class, 'verifyUnique'])
+        ->middleware('can:create questao')
+        ->name('questoes.verify.unique');
+
+    Route::post('/', [QuestaoController::class, 'store'])
+        ->middleware('can:create questao')
+        ->name('questoes.store');
+
+    Route::get('/{idQuestao}/simple', [QuestaoController::class, 'show_simple'])
+        ->middleware('can:read questao student')
+        ->name('questoes.show.simple');
+
+    Route::get('/exam/{idProva}/question/{idQuestao}', [QuestaoController::class, 'getQuestionFromExam'])
+        ->middleware('can:participate prova')
+        ->name('questoes.exam.show');
+
+    Route::get('/{Questao}', [QuestaoController::class, 'show'])
+        ->middleware('can:read questao')
+        ->name('questoes.show');
+
+    Route::post('/{Questao}/answer', [QuestaoController::class, 'updateUserQuestionAnswer'])
+        ->middleware('can:answer questao')
+        ->name('questoes.answer.update');
+
+    Route::put('/{Questao}', [QuestaoController::class, 'update'])
+        ->middleware('can:update questao')
+        ->name('questoes.update');
+
+    Route::patch('/{Questao}', [QuestaoController::class, 'update'])
+        ->middleware('can:update questao')
+        ->name('questoes.patch');
+
+    Route::post('/list/by-response', [QuestaoController::class, 'getQuestionListByUserResponse'])
+        ->middleware('can:view prova results')
+        ->name('questoes.list.by.response');
+
+    Route::post('/response/single', [QuestaoController::class, 'getSingleQuestionResponse'])
+        ->middleware('can:view prova results')
+        ->name('questoes.response.single');
+
+    Route::delete('/{Questao}', [QuestaoController::class, 'destroy'])
+        ->middleware('can:delete questao')
+        ->name('questoes.destroy');
 });
 
-Route::prefix('provas')->group(function () {
-    Route::get('/', [ProvaController::class, 'index'])->name('provas.index');
-    Route::post('/verify-unique', [ProvaController::class, 'verifyUnique'])->name('provas.verify.unique');
-    Route::post('/', [ProvaController::class, 'store'])->name('provas.store');
-    Route::get('/{Prova}', [ProvaController::class, 'show'])->name('provas.show');
-    Route::put('/{Prova}', [ProvaController::class, 'update'])->name('provas.update');
-    Route::patch('/{Prova}', [ProvaController::class, 'update'])->name('provas.patch');
-    Route::delete('/{Prova}', [ProvaController::class, 'destroy'])->name('provas.destroy');
-    Route::get('/{idProva}/questions', [ProvaController::class, 'getQuestionIdsFromContest'])->name('provas.questions');
-    Route::get('/user/solved', [ProvaController::class, 'getAllsolvedContestsByUser'])->name('provas.user.solved');
-    Route::get('/{Prova}/user-contest', [ProvaController::class, 'userContest'])->name('provas.user.contest');
-    Route::post('/init', [ProvaController::class, 'initStudentContest'])->name('provas.init');
-    Route::post('/redo', [ProvaController::class, 'redoProva'])->name('provas.redo');
-    Route::post('/finalize', [ProvaController::class, 'finalizeUserContest'])->name('provas.finalize');
-    Route::post('/results', [ProvaController::class, 'getProvaResults'])->name('provas.results');
-    Route::post('/{Prova}/questions', [ProvaController::class, 'updateQuestions'])->name('provas.questions.update');
-    Route::post('/{Prova}/questions-with-pivot', [ProvaController::class, 'updateQuestionsWithPivot'])->name('provas.questions.update.pivot');
+Route::prefix('provas')->middleware(['auth:sanctum', 'verified'])->group(function () {
+    Route::get('/', [ProvaController::class, 'index'])
+        ->middleware('can:read prova')
+        ->name('provas.index');
+
+    Route::post('/verify-unique', [ProvaController::class, 'verifyUnique'])
+        ->middleware('can:create prova')
+        ->name('provas.verify.unique');
+
+    Route::post('/', [ProvaController::class, 'store'])
+        ->middleware('can:create prova')
+        ->name('provas.store');
+
+    Route::get('/{Prova}', [ProvaController::class, 'show'])
+        ->middleware('can:read prova')
+        ->name('provas.show');
+
+    Route::put('/{Prova}', [ProvaController::class, 'update'])
+        ->middleware('can:update prova')
+        ->name('provas.update');
+
+    Route::patch('/{Prova}', [ProvaController::class, 'update'])
+        ->middleware('can:update prova')
+        ->name('provas.patch');
+
+    Route::delete('/{Prova}', [ProvaController::class, 'destroy'])
+        ->middleware('can:delete prova')
+        ->name('provas.destroy');
+
+    Route::get('/{idProva}/questions', [ProvaController::class, 'getQuestionIdsFromContest'])
+        ->middleware('can:read prova')
+        ->name('provas.questions');
+
+    Route::get('/user/solved', [ProvaController::class, 'getAllsolvedContestsByUser'])
+        ->middleware('can:participate prova')
+        ->name('provas.user.solved');
+
+    Route::get('/{Prova}/user-contest', [ProvaController::class, 'userContest'])
+        ->middleware('can:participate prova')
+        ->name('provas.user.contest');
+
+    Route::post('/init', [ProvaController::class, 'initStudentContest'])
+        ->middleware('can:participate prova')
+        ->name('provas.init');
+
+    Route::post('/redo', [ProvaController::class, 'redoProva'])
+        ->middleware('can:redo prova')
+        ->name('provas.redo');
+
+    Route::post('/finalize', [ProvaController::class, 'finalizeUserContest'])
+        ->middleware('can:participate prova')
+        ->name('provas.finalize');
+
+    Route::post('/results', [ProvaController::class, 'getProvaResults'])
+        ->middleware('can:view prova results')
+        ->name('provas.results');
+
+    Route::post('/{Prova}/questions', [ProvaController::class, 'updateQuestions'])
+        ->middleware('can:manage prova questions')
+        ->name('provas.questions.update');
+
+    Route::post('/{Prova}/questions-with-pivot', [ProvaController::class, 'updateQuestionsWithPivot'])
+        ->middleware('can:manage prova questions')
+        ->name('provas.questions.update.pivot');
 });
 
+Route::prefix('alternativas')->middleware(['auth:sanctum', 'verified'])->group(function () {
+    Route::get('/', [AlternativaController::class, 'index'])
+        ->middleware('can:read alternativa')
+        ->name('alternativas.index');
 
-Route::prefix('alternativas')->group(function () {
-    Route::get('/', [AlternativaController::class, 'index'])->name('alternativas.index');
-    Route::post('/', [AlternativaController::class, 'store'])->name('alternativas.store');
-    Route::get('/{Alternativa}', [AlternativaController::class, 'show'])->name('alternativas.show');
-    Route::put('/{Alternativa}', [AlternativaController::class, 'update'])->name('alternativas.update');
-    Route::patch('/{Alternativa}', [AlternativaController::class, 'update'])->name('alternativas.patch');
-    Route::delete('/{Alternativa}', [AlternativaController::class, 'destroy'])->name('alternativas.destroy');
+    Route::post('/', [AlternativaController::class, 'store'])
+        ->middleware('can:create alternativa')
+        ->name('alternativas.store');
+
+    Route::get('/{Alternativa}', [AlternativaController::class, 'show'])
+        ->middleware('can:read alternativa')
+        ->name('alternativas.show');
+
+    Route::put('/{Alternativa}', [AlternativaController::class, 'update'])
+        ->middleware('can:update alternativa')
+        ->name('alternativas.update');
+
+    Route::patch('/{Alternativa}', [AlternativaController::class, 'update'])
+        ->middleware('can:update alternativa')
+        ->name('alternativas.patch');
+
+    Route::delete('/{Alternativa}', [AlternativaController::class, 'destroy'])
+        ->middleware('can:delete alternativa')
+        ->name('alternativas.destroy');
 });
 
 Route::prefix('api/detection')->group(function () {

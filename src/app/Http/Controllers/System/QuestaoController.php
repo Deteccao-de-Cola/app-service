@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Validator;
 
 class QuestaoController extends Controller
 {
-
     public function index(Request $request)
     {
         $filters = $this->QuestionFiltersRequest($request);
@@ -143,7 +142,7 @@ class QuestaoController extends Controller
 
         return ['data' => $question];
     }
-    
+
     public function show(QUESTAO $Questao)
     {
         $data = QuestaoResource::make(
@@ -226,14 +225,14 @@ class QuestaoController extends Controller
             ->get();
 
         $data = QuestaoResource::collection($userRespondeData);
-        //} 
+        //}
         //else {
-            //$error = 'É necessário finalizar a prova antes de prosseguir para a visualização do resultado';
+        //$error = 'É necessário finalizar a prova antes de prosseguir para a visualização do resultado';
         //}
 
         return ['data' => $data, 'error' => $error];
     }
-    
+
     public function destroy(QUESTAO $Questao)
     {
         $deleted = $Questao->delete();

@@ -279,7 +279,8 @@ class RolesController extends Controller
         return ['data' => $role_permissions];
     }
 
-    public function getUsersFromRoleId(Request $request){
+    public function getUsersFromRoleId(Request $request)
+    {
         $validated = $request->validate(
             [
                 'roleId' => 'required|integer',
@@ -289,7 +290,7 @@ class RolesController extends Controller
                 'roleId.integer' => 'O id da role deve ser no formato inteiro',
             ]
         );
-        
+
         $users = User::role(Role::findById($validated['roleId'])->name)->get();
         return $users;
     }
