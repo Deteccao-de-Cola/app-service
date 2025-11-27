@@ -154,7 +154,40 @@ CREATE TABLE `permissions` (
 --
 
 /*!40000 ALTER TABLE `permissions` DISABLE KEYS */;
-INSERT INTO `permissions` VALUES (118,'create role','web','2023-07-22 01:14:31','2023-07-22 01:14:31'),(119,'update role','web','2023-07-22 01:14:45','2023-07-22 01:14:45'),(120,'delete role','web','2023-07-22 01:14:52','2023-07-22 01:14:52'),(121,'read role','web','2023-07-22 04:14:44','2023-07-22 04:14:44'),(122,'create permission','web','2023-07-22 04:33:56','2023-07-22 04:33:56'),(123,'update permission','web','2023-07-22 04:34:05','2023-07-22 04:34:05'),(124,'delete permission','web','2023-07-22 04:34:16','2023-07-22 04:34:16'),(125,'read permission','web','2023-07-22 04:34:26','2023-07-22 04:34:26'),(150,'create usuario','web','2023-07-22 05:30:48','2023-07-22 05:30:48'),(151,'update usuario','web','2023-07-22 05:30:57','2025-03-13 10:03:04'),(152,'delete usuario','web','2023-07-22 05:31:08','2023-07-22 05:31:08'),(153,'read usuario','web','2023-07-22 05:31:14','2023-07-22 05:31:14'),(168,'read users/search','web','2025-05-06 08:41:33','2025-05-06 08:41:33');
+
+INSERT INTO `permissions` (`id`, `name`, `guard_name`, `created_at`, `updated_at`) VALUES
+(118,	'create role',	'web',	'2023-07-22 01:14:31',	'2023-07-22 01:14:31'),
+(119,	'update role',	'web',	'2023-07-22 01:14:45',	'2023-07-22 01:14:45'),
+(120,	'delete role',	'web',	'2023-07-22 01:14:52',	'2023-07-22 01:14:52'),
+(121,	'read role',	'web',	'2023-07-22 04:14:44',	'2023-07-22 04:14:44'),
+(122,	'create permission',	'web',	'2023-07-22 04:33:56',	'2023-07-22 04:33:56'),
+(123,	'update permission',	'web',	'2023-07-22 04:34:05',	'2023-07-22 04:34:05'),
+(124,	'delete permission',	'web',	'2023-07-22 04:34:16',	'2023-07-22 04:34:16'),
+(125,	'read permission',	'web',	'2023-07-22 04:34:26',	'2023-07-22 04:34:26'),
+(150,	'create usuario',	'web',	'2023-07-22 05:30:48',	'2023-07-22 05:30:48'),
+(151,	'update usuario',	'web',	'2023-07-22 05:30:57',	'2025-03-13 10:03:04'),
+(152,	'delete usuario',	'web',	'2023-07-22 05:31:08',	'2023-07-22 05:31:08'),
+(153,	'read usuario',	'web',	'2023-07-22 05:31:14',	'2023-07-22 05:31:14'),
+(168,	'read users/search',	'web',	'2025-05-06 08:41:33',	'2025-05-06 08:41:33'),
+(169,	'read questao',	'web',	'2025-11-16 22:35:03',	'2025-11-16 22:35:03'),
+(170,	'create questao',	'web',	'2025-11-16 22:35:13',	'2025-11-16 22:35:13'),
+(171,	'delete questao',	'web',	'2025-11-16 22:35:22',	'2025-11-16 22:35:22'),
+(172,	'create prova',	'web',	'2025-11-16 22:35:31',	'2025-11-16 22:35:31'),
+(173,	'update prova',	'web',	'2025-11-16 22:35:38',	'2025-11-16 22:35:38'),
+(174,	'read prova',	'web',	'2025-11-16 22:35:44',	'2025-11-16 22:35:44'),
+(175,	'delete prova',	'web',	'2025-11-16 22:35:50',	'2025-11-16 22:35:50'),
+(176,	'update questao',	'web',	'2025-11-17 00:42:56',	'2025-11-17 00:42:56'),
+(177,	'read alternativa',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
+(178,	'create alternativa',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
+(179,	'update alternativa',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
+(180,	'delete alternativa',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
+(181,	'read questao student',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
+(182,	'answer questao',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
+(183,	'participate prova',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
+(184,	'view prova results',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
+(185,	'redo prova',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
+(186,	'read prova student',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
+(187,	'manage prova questions',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05');
 /*!40000 ALTER TABLE `permissions` ENABLE KEYS */;
 
 --
@@ -205,7 +238,58 @@ CREATE TABLE `role_has_permissions` (
 --
 
 /*!40000 ALTER TABLE `role_has_permissions` DISABLE KEYS */;
-INSERT INTO `role_has_permissions` VALUES (118,53),(119,53),(120,53),(121,53),(122,53),(123,53),(124,53),(125,53),(150,53),(151,53),(152,53),(153,53),(168,53);
+
+INSERT INTO `role_has_permissions` (`permission_id`, `role_id`) VALUES
+(118,	53),
+(119,	53),
+(120,	53),
+(121,	53),
+(122,	53),
+(123,	53),
+(124,	53),
+(125,	53),
+(150,	53),
+(151,	53),
+(152,	53),
+(153,	53),
+(168,	53),
+(169,	53),
+(170,	53),
+(171,	53),
+(172,	53),
+(173,	53),
+(174,	53),
+(175,	53),
+(176,	53),
+(177,	53),
+(178,	53),
+(179,	53),
+(180,	53),
+(181,	53),
+(182,	53),
+(183,	53),
+(184,	53),
+(185,	53),
+(186,	53),
+(187,	53),
+(174,	55),
+(181,	55),
+(182,	55),
+(183,	55),
+(184,	55),
+(185,	55),
+(169,	56),
+(170,	56),
+(172,	56),
+(173,	56),
+(174,	56),
+(176,	56),
+(177,	56),
+(178,	56),
+(179,	56),
+(186,	56),
+(187,	56);
+
 /*!40000 ALTER TABLE `role_has_permissions` ENABLE KEYS */;
 
 --
@@ -255,7 +339,7 @@ CREATE TABLE `users` (
   `status` decimal(1,0) DEFAULT '1',
   `lastIpAddress` varchar(46) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `telefone` bigint DEFAULT NULL,
-  `fotoPerfil` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL
+  `fotoPerfil` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
 
   PRIMARY KEY (`id`),
   UNIQUE KEY `users_email_unique` (`email`), 
@@ -267,7 +351,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `cpf`, `dataNascimento`, `status`, `lastIpAddress`) 
-VALUES (121, 'admin', 'admin@gmail.com', '2023-12-27 19:22:54', '$2y$10$thcUoum9Gv0LSvlts68PL.ulyMcyWkMk5YVLmJZSlJAuDlXRavOYe', NULL, '2023-09-26 21:00:16', '2025-05-17 05:54:53', NULL, NULL, '1', NULL, NULL);
+VALUES (121, 'admin', 'admin@gmail.com', '2023-12-27 19:22:54', '$2y$10$thcUoum9Gv0LSvlts68PL.ulyMcyWkMk5YVLmJZSlJAuDlXRavOYe', NULL, '2023-09-26 21:00:16', '2025-05-17 05:54:53', NULL, NULL, '1', NULL);
 -- Dump completed on 2025-06-03  1:45:52
 
 -- CREATE TABLE USUARIO (

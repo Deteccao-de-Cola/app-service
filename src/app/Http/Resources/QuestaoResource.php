@@ -19,10 +19,7 @@ class QuestaoResource extends JsonResource
             'id' => $this->idQuestao,
             'nome' => strip_tags(html_entity_decode($this->nome ?? '', ENT_QUOTES, 'UTF-8')),
             'descricao' => strip_tags(html_entity_decode($this->descricao ?? '', ENT_QUOTES, 'UTF-8')),
-            'opcaoCorreta' => $this->when(
-                Auth::check() && Auth::user()->hasAnyPermission(['create questao', 'update questao']),
-                $this->opcaoCorreta
-            ),
+            'opcaoCorreta' => $this->opcaoCorreta,
             'idProva' => $this->idProva,
             'prova' => new ProvaResource($this->whenLoaded('prova')),
             'alternativas' => AlternativaResource::collection($this->whenLoaded('alternativas')),

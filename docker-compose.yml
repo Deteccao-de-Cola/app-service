@@ -27,7 +27,7 @@ services:
     depends_on:
       - db-tcc-cola
     ports:
-      - "9001:9001"
+      - "9001:9000"
       
 
 
@@ -46,8 +46,6 @@ services:
       - ./backups:/docker-entrypoint-initdb.d
     networks:
       - tcc-cola-network
-
-
   db-tcc-cola-tests:
     container_name: tcc-cola-db-testsc
     image: mysql:8.0.33

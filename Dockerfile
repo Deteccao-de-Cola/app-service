@@ -30,7 +30,7 @@ RUN mkdir -p storage/logs storage/app storage/framework/cache \
 RUN chown -R www-data:www-data /var/www/html/tcc-cola
 RUN chmod -R 775 storage bootstrap/cache
 
-EXPOSE 9001
+EXPOSE 9000
 
 USER www-data
 
