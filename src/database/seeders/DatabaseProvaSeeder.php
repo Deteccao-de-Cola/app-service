@@ -53,6 +53,5 @@ class DatabaseProvaSeeder extends Seeder
                 }
             }
         });
-
     }
 }
