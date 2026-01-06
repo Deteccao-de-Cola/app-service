@@ -4,6 +4,14 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Class RetriveAnalyticsRequest
+ *
+ * @property int $examId
+ * @property mixed $jaccardIndex
+ *
+ * @package App\Http\Requests
+ */
 class RetriveAnalyticsRequest extends FormRequest
 {
     public function authorize(): bool

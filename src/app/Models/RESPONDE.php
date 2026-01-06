@@ -30,6 +30,7 @@ class RESPONDE extends Model
     protected $table = 'RESPONDE';
     public $incrementing = false;
     public $timestamps = false;
+    /** @phpstan-ignore-next-line */
     protected $primaryKey = ['cpf', 'idQuestao'];
 
     protected $casts = [
@@ -58,6 +59,7 @@ class RESPONDE extends Model
 
     protected function setKeysForSaveQuery($query)
     {
+        /** @var string|array<int, string> $keys */
         $keys = $this->getKeyName();
         if (!is_array($keys)) {
             return parent::setKeysForSaveQuery($query);

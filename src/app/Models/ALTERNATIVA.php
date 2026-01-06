@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  *
  * @property QUESTAO $questao
  *
+ * @mixin \Illuminate\Database\Eloquent\Builder
+ *
  * @package App\Models
  */
 class ALTERNATIVA extends Model

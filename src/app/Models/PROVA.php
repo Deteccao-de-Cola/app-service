@@ -22,8 +22,11 @@ use Illuminate\Support\Facades\Auth;
  * @property Carbon|null $dataHoraAplicacao
  * @property Carbon|null $dataHoraInicio
  * @property Carbon|null $dataHoraFim
+ * @property Collection|object $questionList
  *
  * @property Collection|QUESTAO[] $questoes
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder
  *
  * @package App\Models
  */
@@ -56,6 +59,7 @@ class PROVA extends Model
 
     public function questoes()
     {
+        /** @phpstan-ignore-next-line */
         return $this->belongsToMany(
             QUESTAO::class,
             'contem',
@@ -73,6 +77,7 @@ class PROVA extends Model
     public static function contestEnded($idProva, $cpf = null)
     {
         if (!$cpf) {
+            /** @var \App\Models\User|null $user */
             $user = Auth::user();
             $cpf = $user ? $user->cpf : null;
         }
@@ -105,6 +110,7 @@ class PROVA extends Model
     public static function getStatsFromExam($idProva, $cpf = null)
     {
         if (!$cpf) {
+            /** @var \App\Models\User|null $user */
             $user = Auth::user();
             $cpf = $user ? $user->cpf : null;
         }

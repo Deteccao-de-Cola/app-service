@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property Collection|ALTERNATIVA[] $alternativas
  * @property Collection|RESPONDE[] $respostas
  *
+ * @mixin \Illuminate\Database\Eloquent\Builder
+ *
  * @package App\Models
  */
 class QUESTAO extends Model
