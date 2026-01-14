@@ -291,4 +291,32 @@ class ProvaController extends Controller
 
         return ['data' => $data];
     }
+
+    public function getAll(Request $request){
+        $examId = $request->input('examId');    
+
+        // $questionResults = $provaModel->where('idProva', '=', $examId)->with('questoes')
+    
+        $contest_users = DB::table('contem')
+            ->select(DB::raw('DISTINCT(users.id)'), 'users.cpf')
+            ->where('idprova', '=', $examId)
+            ->leftJoin('RESPONDE', 'contem.idQuestao', '=', 'RESPONDE.idQuestao')
+            ->leftJoin('users', 'RESPONDE.cpf' , '=' ,'users.cpf')
+            ->get();
+
+            $users_answers = []; 
+
+            
+        foreach($contest_users as $user){
+            $users_answers[$user->id] = DB::table('RESPONDE')
+            ->select('RESPONDE.idQuestao', 'resposta', 'dataHoraResposta')
+            ->leftJoin('contem', 'RESPONDE.idQuestao' , '=' ,'contem.idQuestao')
+            ->where('idProva', '=', $examId)
+            ->where('cpf', '=', $user->cpf)
+            ->get(); 
+        }
+
+        return ['data' => $users_answers];
+        
+    }
 }

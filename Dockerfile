@@ -30,10 +30,16 @@ RUN mkdir -p storage/logs storage/app storage/framework/cache \
 RUN chown -R www-data:www-data /var/www/html/tcc-cola
 RUN chmod -R 775 storage bootstrap/cache
 
+# Add health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
+  CMD php artisan --version || exit 1
+
 EXPOSE 9000
 
 USER www-data
 
 RUN rm -f bootstrap/cache/*.php
+
+RUN php artisan db:seed DatabaseProvaSeeder
 
 CMD ["php-fpm"]

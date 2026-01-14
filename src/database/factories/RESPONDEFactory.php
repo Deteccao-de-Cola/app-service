@@ -17,7 +17,7 @@ class RESPONDEFactory extends Factory
             'cpf' => User::factory(),
             'idQuestao' => Questao::factory(),
             'resposta' => $this->faker->numberBetween(1, 4),
-            'dataHoraResposta' => $this->faker->dateTimeBetween('-1 month', 'now')->format('Y-m-d'),
+            'dataHoraResposta' => $this->faker->dateTimeBetween('-1 month', 'now')->format('Y-m-d H:i:s'),
         ];
     }
 }

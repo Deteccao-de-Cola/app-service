@@ -37,7 +37,7 @@ class RESPONDE extends Model
         'cpf' => 'int',
         'idQuestao' => 'int',
         'resposta' => 'int',
-        'dataHoraResposta' => 'date'
+        'dataHoraResposta' => 'datetime'
     ];
 
     protected $fillable = [

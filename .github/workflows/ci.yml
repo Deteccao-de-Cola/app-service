@@ -3,6 +3,7 @@ name: backend-ci
 on:
     push:
         branches: [main, devel]
+        tags: '*'
     pull_request:
         branches:
             - main
@@ -58,13 +59,13 @@ jobs:
 
       - name: Install Composer dependencies
         run: cd src && composer install --prefer-dist --no-progress
-        
+
       - name: Run PHPStan analysis
-        run: src/vendor/bin/phpstan analyse --configuration=./src/phpstan.neon ./src/app --level=5 
+        run: src/vendor/bin/phpstan analyse --configuration=./src/phpstan.neon ./src/app --level=5
 
   test:
     runs-on: ubuntu-latest
-      
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -113,97 +114,88 @@ jobs:
           DB_CONNECTION: sqlite
           DB_DATABASE: database/database.sqlite
 
-
   docker-build:
     runs-on: ubuntu-latest
     needs: [format, lint, test]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/devel' || startsWith(github.ref, 'refs/tags/'))
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Build Docker image
-        run: |
-          docker build -t tcc-cola-back:latest .
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v4
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/app-service
+          tags: |
+            type=ref,event=branch
+            type=ref,event=tag
+            type=sha,prefix={{branch}}-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/app-service:buildcache
+          cache-to: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/app-service:buildcache,mode=max
 
       - name: Test Docker container
         run: |
           docker run --name test-container -d \
             -e SERVICE_NAME=tcc-cola-back \
             -e SERVICE_TAGS=dev \
-            tcc-cola-back:latest
-          
+            ${{ secrets.DOCKERHUB_USERNAME }}/app-service:${{ github.ref_name }}
+
           # Wait for container to be ready
           sleep 10
-          
+
           # Check if container is running
           docker ps | grep test-container
-          
+
           # Cleanup
           docker stop test-container
           docker rm test-container
-#
-#  sonarcloud:
-#    name: sonarcloud
-#    needs: [test]
-#    runs-on: ubuntu-latest
-#    
-#    services:
-#      mysql:
-#        image: mysql:8.0
-#        env:
-#          MYSQL_ROOT_PASSWORD: test_password
-#          MYSQL_DATABASE: test_db
-#        ports:
-#          - 3306:3306
-#        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
-#
-#    env:
-#      DB_HOST: 127.0.0.1
-#      DB_PORT: 3306
-#      DB_DATABASE: test_db
-#      DB_USERNAME: root
-#      DB_PASSWORD: test_password
-#      APP_ENV: testing
-#      
-#    continue-on-error: true
-#    steps:
-#      - name: Checkout code
-#        uses: actions/checkout@v3
-#        with:
-#          fetch-depth: 0
-#
-#      - name: Setup PHP 8.2
-#        uses: shivammathur/setup-php@v2
-#        with:
-#          php-version: '8.2'
-#          extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, dom, filter, gd, json
-#
-#      - name: Cache Composer dependencies
-#        uses: actions/cache@v3
-#        with:
-#          path: vendor
-#          key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
-#          restore-keys: |
-#            ${{ runner.os }}-php-
-#
-#      - name: Install Composer dependencies
-#        run: cd src && composer install --prefer-dist --no-progress
-#
-#      - name: Copy environment file
-#        run: cd ./src && cp .env.testing .env
-#
-#      - name: Run database migrations
-#        run: cd ./src && php artisan migrate --force
-#
-#      - name: Generate PHPStan report
-#        run: src/vendor/bin/phpstan analyse --configuration=./src/phpstan.neon ./app --level=5 --error-format=json > reports/phpstan-report.json || true
-#
-#      - name: Run tests with coverage
-#        run: src/vendor/bin/phpunit --coverage-clover=coverage.xml --log-junit=reports/phpunit-report.xml
-#
-#      - name: SonarCloud Scan
-#        uses: SonarSource/sonarcloud-github-action@main
-#        env:
-#          GITHUB_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
-#          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-#
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [docker-build]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Get image tag
+        id: image_tag
+        run: |
+          if [[ $GITHUB_REF == refs/tags/* ]]; then
+            TAG=${GITHUB_REF#refs/tags/}
+          else
+            TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "latest")
+          fi
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "Using image tag: $TAG"
+
+      - name: Trigger Deploy
+        if: vars.RENDER_URL_TRIGGER != ''
+        run: |
+          IMAGE_TAG="${{ steps.image_tag.outputs.tag }}"
+          ENCODED_IMAGE=$(python3 -c "import urllib.parse; print(urllib.parse.quote('docker.io/${{ secrets.DOCKERHUB_USERNAME }}/app-service:' + '$IMAGE_TAG'))")
+          curl -X POST "${{ secrets.RENDER_URL_TRIGGER }}&imgURL=$ENCODED_IMAGE"

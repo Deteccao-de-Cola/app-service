@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Http;
 
 class DetectionApiController extends Controller
 {
-    public function index(RetriveAnalyticsRequest $request)
+    public function jaccard(RetriveAnalyticsRequest $request)
     {
         $this->migrarRespostas($request->examId);
 
@@ -23,6 +23,26 @@ class DetectionApiController extends Controller
             [
                 'examId' => $request->examId,
                 'jaccardIndex' => $request->jaccardIndex,
+                'sourceId' => $lakeSource->id
+            ]
+        );
+
+        return $response->json();
+    }
+
+    public function damerauLevenshtein(RetriveAnalyticsRequest $request)
+    {
+        $this->migrarRespostas($request->examId);
+
+        $lakeSource = DB::table('lake_source')
+            ->where('name', 'unb-tcc')
+            ->first();
+
+        $response = Http::get(
+            'http://detection-service:8000/api/damerau_levenshtein/compare',
+            [
+                'examId' => $request->examId,
+                'demearauLevenshteinIndex' => $request->jaccardIndex,
                 'sourceId' => $lakeSource->id
             ]
         );
@@ -85,5 +105,33 @@ class DetectionApiController extends Controller
             'total_excluidos' => $totalExcluidos,
             'total_inseridos' => $totalInseridos
         ], 200);
+    }
+
+    public function comparison(RetriveAnalyticsRequest $request)
+    {
+        $this->migrarRespostas($request->examId);
+
+        $lakeSource = DB::table('lake_source')
+            ->where('name', 'unb-tcc')
+            ->first();
+
+        $metric = $request->input('metric', 'both');
+
+        if (!in_array($metric, ['jaccard', 'dl', 'both'])) {
+            return response()->json([
+                'error' => 'Invalid metric parameter. Must be "jaccard", "dl", or "both"'
+            ], 400);
+        }
+
+        $response = Http::get(
+            'http://detection-service:8000/api/comparison/compare',
+            [
+                'examId' => $request->examId,
+                'sourceId' => $lakeSource->id,
+                'metric' => $metric
+            ]
+        );
+
+        return $response->json();
     }
 }

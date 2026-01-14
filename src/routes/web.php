@@ -129,6 +129,11 @@ Route::prefix('provas')->middleware(['auth:sanctum', 'verified'])->group(functio
         ->middleware('can:read prova')
         ->name('provas.index');
 
+
+    Route::get('/answers', [ProvaController::class, 'getAll'])
+        ->middleware('can:read prova')
+        ->name('alternativas.read_all');
+
     Route::post('/verify-unique', [ProvaController::class, 'verifyUnique'])
         ->middleware('can:create prova')
         ->name('provas.verify.unique');
@@ -188,6 +193,7 @@ Route::prefix('provas')->middleware(['auth:sanctum', 'verified'])->group(functio
     Route::post('/{Prova}/questions-with-pivot', [ProvaController::class, 'updateQuestionsWithPivot'])
         ->middleware('can:manage prova questions')
         ->name('provas.questions.update.pivot');
+
 });
 
 Route::prefix('alternativas')->middleware(['auth:sanctum', 'verified'])->group(function () {
@@ -213,11 +219,13 @@ Route::prefix('alternativas')->middleware(['auth:sanctum', 'verified'])->group(f
 
     Route::delete('/{Alternativa}', [AlternativaController::class, 'destroy'])
         ->middleware('can:delete alternativa')
-        ->name('alternativas.destroy');
+        ->name('alternativas.destroy');        
 });
 
 Route::prefix('api/detection')->group(function () {
-    Route::get('/', [DetectionApiController::class, 'index'])->name('alternativas.index');
+    Route::get('jaccard', [DetectionApiController::class, 'jaccard'])->name('alternativas.jaccard');
+    Route::get('damerau-levenshtein', [DetectionApiController::class, 'damerauLevenshtein'])->name('alternativas.damerau_levenshtein');
+    Route::get('comparison', [DetectionApiController::class, 'comparison'])->name('alternativas.comparison');
 });
 
 require __DIR__.'/auth.php';

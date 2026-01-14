@@ -4,7 +4,6 @@ namespace App\Http\Controllers\System;
 
 use App\Http\Controllers\Controller;
 use App\Models\QUESTAO;
-use App\Models\PROVA;
 use App\Http\Requests\StoreQUESTAORequest;
 use App\Http\Requests\UpdateQUESTAORequest;
 use App\Http\Resources\QuestaoResource;
@@ -189,7 +188,7 @@ class QuestaoController extends Controller
             ],
             [
                 'resposta' => $validated['selectedId'],
-                'dataHoraResposta' => date('Y-m-d'),
+                'dataHoraResposta' => date('Y-m-d H:i:s'),
             ]
         );
 
@@ -218,8 +217,6 @@ class QuestaoController extends Controller
         $data = [];
         $error = '';
 
-        //return ['data' => [$idProva, $cpf]];
-        //if (PROVA::contestEnded($idProva, $cpf)) {
         $userRespondeData = QUESTAO::with('alternativas')
             ->with(['responde' => function ($query) use ($cpf) {
                 $query->where('cpf', '=', $cpf)
@@ -229,10 +226,7 @@ class QuestaoController extends Controller
             ->get();
 
         $data = QuestaoResource::collection($userRespondeData);
-        //}
-        //else {
-        //$error = 'É necessário finalizar a prova antes de prosseguir para a visualização do resultado';
-        //}
+
 
         return ['data' => $data, 'error' => $error];
     }
