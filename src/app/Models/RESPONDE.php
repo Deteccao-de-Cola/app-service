@@ -10,19 +10,6 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-/**
- * Class RESPONDE
- *
- * @property int $cpf
- * @property int $idQuestao
- * @property int|null $resposta
- * @property Carbon|null $dataHoraResposta
- *
- * @property QUESTAO|null $questao
- * @property User|null $user
- *
- * @package App\Models
- */
 class RESPONDE extends Model
 {
     use HasFactory;
@@ -31,11 +18,12 @@ class RESPONDE extends Model
     public $incrementing = false;
     public $timestamps = false;
     /** @phpstan-ignore-next-line */
-    protected $primaryKey = ['cpf', 'idQuestao'];
+    protected $primaryKey = ['cpf', 'idQuestao', 'idProva'];
 
     protected $casts = [
         'cpf' => 'int',
         'idQuestao' => 'int',
+        'idProva' => 'int',
         'resposta' => 'int',
         'dataHoraResposta' => 'datetime'
     ];
@@ -43,6 +31,7 @@ class RESPONDE extends Model
     protected $fillable = [
         'cpf',
         'idQuestao',
+        'idProva',
         'resposta',
         'dataHoraResposta'
     ];
@@ -55,6 +44,11 @@ class RESPONDE extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'cpf', 'cpf');
+    }
+
+    public function prova()
+    {
+        return $this->belongsTo(PROVA::class, 'idProva', 'idProva');
     }
 
     protected function setKeysForSaveQuery($query)

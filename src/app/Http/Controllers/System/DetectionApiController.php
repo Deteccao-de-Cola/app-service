@@ -66,37 +66,37 @@ class DetectionApiController extends Controller
             $sourceId = $lakeSource->id;
         }
 
-
         $totalExcluidos = DB::table('respostas_lake')
             ->where('contest_id', $contestId)
             ->where('source_id', $sourceId)
             ->delete();
 
         $respostasMigradas = DB::table('RESPONDE as r')
-            ->leftJoin('users as u', 'r.cpf', '=', 'u.cpf')
-            ->select(
-                DB::raw($sourceId . ' as source_id'),
-                DB::raw($contestId . ' as contest_id'),
-                'r.dataHoraResposta as respondida_em',
-                'r.idQuestao as item_id',
-                'r.resposta as resposta_usuario',
-                'u.id as user_id'
-            )
+            ->join('users as u', 'r.cpf', '=', 'u.cpf')
+            ->where('r.idProva', $contestId)
             ->whereNotNull('u.id')
-            ->get();
+            ->get([
+                'r.dataHoraResposta',
+                'r.idQuestao',
+                'r.resposta',
+                'u.id as user_id'
+            ]);
 
         $totalInseridos = 0;
+        if ($respostasMigradas->isNotEmpty()) {
+            $dados = $respostasMigradas->map(function($resposta) use ($sourceId, $contestId) {
+                return [
+                    'source_id' => $sourceId,
+                    'contest_id' => $contestId,
+                    'respondida_em' => $resposta->dataHoraResposta,
+                    'item_id' => $resposta->idQuestao,
+                    'resposta_usuario' => $resposta->resposta,
+                    'user_id' => $resposta->user_id
+                ];
+            })->toArray();
 
-        foreach ($respostasMigradas as $resposta) {
-            DB::table('respostas_lake')->insert([
-                'source_id' => $resposta->source_id,
-                'contest_id' => $resposta->contest_id,
-                'respondida_em' => $resposta->respondida_em,
-                'item_id' => $resposta->item_id,
-                'resposta_usuario' => $resposta->resposta_usuario,
-                'user_id' => $resposta->user_id
-            ]);
-            $totalInseridos++;
+            DB::table('respostas_lake')->insert($dados);
+            $totalInseridos = count($dados);
         }
 
         return response()->json([
@@ -109,7 +109,7 @@ class DetectionApiController extends Controller
 
     public function comparison(RetriveAnalyticsRequest $request)
     {
-        $this->migrarRespostas($request->examId);
+        $lakeSource = $this->migrarRespostas($request->examId);
 
         $lakeSource = DB::table('lake_source')
             ->where('name', 'unb-tcc')
@@ -119,7 +119,7 @@ class DetectionApiController extends Controller
 
         if (!in_array($metric, ['jaccard', 'dl', 'both'])) {
             return response()->json([
-                'error' => 'Invalid metric parameter. Must be "jaccard", "dl", or "both"'
+                'error' => 'Métrica inválida a métrica deve ser "jaccard", "dl", ou "both"'
             ], 400);
         }
 

@@ -20,10 +20,51 @@ class ProvaController extends Controller
     {
         $titulo = $request->input('titulo', '');
         $per_page = $request->input('per_page', 15);
+        $dataHoraFim = $request->input('dataHoraFim');
+        $user = auth()->user();
+        $now = Carbon::now();
+
+        $ProvasList = PROVA::query()
+            ->where('titulo', 'LIKE', '%' . $titulo . '%');
+
+        if ($dataHoraFim) {
+            $ProvasList->whereDate('dataHoraFim', '=', $dataHoraFim);
+        }
+
+        if(!$user->hasRole('admin')){
+            $ProvasList->where('created_by', '=', $user->id)
+            ->where('dataHoraAplicacao', '<=', $now)
+            ->where('dataHoraFim', '>=', $now);
+        }
+
+        $ProvasList = $ProvasList->orderBy('idProva', 'desc')
+            ->paginate($per_page);
+
+        return ProvaResource::collection($ProvasList);
+    }
+
+    public function availableContests(Request $request)
+    {
+        $titulo = $request->input('titulo', '');
+        $per_page = $request->input('per_page', 15);
+        $dataHoraFim = $request->input('dataHoraFim');
+        $user = auth()->user();
+        $now = Carbon::now();
 
         $ProvasList = PROVA::query()
             ->where('titulo', 'LIKE', '%' . $titulo . '%')
-            ->orderBy('idProva', 'desc')
+            ->where('dataHoraAplicacao', '<=', $now)
+            ->where('dataHoraFim', '>=', $now);
+
+        if ($dataHoraFim) {
+            $ProvasList->whereDate('dataHoraFim', '=', $dataHoraFim);
+        }
+
+        if(!$user->hasRole('admin')){
+            $ProvasList->where('created_by', '=', $user->id);
+        }
+
+        $ProvasList = $ProvasList->orderBy('idProva', 'desc')
             ->paginate($per_page);
 
         return ProvaResource::collection($ProvasList);
@@ -40,12 +81,10 @@ class ProvaController extends Controller
     {
         $validated = $request->validated();
 
-        /** @var \App\Models\User|null $user */
         $user = Auth::user();
-        $userId = $user ? $user->id : null;
+        $userId = $user->id;
 
-        $validated['createdByUser'] = $userId;
-        $validated['updatedByUser'] = $userId;
+        $validated['created_by'] = $userId;
 
         $data = PROVA::create($validated);
         return ProvaResource::make($data);
@@ -168,11 +207,8 @@ class ProvaController extends Controller
             ->selectRaw(
                 '(SELECT COUNT(DISTINCT r.idQuestao)
                     FROM RESPONDE r
-                    INNER JOIN contem c ON r.idQuestao = c.idQuestao
                     INNER JOIN QUESTAO q ON r.idQuestao = q.idQuestao
-                    INNER JOIN ALTERNATIVA a 
-                        ON r.idQuestao = a.idQuestao
-                    WHERE c.idProva = PROVA.idProva 
+                    WHERE r.idProva = PROVA.idProva
                     AND r.cpf = ?
                     AND q.opcaoCorreta = r.resposta
                 ) as corrects_count',
@@ -182,6 +218,7 @@ class ProvaController extends Controller
             ->join('QUESTAO', 'contem.idQuestao', '=', 'QUESTAO.idQuestao')
             ->leftJoin('RESPONDE', function ($join) use ($cpf) {
                 $join->on('QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
+                    ->on('PROVA.idProva', '=', 'RESPONDE.idProva')
                     ->where('RESPONDE.cpf', '=', $cpf);
             })
             ->groupBy('PROVA.idProva')
@@ -228,11 +265,7 @@ class ProvaController extends Controller
 
         DB::table('RESPONDE')
             ->where('cpf', '=', $cpf)
-            ->whereIn('idQuestao', function ($query) use ($idProva) {
-                $query->select('idQuestao')
-                    ->from('contem')
-                    ->where('idProva', '=', $idProva);
-            })
+            ->where('idProva', '=', $idProva)
             ->delete();
 
         return response()->json(['message' => 'Prova resetada com sucesso']);
@@ -247,11 +280,7 @@ class ProvaController extends Controller
 
         DB::table('RESPONDE')
             ->where('cpf', '=', $cpf)
-            ->whereIn('idQuestao', function ($query) use ($idProva) {
-                $query->select('idQuestao')
-                    ->from('contem')
-                    ->where('idProva', '=', $idProva);
-            })
+            ->where('idProva', '=', $idProva)
             ->update([
                 'dataHoraResposta' => Carbon::now()->toDateString()
             ]);
@@ -274,12 +303,13 @@ class ProvaController extends Controller
                 'QUESTAO.nome',
                 'QUESTAO.opcaoCorreta',
                 'RESPONDE.resposta',
-                DB::raw('CASE WHEN QUESTAO.opcaoCorreta = RESPONDE.resposta THEN 1 ELSE 0 END as correct')
+                DB::raw('CASE WHEN RESPONDE.resposta IS NULL THEN NULL WHEN QUESTAO.opcaoCorreta = RESPONDE.resposta THEN 1 ELSE 0 END as correct')
             )
             ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
-            ->leftJoin('RESPONDE', function ($join) use ($cpf) {
+            ->leftJoin('RESPONDE', function ($join) use ($cpf, $idProva) {
                 $join->on('QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
-                    ->where('RESPONDE.cpf', '=', $cpf);
+                    ->where('RESPONDE.cpf', '=', $cpf)
+                    ->where('RESPONDE.idProva', '=', $idProva);
             })
             ->where('contem.idProva', '=', $idProva)
             ->get();
@@ -293,30 +323,24 @@ class ProvaController extends Controller
     }
 
     public function getAll(Request $request){
-        $examId = $request->input('examId');    
+        $examId = $request->input('examId');
 
-        // $questionResults = $provaModel->where('idProva', '=', $examId)->with('questoes')
-    
-        $contest_users = DB::table('contem')
+        $contest_users = DB::table('RESPONDE')
             ->select(DB::raw('DISTINCT(users.id)'), 'users.cpf')
-            ->where('idprova', '=', $examId)
-            ->leftJoin('RESPONDE', 'contem.idQuestao', '=', 'RESPONDE.idQuestao')
-            ->leftJoin('users', 'RESPONDE.cpf' , '=' ,'users.cpf')
+            ->where('RESPONDE.idProva', '=', $examId)
+            ->join('users', 'RESPONDE.cpf' , '=' ,'users.cpf')
             ->get();
 
-            $users_answers = []; 
+        $users_answers = [];
 
-            
         foreach($contest_users as $user){
             $users_answers[$user->id] = DB::table('RESPONDE')
-            ->select('RESPONDE.idQuestao', 'resposta', 'dataHoraResposta')
-            ->leftJoin('contem', 'RESPONDE.idQuestao' , '=' ,'contem.idQuestao')
-            ->where('idProva', '=', $examId)
-            ->where('cpf', '=', $user->cpf)
-            ->get(); 
+                ->select('RESPONDE.idQuestao', 'resposta', 'dataHoraResposta', 'RESPONDE.idProva')
+                ->where('RESPONDE.idProva', '=', $examId)
+                ->where('cpf', '=', $user->cpf)
+                ->get();
         }
 
         return ['data' => $users_answers];
-        
     }
 }

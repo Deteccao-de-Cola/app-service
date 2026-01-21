@@ -129,6 +129,9 @@ Route::prefix('provas')->middleware(['auth:sanctum', 'verified'])->group(functio
         ->middleware('can:read prova')
         ->name('provas.index');
 
+    Route::get('/available', [ProvaController::class, 'availableContests'])
+        ->middleware('can:read prova')
+        ->name('provas.available');
 
     Route::get('/answers', [ProvaController::class, 'getAll'])
         ->middleware('can:read prova')

@@ -33,23 +33,34 @@ class DatabaseProvaSeeder extends Seeder
         });
         $totalRespostas = 0;
 
-        $users->each(function ($user) use ($questoes, &$totalRespostas) {
-            $numRespostas = rand(10, 30);
-            $questoesRespondidas = $questoes->random($numRespostas);
+        $users->each(function ($user) use ($provas, &$totalRespostas) {
+            // Para cada usuário, responder questões de provas aleatórias
+            $provasParaResponder = $provas->random(rand(1, $provas->count()));
 
-            foreach ($questoesRespondidas as $questao) {
-                $alternativas = DB::table('ALTERNATIVA')
-                    ->where('idQuestao', $questao->idQuestao)
-                    ->pluck('idAlternativa')
+            foreach ($provasParaResponder as $prova) {
+                $questoesDaProva = DB::table('contem')
+                    ->where('idProva', $prova->idProva)
+                    ->pluck('idQuestao')
                     ->toArray();
 
-                if (!empty($alternativas)) {
-                    RESPONDE::factory()->create([
-                        'cpf' => $user->cpf,
-                        'idQuestao' => $questao->idQuestao,
-                        'resposta' => $alternativas[array_rand($alternativas)]
-                    ]);
-                    $totalRespostas++;
+                $numRespostas = rand(1, count($questoesDaProva));
+                $questoesParaResponder = array_slice($questoesDaProva, 0, $numRespostas);
+
+                foreach ($questoesParaResponder as $idQuestao) {
+                    $alternativas = DB::table('ALTERNATIVA')
+                        ->where('idQuestao', $idQuestao)
+                        ->pluck('idAlternativa')
+                        ->toArray();
+
+                    if (!empty($alternativas)) {
+                        RESPONDE::factory()->create([
+                            'cpf' => $user->cpf,
+                            'idQuestao' => $idQuestao,
+                            'idProva' => $prova->idProva,
+                            'resposta' => $alternativas[array_rand($alternativas)]
+                        ]);
+                        $totalRespostas++;
+                    }
                 }
             }
         });

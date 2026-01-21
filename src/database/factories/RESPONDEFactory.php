@@ -2,20 +2,22 @@
 
 namespace Database\Factories;
 
-use App\Models\Responde;
+use App\Models\RESPONDE;
 use App\Models\User;
-use App\Models\Questao;
+use App\Models\QUESTAO;
+use App\Models\PROVA;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class RESPONDEFactory extends Factory
 {
-    protected $model = Responde::class;
+    protected $model = RESPONDE::class;
 
     public function definition(): array
     {
         return [
             'cpf' => User::factory(),
-            'idQuestao' => Questao::factory(),
+            'idQuestao' => QUESTAO::factory(),
+            'idProva' => PROVA::factory(),
             'resposta' => $this->faker->numberBetween(1, 4),
             'dataHoraResposta' => $this->faker->dateTimeBetween('-1 month', 'now')->format('Y-m-d H:i:s'),
         ];

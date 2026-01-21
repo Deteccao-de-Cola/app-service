@@ -22,9 +22,11 @@ use Illuminate\Support\Facades\Auth;
  * @property Carbon|null $dataHoraAplicacao
  * @property Carbon|null $dataHoraInicio
  * @property Carbon|null $dataHoraFim
+ * @property int|null $created_by
  * @property Collection|object $questionList
  *
  * @property Collection|QUESTAO[] $questoes
+ * @property User|null $creator
  *
  * @mixin \Illuminate\Database\Eloquent\Builder
  *
@@ -44,7 +46,8 @@ class PROVA extends Model
         'tempoMaximo' => 'int',
         'dataHoraAplicacao' => 'date',
         'dataHoraInicio' => 'datetime',
-        'dataHoraFim' => 'datetime'
+        'dataHoraFim' => 'datetime',
+        'created_by' => 'int'
     ];
 
     protected $fillable = [
@@ -53,8 +56,7 @@ class PROVA extends Model
         'dataHoraAplicacao',
         'dataHoraInicio',
         'dataHoraFim',
-        'createdByUser',
-        'updatedByUser'
+        'created_by'
     ];
 
     public function questoes()
@@ -66,6 +68,11 @@ class PROVA extends Model
             'idProva',
             'idQuestao'
         )->orderBy('contem.idQuestao');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
 
@@ -96,11 +103,7 @@ class PROVA extends Model
 
         $answeredQuestions = DB::table('RESPONDE')
             ->where('cpf', $cpf)
-            ->whereIn('idQuestao', function ($query) use ($idProva) {
-                $query->select('idQuestao')
-                    ->from('contem')
-                    ->where('idProva', $idProva);
-            })
+            ->where('idProva', $idProva)
             ->count();
 
         return $answeredQuestions >= $totalQuestions;
@@ -124,24 +127,20 @@ class PROVA extends Model
             ];
         }
 
-        // Get total questions from contem table
         $totalQuestions = DB::table('contem')
             ->where('idProva', $idProva)
             ->count();
 
-
         $correctQuestions = DB::table('QUESTAO')
-            ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
             ->join('RESPONDE', 'QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
-            ->where('contem.idProva', $idProva)
+            ->where('RESPONDE.idProva', $idProva)
             ->where('RESPONDE.cpf', $cpf)
             ->whereColumn('QUESTAO.opcaoCorreta', '=', 'RESPONDE.resposta')
             ->count();
 
         $wrongQuestions = DB::table('QUESTAO')
-            ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
             ->join('RESPONDE', 'QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
-            ->where('contem.idProva', $idProva)
+            ->where('RESPONDE.idProva', $idProva)
             ->where('RESPONDE.cpf', $cpf)
             ->whereColumn('QUESTAO.opcaoCorreta', '!=', 'RESPONDE.resposta')
             ->count();

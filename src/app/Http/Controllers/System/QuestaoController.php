@@ -10,6 +10,7 @@ use App\Http\Resources\QuestaoResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class QuestaoController extends Controller
@@ -23,9 +24,11 @@ class QuestaoController extends Controller
             ->when($filters['nome'], function ($query, $nome) {
                 return $query->where('nome', 'LIKE', "%{$nome}%");
             })
+            ->join('contem', 'QUESTAO.idQuestao' , '=' ,'contem.idQuestao')
             ->when($filters['idProva'], function ($query, $idProva) {
                 return $query->where('idProva', $idProva);
             })
+            ->groupBy('QUESTAO.idQuestao')
             ->paginate(15);
 
         return QuestaoResource::collection($QuestaosList);
@@ -126,9 +129,10 @@ class QuestaoController extends Controller
         $question = DB::table('QUESTAO')
             ->select('QUESTAO.idQuestao AS id', 'QUESTAO.nome', 'QUESTAO.descricao', 'RESPONDE.resposta')
             ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
-            ->leftJoin('RESPONDE', function ($query) use ($cpf) {
+            ->leftJoin('RESPONDE', function ($query) use ($cpf, $idProva) {
                 $query->on('QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
-                    ->where('RESPONDE.cpf', '=', $cpf);
+                    ->where('RESPONDE.cpf', '=', $cpf)
+                    ->where('RESPONDE.idProva', '=', $idProva);
             })
             ->where('contem.idProva', '=', $idProva)
             ->where('QUESTAO.idQuestao', '=', $idQuestao)
@@ -154,45 +158,81 @@ class QuestaoController extends Controller
 
     public function updateUserQuestionAnswer(Request $request, QUESTAO $Questao)
     {
-        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
 
         $rules = [
-            'selectedId' => 'nullable|numeric',
+            'selectedId' => 'required|numeric',
+            'idProva' => 'required|numeric|exists:PROVA,idProva',
         ];
 
         $validator = Validator::make($request->all(), $rules, [
+            'selectedId.required' => 'A resposta é obrigatória',
             'selectedId.numeric' => 'A resposta deve ser do tipo numérica',
+            'idProva.required' => 'O identificador da prova é obrigatório',
+            'idProva.exists' => 'A prova informada não existe',
         ]);
 
-        $validated = $validator->validate();
-
         if ($validator->fails()) {
-            return response()->json(['message' => 'Não foi possível validar a resposta informada'], 400);
+            \Log::error('Validation failed', ['errors' => $validator->errors()]);
+            return response()->json([
+                'message' => 'Não foi possível validar a resposta informada',
+                'errors' => $validator->errors()
+            ], 422);
         }
 
-        // Verify if alternative belongs to question
+        $validated = $validator->validated();
+
+        \Log::info('Validated data', ['validated' => $validated]);
+
         if (!DB::table('ALTERNATIVA')
             ->where('idAlternativa', '=', $validated['selectedId'])
             ->where('idQuestao', '=', $Questao->idQuestao)
             ->exists()
         ) {
-            return ['data' => [], 'message' => "A alternativa não condiz com a questão, por favor tente novamente"];
+            \Log::error('Alternativa não encontrada', [
+                'selectedId' => $validated['selectedId'],
+                'idQuestao' => $Questao->idQuestao
+            ]);
+            return response()->json([
+                'message' => 'A alternativa não condiz com a questão, por favor tente novamente'
+            ], 400);
         }
 
-        DB::table('RESPONDE')->updateOrInsert(
-            [
-                'cpf' => $cpf,
+        if (!DB::table('contem')
+            ->where('idQuestao', '=', $Questao->idQuestao)
+            ->where('idProva', '=', $validated['idProva'])
+            ->exists()
+        ) {
+            \Log::error('Questão não pertence à prova', [
                 'idQuestao' => $Questao->idQuestao,
-            ],
-            [
-                'resposta' => $validated['selectedId'],
-                'dataHoraResposta' => date('Y-m-d H:i:s'),
-            ]
+                'idProva' => $validated['idProva']
+            ]);
+            return response()->json([
+                'message' => 'A questão não pertence à prova informada'
+            ], 400);
+        }
+
+        $dataToSave = [
+            'cpf' => $cpf,
+            'idQuestao' => $Questao->idQuestao,
+            'idProva' => $validated['idProva'],
+            'resposta' => $validated['selectedId'],
+            'dataHoraResposta' => date('Y-m-d H:i:s'),
+        ];
+
+        \Log::info('Saving to RESPONDE', ['data' => $dataToSave]);
+
+        DB::table('RESPONDE')->upsert(
+            $dataToSave,
+            ['cpf', 'idQuestao', 'idProva'],
+            ['resposta', 'dataHoraResposta']
         );
 
-        return response()->json(['message' => 'Resposta registrada com sucesso']);
+        return response()->json([
+            'message' => 'Resposta registrada com sucesso',
+            'debug' => $dataToSave
+        ]);
     }
 
     public function update(UpdateQUESTAORequest $request, QUESTAO $Questao)
@@ -214,19 +254,20 @@ class QuestaoController extends Controller
         /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
-        $data = [];
         $error = '';
 
         $userRespondeData = QUESTAO::with('alternativas')
-            ->with(['responde' => function ($query) use ($cpf) {
-                $query->where('cpf', '=', $cpf)
-                    ->orderBy('dataHoraResposta', 'DESC');
+            ->with(['responde' => function ($query) use ($cpf, $idProva) {
+                $query->where('cpf', '=', $cpf);
+                if ($idProva) {
+                    $query->where('idProva', '=', $idProva);
+                }
+                $query->orderBy('dataHoraResposta', 'DESC');
             }])
             ->whereIn('idQuestao', $questionList)
             ->get();
 
         $data = QuestaoResource::collection($userRespondeData);
-
 
         return ['data' => $data, 'error' => $error];
     }
