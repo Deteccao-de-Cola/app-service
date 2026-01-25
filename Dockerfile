@@ -40,6 +40,4 @@ USER www-data
 
 RUN rm -f bootstrap/cache/*.php
 
-RUN php artisan db:seed DatabaseProvaSeeder
-
 CMD ["php-fpm"]
