@@ -22,6 +22,7 @@ class ProvaController extends Controller
         $titulo = $request->input('titulo', '');
         $per_page = $request->input('per_page', 15);
         $dataHoraFim = $request->input('dataHoraFim');
+        /** @var \App\Models\User $user */
         $user = auth()->user();
         $now = Carbon::now();
 
@@ -49,7 +50,8 @@ class ProvaController extends Controller
         $titulo = $request->input('titulo', '');
         $per_page = $request->input('per_page', 15);
         $dataHoraFim = $request->input('dataHoraFim');
-        
+
+        /** @var \App\Models\User $user */
         $user = auth()->user();
         $cpf = $user->cpf;
         $now = Carbon::now();
@@ -90,6 +92,7 @@ class ProvaController extends Controller
     {
         $validated = $request->validated();
 
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $userId = $user->id;
 
@@ -204,6 +207,7 @@ class ProvaController extends Controller
 
     public function getAllsolvedContestsByUser()
     {
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
 
@@ -239,6 +243,7 @@ class ProvaController extends Controller
     public function userContest(PROVA $Prova)
     {
         $idProva = $Prova->idProva;
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
 
@@ -269,7 +274,9 @@ class ProvaController extends Controller
                 ->get();
         }
 
+        /** @phpstan-ignore-next-line */
         $Prova->finalizada = false;
+        /** @phpstan-ignore-next-line */
         $Prova->dataHoraInicioUsuario = $realizaProva ? $realizaProva->dataHoraInicio : null;
 
         return ['data' => $Prova];
@@ -278,7 +285,8 @@ class ProvaController extends Controller
     public function initStudentContest(Request $request)
     {
         $provaId = (int) $request->input('idProva');
-        
+
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
 
@@ -314,6 +322,7 @@ class ProvaController extends Controller
     public function checkProvaStatus(Request $request)
     {
         $idProva = (int) $request->input('idProva');
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
 
@@ -342,6 +351,7 @@ class ProvaController extends Controller
     public function finalizeUserContest(Request $request)
     {
         $idProva = (int) $request->input('idProva');
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
 
@@ -377,7 +387,8 @@ class ProvaController extends Controller
     public function getProvaResults(Request $request)
     {
         $idProva = $request->input('idProva');
-        
+
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
 

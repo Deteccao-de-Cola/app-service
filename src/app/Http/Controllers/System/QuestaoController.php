@@ -48,7 +48,7 @@ class QuestaoController extends Controller
         $filters['questionType'] = $request->input('questionType') == 'null' ? null : $request->input('questionType');
         $filters['questionMode'] = $request->input('questionMode') == 'null' ? null : $request->input('questionMode');
 
-        
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
 
@@ -122,7 +122,7 @@ class QuestaoController extends Controller
 
     public function getQuestionFromExam($idProva, $idQuestao)
     {
-        
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
 
@@ -158,6 +158,7 @@ class QuestaoController extends Controller
 
     public function updateUserQuestionAnswer(Request $request, QUESTAO $Questao)
     {
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
 
@@ -262,7 +263,8 @@ class QuestaoController extends Controller
         }
 
         $idProva = $request->input('idProva');
-        
+
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
         $error = '';

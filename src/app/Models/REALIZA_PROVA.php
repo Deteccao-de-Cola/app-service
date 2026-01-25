@@ -5,12 +5,16 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @mixin \Illuminate\Database\Eloquent\Builder
+ */
 class REALIZA_PROVA extends Model
 {
     protected $table = 'realiza_prova';
     public $incrementing = false;
     public $timestamps = false;
 
+    /** @phpstan-ignore-next-line */
     protected $primaryKey = ['cpf', 'idProva'];
 
     protected $casts = [
