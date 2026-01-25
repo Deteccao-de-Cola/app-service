@@ -352,7 +352,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `cpf`, `dataNascimento`, `status`, `lastIpAddress`) 
-VALUES (121, 'admin', 'admin@gmail.com', '2023-12-27 19:22:54', '$2y$10$thcUoum9Gv0LSvlts68PL.ulyMcyWkMk5YVLmJZSlJAuDlXRavOYe', 03107625108, '2023-09-26 21:00:16', '2025-05-17 05:54:53', NULL, NULL, '1', NULL);
+VALUES (121, 'admin', 'admin@gmail.com', '2023-12-27 19:22:54', '$2y$10$thcUoum9Gv0LSvlts68PL.ulyMcyWkMk5YVLmJZSlJAuDlXRavOYe', NULL, '2023-09-26 21:00:16', '2025-05-17 05:54:53', 03107625108, NULL, '1', NULL);
 -- Dump completed on 2025-06-03  1:45:52
 
 -- CREATE TABLE USUARIO (
@@ -408,4 +408,15 @@ CREATE TABLE RESPONDE (
     CONSTRAINT RESPONDE_users_FK FOREIGN KEY (cpf) REFERENCES users(cpf) ON DELETE CASCADE,
     CONSTRAINT RESPONDE_QUESTAO_FK FOREIGN KEY (idQuestao) REFERENCES QUESTAO(idQuestao) ON DELETE CASCADE,
     CONSTRAINT RESPONDE_PROVA_FK FOREIGN KEY (idProva) REFERENCES PROVA(idProva) ON DELETE CASCADE
+);
+
+CREATE TABLE REALIZA_PROVA (
+    cpf BIGINT,
+    idProva INT,
+    dataHoraInicio DATETIME,
+    dataHoraFim DATETIME,
+    finalizada BOOLEAN DEFAULT FALSE,
+    PRIMARY KEY (cpf, idProva),
+    FOREIGN KEY (cpf) REFERENCES users(cpf) ON DELETE CASCADE,
+    FOREIGN KEY (idProva) REFERENCES PROVA(idProva) ON DELETE CASCADE
 );

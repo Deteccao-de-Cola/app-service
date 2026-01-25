@@ -48,7 +48,7 @@ class QuestaoController extends Controller
         $filters['questionType'] = $request->input('questionType') == 'null' ? null : $request->input('questionType');
         $filters['questionMode'] = $request->input('questionMode') == 'null' ? null : $request->input('questionMode');
 
-        /** @var \App\Models\User $user */
+        
         $user = Auth::user();
         $cpf = $user->cpf;
 
@@ -122,7 +122,7 @@ class QuestaoController extends Controller
 
     public function getQuestionFromExam($idProva, $idQuestao)
     {
-        /** @var \App\Models\User $user */
+        
         $user = Auth::user();
         $cpf = $user->cpf;
 
@@ -167,35 +167,46 @@ class QuestaoController extends Controller
         ];
 
         $validator = Validator::make($request->all(), $rules, [
-            'selectedId.required' => 'A resposta é obrigatória',
-            'selectedId.numeric' => 'A resposta deve ser do tipo numérica',
-            'idProva.required' => 'O identificador da prova é obrigatório',
-            'idProva.exists' => 'A prova informada não existe',
+            'selectedId.required' => 'A resposta e obrigatoria',
+            'selectedId.numeric' => 'A resposta deve ser do tipo numerica',
+            'idProva.required' => 'O identificador da prova e obrigatorio',
+            'idProva.exists' => 'A prova informada nao existe',
         ]);
 
         if ($validator->fails()) {
-            \Log::error('Validation failed', ['errors' => $validator->errors()]);
+            Log::error('Validation failed', ['errors' => $validator->errors()]);
             return response()->json([
-                'message' => 'Não foi possível validar a resposta informada',
+                'message' => 'Nao foi possivel validar a resposta informada',
                 'errors' => $validator->errors()
             ], 422);
         }
 
         $validated = $validator->validated();
 
-        \Log::info('Validated data', ['validated' => $validated]);
+        $realizaProva = DB::table('realiza_prova')
+            ->where('cpf', '=', $cpf)
+            ->where('idProva', '=', $validated['idProva'])
+            ->first();
+
+        if ($realizaProva && $realizaProva->finalizada) {
+            return response()->json([
+                'message' => 'Esta prova ja foi finalizada. Nao e possivel alterar respostas.'
+            ], 403);
+        }
+
+        Log::info('Validated data', ['validated' => $validated]);
 
         if (!DB::table('ALTERNATIVA')
             ->where('idAlternativa', '=', $validated['selectedId'])
             ->where('idQuestao', '=', $Questao->idQuestao)
             ->exists()
         ) {
-            \Log::error('Alternativa não encontrada', [
+            Log::error('Alternativa nao encontrada', [
                 'selectedId' => $validated['selectedId'],
                 'idQuestao' => $Questao->idQuestao
             ]);
             return response()->json([
-                'message' => 'A alternativa não condiz com a questão, por favor tente novamente'
+                'message' => 'A alternativa nao condiz com a questao, por favor tente novamente'
             ], 400);
         }
 
@@ -204,12 +215,12 @@ class QuestaoController extends Controller
             ->where('idProva', '=', $validated['idProva'])
             ->exists()
         ) {
-            \Log::error('Questão não pertence à prova', [
+            Log::error('Questao nao pertence a prova', [
                 'idQuestao' => $Questao->idQuestao,
                 'idProva' => $validated['idProva']
             ]);
             return response()->json([
-                'message' => 'A questão não pertence à prova informada'
+                'message' => 'A questao nao pertence a prova informada'
             ], 400);
         }
 
@@ -221,7 +232,7 @@ class QuestaoController extends Controller
             'dataHoraResposta' => date('Y-m-d H:i:s'),
         ];
 
-        \Log::info('Saving to RESPONDE', ['data' => $dataToSave]);
+        Log::info('Saving to RESPONDE', ['data' => $dataToSave]);
 
         DB::table('RESPONDE')->upsert(
             $dataToSave,
@@ -251,7 +262,7 @@ class QuestaoController extends Controller
         }
 
         $idProva = $request->input('idProva');
-        /** @var \App\Models\User $user */
+        
         $user = Auth::user();
         $cpf = $user->cpf;
         $error = '';

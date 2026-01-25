@@ -81,6 +81,21 @@ class PROVA extends Model
         return $this->questoes();
     }
 
+    public function realizacoes()
+    {
+        return $this->hasMany(REALIZA_PROVA::class, 'idProva', 'idProva');
+    }
+
+    public static function isFinalizadaByUser($idProva, $cpf)
+    {
+        $registro = DB::table('realiza_prova')
+            ->where('cpf', '=', $cpf)
+            ->where('idProva', '=', $idProva)
+            ->first();
+
+        return $registro && $registro->finalizada;
+    }
+
     public static function contestEnded($idProva, $cpf = null)
     {
         if (!$cpf) {

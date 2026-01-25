@@ -4,6 +4,7 @@ namespace App\Http\Controllers\System;
 
 use App\Http\Controllers\Controller;
 use App\Models\PROVA;
+use App\Models\REALIZA_PROVA;
 use App\Http\Requests\StorePROVARequest;
 use App\Http\Requests\UpdatePROVARequest;
 use App\Http\Resources\ProvaAnswerResource;
@@ -48,19 +49,27 @@ class ProvaController extends Controller
         $titulo = $request->input('titulo', '');
         $per_page = $request->input('per_page', 15);
         $dataHoraFim = $request->input('dataHoraFim');
+        
         $user = auth()->user();
+        $cpf = $user->cpf;
         $now = Carbon::now();
 
         $ProvasList = PROVA::query()
             ->where('titulo', 'LIKE', '%' . $titulo . '%')
             ->where('dataHoraAplicacao', '<=', $now)
-            ->where('dataHoraFim', '>=', $now);
+            ->where('dataHoraFim', '>=', $now)
+            ->whereNotIn('PROVA.idProva', function ($query) use ($cpf) {
+                $query->select('idProva')
+                    ->from('REALIZA_PROVA')
+                    ->where('cpf', '=', $cpf)
+                    ->where('finalizada', '=', true);
+            });
 
         if ($dataHoraFim) {
             $ProvasList->whereDate('dataHoraFim', '=', $dataHoraFim);
         }
 
-        if(!$user->hasRole('admin')){
+        if (!$user->hasRole('admin')) {
             $ProvasList->where('created_by', '=', $user->id);
         }
 
@@ -195,7 +204,6 @@ class ProvaController extends Controller
 
     public function getAllsolvedContestsByUser()
     {
-        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
 
@@ -231,6 +239,20 @@ class ProvaController extends Controller
     public function userContest(PROVA $Prova)
     {
         $idProva = $Prova->idProva;
+        $user = Auth::user();
+        $cpf = $user->cpf;
+
+        $realizaProva = DB::table('REALIZA_PROVA')
+            ->where('cpf', '=', $cpf)
+            ->where('idProva', '=', $idProva)
+            ->first();
+
+        if ($realizaProva && $realizaProva->finalizada) {
+            return response()->json([
+                'message' => 'Esta prova ja foi finalizada e nao pode ser acessada novamente.',
+                'finalizada' => true
+            ], 403);
+        }
 
         $questionList = DB::table('contem')
             ->select('QUESTAO.idQuestao', 'QUESTAO.nome')
@@ -240,50 +262,114 @@ class ProvaController extends Controller
 
         $Prova->questionList = $questionList;
 
-        foreach ($Prova->questionList as $key => $value) {
+        foreach ($Prova->questionList as $key => $question) {
             $Prova->questionList[$key]->alternativas = DB::table('ALTERNATIVA')
                 ->select('descricao as alternativa', 'idAlternativa')
-                ->where('idQuestao', '=', $Prova->questionList[$key]->idQuestao)
+                ->where('idQuestao', '=', $question->idQuestao)
                 ->get();
         }
+
+        $Prova->finalizada = false;
+        $Prova->dataHoraInicioUsuario = $realizaProva ? $realizaProva->dataHoraInicio : null;
 
         return ['data' => $Prova];
     }
 
     public function initStudentContest(Request $request)
     {
-        $provaId = $request->input('idProva');
-        return ['data' => ['message' => 'Contest initialized', 'idProva' => $provaId]];
-    }
-
-    public function redoProva(Request $request)
-    {
-        $idProva = (int) $request->input('idProva');
-        /** @var \App\Models\User $user */
+        $provaId = (int) $request->input('idProva');
+        
         $user = Auth::user();
         $cpf = $user->cpf;
 
-        DB::table('RESPONDE')
+        $existingRecord = DB::table('REALIZA_PROVA')
+            ->where('cpf', '=', $cpf)
+            ->where('idProva', '=', $provaId)
+            ->first();
+
+        if ($existingRecord && $existingRecord->finalizada) {
+            return response()->json([
+                'message' => 'Esta prova ja foi finalizada e nao pode ser refeita.',
+                'finalizada' => true
+            ], 403);
+        }
+
+        if (!$existingRecord) {
+            DB::table('REALIZA_PROVA')->insert([
+                'cpf' => $cpf,
+                'idProva' => $provaId,
+                'dataHoraInicio' => Carbon::now(),
+                'dataHoraFim' => null,
+                'finalizada' => false
+            ]);
+        }
+
+        return ['data' => [
+            'message' => 'Contest initialized',
+            'idProva' => $provaId,
+            'finalizada' => false
+        ]];
+    }
+
+    public function checkProvaStatus(Request $request)
+    {
+        $idProva = (int) $request->input('idProva');
+        $user = Auth::user();
+        $cpf = $user->cpf;
+
+        $realizaProva = DB::table('REALIZA_PROVA')
             ->where('cpf', '=', $cpf)
             ->where('idProva', '=', $idProva)
-            ->delete();
+            ->first();
 
-        return response()->json(['message' => 'Prova resetada com sucesso']);
+        if (!$realizaProva) {
+            return response()->json([
+                'iniciada' => false,
+                'finalizada' => false,
+                'dataHoraInicio' => null,
+                'dataHoraFim' => null
+            ]);
+        }
+
+        return response()->json([
+            'iniciada' => true,
+            'finalizada' => (bool) $realizaProva->finalizada,
+            'dataHoraInicio' => $realizaProva->dataHoraInicio,
+            'dataHoraFim' => $realizaProva->dataHoraFim
+        ]);
     }
 
     public function finalizeUserContest(Request $request)
     {
         $idProva = (int) $request->input('idProva');
-        /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
+
+        $existingRecord = DB::table('REALIZA_PROVA')
+            ->where('cpf', '=', $cpf)
+            ->where('idProva', '=', $idProva)
+            ->first();
+
+        if ($existingRecord && $existingRecord->finalizada) {
+            return response()->json([
+                'message' => 'Esta prova ja foi finalizada anteriormente.'
+            ], 403);
+        }
 
         DB::table('RESPONDE')
             ->where('cpf', '=', $cpf)
             ->where('idProva', '=', $idProva)
             ->update([
-                'dataHoraResposta' => Carbon::now()->toDateString()
+                'dataHoraResposta' => Carbon::now()
             ]);
+
+        DB::table('REALIZA_PROVA')->updateOrInsert(
+            ['cpf' => $cpf, 'idProva' => $idProva],
+            [
+                'dataHoraFim' => Carbon::now(),
+                'finalizada' => true
+            ]
+        );
 
         return response()->json(['message' => 'Prova finalizada com sucesso']);
     }
@@ -291,7 +377,7 @@ class ProvaController extends Controller
     public function getProvaResults(Request $request)
     {
         $idProva = $request->input('idProva');
-        /** @var \App\Models\User $user */
+        
         $user = Auth::user();
         $cpf = $user->cpf;
 

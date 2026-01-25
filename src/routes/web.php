@@ -177,9 +177,9 @@ Route::prefix('provas')->middleware(['auth:sanctum', 'verified'])->group(functio
         ->middleware('can:participate prova')
         ->name('provas.init');
 
-    Route::post('/redo', [ProvaController::class, 'redoProva'])
-        ->middleware('can:redo prova')
-        ->name('provas.redo');
+    Route::post('/status', [ProvaController::class, 'checkProvaStatus'])
+        ->middleware('can:participate prova')
+        ->name('provas.status');
 
     Route::post('/finalize', [ProvaController::class, 'finalizeUserContest'])
         ->middleware('can:participate prova')
