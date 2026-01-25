@@ -222,7 +222,7 @@ Route::prefix('alternativas')->middleware(['auth:sanctum', 'verified'])->group(f
 
     Route::delete('/{Alternativa}', [AlternativaController::class, 'destroy'])
         ->middleware('can:delete alternativa')
-        ->name('alternativas.destroy');        
+        ->name('alternativas.destroy');
 });
 
 Route::prefix('api/detection')->group(function () {

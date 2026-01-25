@@ -1,5 +1,7 @@
 <?php
+
 //php artisan db:seed DatabaseProvaSeeder
+
 namespace Database\Seeders;
 
 use App\Models\PROVA;

@@ -24,7 +24,7 @@ class QuestaoController extends Controller
             ->when($filters['nome'], function ($query, $nome) {
                 return $query->where('nome', 'LIKE', "%{$nome}%");
             })
-            ->join('contem', 'QUESTAO.idQuestao' , '=' ,'contem.idQuestao')
+            ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
             ->when($filters['idProva'], function ($query, $idProva) {
                 return $query->where('idProva', $idProva);
             })

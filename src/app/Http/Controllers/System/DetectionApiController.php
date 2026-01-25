@@ -85,7 +85,7 @@ class DetectionApiController extends Controller
         $totalInseridos = 0;
         if ($respostasMigradas->isNotEmpty()) {
             /** @phpstan-ignore-next-line */
-            $dados = $respostasMigradas->map(function(object $resposta) use ($sourceId, $contestId): array {
+            $dados = $respostasMigradas->map(function (object $resposta) use ($sourceId, $contestId): array {
                 return [
                     'source_id' => $sourceId,
                     'contest_id' => $contestId,

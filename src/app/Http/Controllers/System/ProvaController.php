@@ -4,7 +4,6 @@ namespace App\Http\Controllers\System;
 
 use App\Http\Controllers\Controller;
 use App\Models\PROVA;
-use App\Models\REALIZA_PROVA;
 use App\Http\Requests\StorePROVARequest;
 use App\Http\Requests\UpdatePROVARequest;
 use App\Http\Resources\ProvaAnswerResource;
@@ -33,7 +32,7 @@ class ProvaController extends Controller
             $ProvasList->whereDate('dataHoraFim', '=', $dataHoraFim);
         }
 
-        if(!$user->hasRole('admin')){
+        if (!$user->hasRole('admin')) {
             $ProvasList->where('created_by', '=', $user->id)
             ->where('dataHoraAplicacao', '<=', $now)
             ->where('dataHoraFim', '>=', $now);
@@ -419,18 +418,19 @@ class ProvaController extends Controller
         return ['data' => $data];
     }
 
-    public function getAll(Request $request){
+    public function getAll(Request $request)
+    {
         $examId = $request->input('examId');
 
         $contest_users = DB::table('RESPONDE')
             ->select(DB::raw('DISTINCT(users.id)'), 'users.cpf')
             ->where('RESPONDE.idProva', '=', $examId)
-            ->join('users', 'RESPONDE.cpf' , '=' ,'users.cpf')
+            ->join('users', 'RESPONDE.cpf', '=', 'users.cpf')
             ->get();
 
         $users_answers = [];
 
-        foreach($contest_users as $user){
+        foreach ($contest_users as $user) {
             $users_answers[$user->id] = DB::table('RESPONDE')
                 ->select('RESPONDE.idQuestao', 'resposta', 'dataHoraResposta', 'RESPONDE.idProva')
                 ->where('RESPONDE.idProva', '=', $examId)
