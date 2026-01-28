@@ -380,6 +380,7 @@ CREATE TABLE QUESTAO (
     nome VARCHAR(255),
     descricao TEXT,
     opcaoCorreta INT,
+    dificuldade ENUM('FACIL', 'MEDIA', 'DIFICIL', 'MUITO_DIFICIL'),
     FOREIGN KEY (opcaoCorreta) REFERENCES ALTERNATIVA(idAlternativa) ON DELETE SET NULL
 );
 
@@ -410,7 +411,7 @@ CREATE TABLE RESPONDE (
     CONSTRAINT RESPONDE_PROVA_FK FOREIGN KEY (idProva) REFERENCES PROVA(idProva) ON DELETE CASCADE
 );
 
-CREATE TABLE REALIZA_PROVA (
+CREATE TABLE realiza_prova (
     cpf BIGINT,
     idProva INT,
     dataHoraInicio DATETIME,
