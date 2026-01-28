@@ -83,7 +83,7 @@ class PROVA extends Model
 
     public function realizacoes()
     {
-        return $this->hasMany(REALIZA_PROVA::class, 'idProva', 'idProva');
+        return $this->hasMany(realiza_prova::class, 'idProva', 'idProva');
     }
 
     public static function isFinalizadaByUser($idProva, $cpf)

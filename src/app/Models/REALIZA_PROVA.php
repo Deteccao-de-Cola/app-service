@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @mixin \Illuminate\Database\Eloquent\Builder
  */
-class REALIZA_PROVA extends Model
+class realiza_prova extends Model
 {
     protected $table = 'realiza_prova';
     public $incrementing = false;

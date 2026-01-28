@@ -18,6 +18,7 @@ class StoreQUESTAORequest extends FormRequest
             'descricao' => 'required|string',
             'opcaoCorreta' => 'required|integer',
             'idProva' => 'required|integer|exists:PROVA,idProva',
+            'dificuldade' => 'nullable|in:FACIL,MEDIA,DIFICIL,MUITO_DIFICIL',
         ];
     }
 
@@ -37,6 +38,8 @@ class StoreQUESTAORequest extends FormRequest
             'idProva.required' => 'O campo ID da Prova é obrigatório.',
             'idProva.integer' => 'O campo ID da Prova deve ser um número inteiro.',
             'idProva.exists' => 'A Prova selecionada não existe.',
+
+            'dificuldade.in' => 'O campo Dificuldade deve ser um dos valores: FACIL, MEDIA, DIFICIL, MUITO_DIFICIL.',
         ];
     }
 }

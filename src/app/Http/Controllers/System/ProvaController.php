@@ -61,7 +61,7 @@ class ProvaController extends Controller
             ->where('dataHoraFim', '>=', $now)
             ->whereNotIn('PROVA.idProva', function ($query) use ($cpf) {
                 $query->select('idProva')
-                    ->from('REALIZA_PROVA')
+                    ->from('realiza_prova')
                     ->where('cpf', '=', $cpf)
                     ->where('finalizada', '=', true);
             });
@@ -246,7 +246,7 @@ class ProvaController extends Controller
         $user = Auth::user();
         $cpf = $user->cpf;
 
-        $realizaProva = DB::table('REALIZA_PROVA')
+        $realizaProva = DB::table('realiza_prova')
             ->where('cpf', '=', $cpf)
             ->where('idProva', '=', $idProva)
             ->first();
@@ -289,7 +289,7 @@ class ProvaController extends Controller
         $user = Auth::user();
         $cpf = $user->cpf;
 
-        $existingRecord = DB::table('REALIZA_PROVA')
+        $existingRecord = DB::table('realiza_prova')
             ->where('cpf', '=', $cpf)
             ->where('idProva', '=', $provaId)
             ->first();
@@ -302,7 +302,7 @@ class ProvaController extends Controller
         }
 
         if (!$existingRecord) {
-            DB::table('REALIZA_PROVA')->insert([
+            DB::table('realiza_prova')->insert([
                 'cpf' => $cpf,
                 'idProva' => $provaId,
                 'dataHoraInicio' => Carbon::now(),
@@ -325,7 +325,7 @@ class ProvaController extends Controller
         $user = Auth::user();
         $cpf = $user->cpf;
 
-        $realizaProva = DB::table('REALIZA_PROVA')
+        $realizaProva = DB::table('realiza_prova')
             ->where('cpf', '=', $cpf)
             ->where('idProva', '=', $idProva)
             ->first();
@@ -354,7 +354,7 @@ class ProvaController extends Controller
         $user = Auth::user();
         $cpf = $user->cpf;
 
-        $existingRecord = DB::table('REALIZA_PROVA')
+        $existingRecord = DB::table('realiza_prova')
             ->where('cpf', '=', $cpf)
             ->where('idProva', '=', $idProva)
             ->first();
@@ -372,7 +372,7 @@ class ProvaController extends Controller
                 'dataHoraResposta' => Carbon::now()
             ]);
 
-        DB::table('REALIZA_PROVA')->updateOrInsert(
+        DB::table('realiza_prova')->updateOrInsert(
             ['cpf' => $cpf, 'idProva' => $idProva],
             [
                 'dataHoraFim' => Carbon::now(),
