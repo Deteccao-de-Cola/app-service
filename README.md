@@ -13,7 +13,6 @@ docker stop $(docker ps -aq) &&  docker system prune -a && docker network create
 docker network create tcc-cola-network
 ```
 
-
 ```bash
   docker-compose up --build
 ```
