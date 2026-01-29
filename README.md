@@ -50,7 +50,3 @@ Rode direto
 cd <pasta do projeto>/backups
 mysql -u root -p nome_do_banco < ./<last_database_backup>
 ```
-
-
-
-Trabalhando para relevantar o docker e github ci/cd.
