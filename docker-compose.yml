@@ -75,6 +75,18 @@ services:
     depends_on:
       - db-tcc-cola
 
+  watchtower:
+    container_name: watchtower
+    image: containrrr/watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_POLL_INTERVAL=30
+    networks:
+      - tcc-cola-network
+
 networks:
   tcc-cola-network:
     external: true
