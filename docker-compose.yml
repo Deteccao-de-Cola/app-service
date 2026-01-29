@@ -14,7 +14,7 @@ services:
       - tcc-cola-back
 
   tcc-cola-back:
-    build: .
+    image: guipeeix/app-service:latest
     container_name: tcc-cola-back
     restart: unless-stopped
     tty: true
