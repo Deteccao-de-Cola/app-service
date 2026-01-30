@@ -20,8 +20,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $abilities
  * @property Carbon|null $last_used_at
  * @property Carbon|null $expires_at
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property Carbon|null $createdAt
+ * @property Carbon|null $updatedAt
  *
  * @package App\Models
  */

@@ -33,7 +33,7 @@ class ProvaController extends Controller
         }
 
         if (!$user->hasRole('admin')) {
-            $ProvasList->where('created_by', '=', $user->id)
+            $ProvasList->where('createdBy', '=', $user->id)
             ->where('dataHoraAplicacao', '<=', $now)
             ->where('dataHoraFim', '>=', $now);
         }
@@ -71,7 +71,7 @@ class ProvaController extends Controller
         }
 
         if (!$user->hasRole('admin')) {
-            $ProvasList->where('created_by', '=', $user->id);
+            $ProvasList->where('createdBy', '=', $user->id);
         }
 
         $ProvasList = $ProvasList->orderBy('idProva', 'desc')
@@ -95,7 +95,7 @@ class ProvaController extends Controller
         $user = Auth::user();
         $userId = $user->id;
 
-        $validated['created_by'] = $userId;
+        $validated['createdBy'] = $userId;
 
         $data = PROVA::create($validated);
         return ProvaResource::make($data);

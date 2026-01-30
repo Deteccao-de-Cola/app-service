@@ -59,16 +59,16 @@ class DetectionApiController extends Controller
         if (!$lakeSource) {
             $sourceId = DB::table('lake_source')->insertGetId([
                 'name' => 'unb-tcc',
-                'created_at' => now(),
-                'updated_at' => now()
+                'createdAt' => now(),
+                'updatedAt' => now()
             ]);
         } else {
             $sourceId = $lakeSource->id;
         }
 
         $totalExcluidos = DB::table('respostas_lake')
-            ->where('contest_id', $contestId)
-            ->where('source_id', $sourceId)
+            ->where('contestId', $contestId)
+            ->where('sourceId', $sourceId)
             ->delete();
 
         $respostasMigradas = DB::table('RESPONDE as r')
@@ -79,7 +79,7 @@ class DetectionApiController extends Controller
                 'r.dataHoraResposta',
                 'r.idQuestao',
                 'r.resposta',
-                'u.id as user_id'
+                'u.id as userId'
             ]);
 
         $totalInseridos = 0;
@@ -87,12 +87,12 @@ class DetectionApiController extends Controller
             /** @phpstan-ignore-next-line */
             $dados = $respostasMigradas->map(function (object $resposta) use ($sourceId, $contestId): array {
                 return [
-                    'source_id' => $sourceId,
-                    'contest_id' => $contestId,
-                    'respondida_em' => $resposta->dataHoraResposta,
-                    'item_id' => $resposta->idQuestao,
-                    'resposta_usuario' => $resposta->resposta,
-                    'user_id' => $resposta->user_id
+                    'sourceId' => $sourceId,
+                    'contestId' => $contestId,
+                    'respondidaEm' => $resposta->dataHoraResposta,
+                    'itemId' => $resposta->idQuestao,
+                    'respostaUsuario' => $resposta->resposta,
+                    'userId' => $resposta->userId
                 ];
             })->toArray();
 

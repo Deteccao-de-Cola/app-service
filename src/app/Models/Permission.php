@@ -16,8 +16,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $name
  * @property string $guard_name
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property Carbon|null $createdAt
+ * @property Carbon|null $updatedAt
  *
  * @property Collection|ModelHasPermission[] $model_has_permissions
  * @property Collection|Role[] $roles

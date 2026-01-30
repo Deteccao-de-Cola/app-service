@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Auth;
  * @property Carbon|null $dataHoraAplicacao
  * @property Carbon|null $dataHoraInicio
  * @property Carbon|null $dataHoraFim
- * @property int|null $created_by
+ * @property int|null $createdBy
  * @property Collection|object $questionList
  *
  * @property Collection|QUESTAO[] $questoes
@@ -47,7 +47,7 @@ class PROVA extends Model
         'dataHoraAplicacao' => 'date',
         'dataHoraInicio' => 'datetime',
         'dataHoraFim' => 'datetime',
-        'created_by' => 'int'
+        'createdBy' => 'int'
     ];
 
     protected $fillable = [
@@ -56,7 +56,7 @@ class PROVA extends Model
         'dataHoraAplicacao',
         'dataHoraInicio',
         'dataHoraFim',
-        'created_by'
+        'createdBy'
     ];
 
     public function questoes()
@@ -72,7 +72,7 @@ class PROVA extends Model
 
     public function creator()
     {
-        return $this->belongsTo(User::class, 'created_by', 'id');
+        return $this->belongsTo(User::class, 'createdBy', 'id');
     }
 
 

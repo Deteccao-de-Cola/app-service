@@ -46,7 +46,7 @@ class ProfileController extends Controller
     {
         $request->user()->fill($request->validated());
 
-        $profile = new Profile([request()->all(), 'user_id' => $request->user()->id]);
+        $profile = new Profile([request()->all(), 'userId' => $request->user()->id]);
 
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;

@@ -118,7 +118,7 @@ DROP TABLE IF EXISTS `password_reset_tokens`;
 CREATE TABLE `password_reset_tokens` (
   `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `token` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
+  `createdAt` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -142,8 +142,8 @@ CREATE TABLE `permissions` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(125) COLLATE utf8mb4_unicode_ci NOT NULL,
   `guard_name` varchar(125) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
+  `createdAt` timestamp NULL DEFAULT NULL,
+  `updatedAt` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `permissions_name_guard_name_unique` (`name`,`guard_name`)
 ) ENGINE=InnoDB AUTO_INCREMENT=169 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -155,7 +155,7 @@ CREATE TABLE `permissions` (
 
 /*!40000 ALTER TABLE `permissions` DISABLE KEYS */;
 
-INSERT INTO `permissions` (`id`, `name`, `guard_name`, `created_at`, `updated_at`) VALUES
+INSERT INTO `permissions` (`id`, `name`, `guard_name`, `createdAt`, `updatedAt`) VALUES
 (118,	'create role',	'web',	'2023-07-22 01:14:31',	'2023-07-22 01:14:31'),
 (119,	'update role',	'web',	'2023-07-22 01:14:45',	'2023-07-22 01:14:45'),
 (120,	'delete role',	'web',	'2023-07-22 01:14:52',	'2023-07-22 01:14:52'),
@@ -206,8 +206,8 @@ CREATE TABLE `personal_access_tokens` (
   `abilities` text COLLATE utf8mb4_unicode_ci,
   `last_used_at` timestamp NULL DEFAULT NULL,
   `expires_at` timestamp NULL DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
+  `createdAt` timestamp NULL DEFAULT NULL,
+  `updatedAt` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `personal_access_tokens_token_unique` (`token`),
   KEY `personal_access_tokens_tokenable_type_tokenable_id_index` (`tokenable_type`,`tokenable_id`)
@@ -228,8 +228,8 @@ CREATE TABLE `role_has_permissions` (
   `role_id` bigint unsigned NOT NULL,
   PRIMARY KEY (`permission_id`,`role_id`),
   KEY `role_has_permissions_role_id_foreign` (`role_id`),
-  CONSTRAINT `role_has_permissions_permission_id_foreign` FOREIGN KEY (`permission_id`) REFERENCES `permissions` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `role_has_permissions_role_id_foreign` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE CASCADE
+  CONSTRAINT `role_has_permissions_permission_id_fk` FOREIGN KEY (`permission_id`) REFERENCES `permissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `role_has_permissions_role_id_fk` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -304,10 +304,10 @@ CREATE TABLE `roles` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(125) COLLATE utf8mb4_unicode_ci NOT NULL,
   `guard_name` varchar(125) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
+  `createdAt` timestamp NULL DEFAULT NULL,
+  `updatedAt` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `roles_name_guard_name_unique` (`name`,`guard_name`)
+  UNIQUE KEY `roles_name_guard_unique` (`name`,`guard_name`)
 ) ENGINE=InnoDB AUTO_INCREMENT=57 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -332,9 +332,8 @@ CREATE TABLE `users` (
   `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
   `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `remember_token` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
+  `createdAt` timestamp NULL DEFAULT NULL,
+  `updatedAt` timestamp NULL DEFAULT NULL,
   `cpf` bigint DEFAULT NULL,
   `dataNascimento` date DEFAULT NULL,
   `status` decimal(1,0) DEFAULT '1',
@@ -342,62 +341,86 @@ CREATE TABLE `users` (
   `telefone` bigint DEFAULT NULL,
   `fotoPerfil` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
 
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `users_email_unique` (`email`), 
-  UNIQUE KEY `users_cpf_unique` (`cpf`)
+  CONSTRAINT users_PK PRIMARY KEY (id),
+
+  UNIQUE KEY `users_email_uk` (`email`), 
+  UNIQUE KEY `users_cpf_uk` (`cpf`)
 ) ENGINE=InnoDB AUTO_INCREMENT=136 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `cpf`, `dataNascimento`, `status`, `lastIpAddress`) 
-VALUES (121, 'admin', 'admin@gmail.com', '2023-12-27 19:22:54', '$2y$10$thcUoum9Gv0LSvlts68PL.ulyMcyWkMk5YVLmJZSlJAuDlXRavOYe', NULL, '2023-09-26 21:00:16', '2025-05-17 05:54:53', 03107625108, NULL, '1', NULL);
--- Dump completed on 2025-06-03  1:45:52
+INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `createdAt`, `updatedAt`, `cpf`, `dataNascimento`, `status`, `lastIpAddress`) 
+VALUES (121, 'admin', 'admin@gmail.com', '2023-12-27 19:22:54', '$2y$10$thcUoum9Gv0LSvlts68PL.ulyMcyWkMk5YVLmJZSlJAuDlXRavOYe', '2023-09-26 21:00:16', '2025-05-17 05:54:53', 03107625108, NULL, '1', NULL);
 
--- CREATE TABLE USUARIO (
---     cpf VARCHAR(11) PRIMARY KEY,
---    nome VARCHAR(100) NOT NULL,
---    telefone VARCHAR(13),
---    email VARCHAR(100) UNIQUE,
---    senha VARCHAR(100) NOT NULL,
---    dataNascimento DATE
--- );
 
 CREATE TABLE PROVA (
-    idProva INT PRIMARY KEY AUTO_INCREMENT,
+    idProva INT AUTO_INCREMENT,
     titulo VARCHAR(100) NOT NULL,
     tempoMaximo INT,
     dataHoraAplicacao DATE,
     dataHoraInicio DATETIME,
     dataHoraFim DATETIME,
-    created_by INT,
-    FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
-);
+    createdBy INT,
+    
+    CONSTRAINT PROVA_PK PRIMARY KEY (idProva),
+
+    CONSTRAINT PROVA_users_FK 
+        FOREIGN KEY (createdBy) 
+        REFERENCES users(id) 
+        ON DELETE SET NULL 
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ALTERNATIVA (
+    idAlternativa INT AUTO_INCREMENT,
+    descricao TEXT,
+    idQuestao INT NOT NULL,
+    
+    CONSTRAINT ALTERNATIVA_PK PRIMARY KEY (idAlternativa),
+
+    CONSTRAINT ALTERNATIVA_QUESTAO_FK 
+        FOREIGN KEY (idQuestao) 
+        REFERENCES QUESTAO(idQuestao) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE QUESTAO (
-    idQuestao INT PRIMARY KEY AUTO_INCREMENT,
+    idQuestao INT AUTO_INCREMENT,
     nome VARCHAR(255),
     descricao TEXT,
     opcaoCorreta INT,
     dificuldade ENUM('FACIL', 'MEDIA', 'DIFICIL', 'MUITO_DIFICIL'),
-    FOREIGN KEY (opcaoCorreta) REFERENCES ALTERNATIVA(idAlternativa) ON DELETE SET NULL
-);
+
+    CONSTRAINT QUESTAO_PK PRIMARY KEY (idQuestao),
+    
+    CONSTRAINT QUESTAO_ALTERNATIVA_FK 
+        FOREIGN KEY (opcaoCorreta) 
+        REFERENCES ALTERNATIVA(idAlternativa) 
+        ON DELETE SET NULL 
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE contem (
     idProva INT NOT NULL,
     idQuestao INT NOT NULL,
-    PRIMARY KEY (idProva, idQuestao),
-    FOREIGN KEY (idProva) REFERENCES PROVA(idProva) ON DELETE CASCADE,
-    FOREIGN KEY (idQuestao) REFERENCES QUESTAO(idQuestao) ON DELETE CASCADE
-);
-
-CREATE TABLE ALTERNATIVA (
-    idAlternativa INT PRIMARY KEY AUTO_INCREMENT,
-    descricao TEXT,
-    idQuestao INT NOT NULL,
-    FOREIGN KEY (idQuestao) REFERENCES QUESTAO(idQuestao) ON DELETE CASCADE
-);
+    
+    CONSTRAINT contem_PK PRIMARY KEY (idProva, idQuestao),
+    
+    CONSTRAINT contem_PROVA_FK 
+        FOREIGN KEY (idProva) 
+        REFERENCES PROVA(idProva) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE,
+    
+    CONSTRAINT contem_QUESTAO_FK 
+        FOREIGN KEY (idQuestao) 
+        REFERENCES QUESTAO(idQuestao) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE RESPONDE (
     cpf BIGINT,
@@ -405,11 +428,27 @@ CREATE TABLE RESPONDE (
     idProva INT NOT NULL,
     resposta INT,
     dataHoraResposta DATETIME,
-    PRIMARY KEY (cpf, idQuestao, idProva),
-    CONSTRAINT RESPONDE_users_FK FOREIGN KEY (cpf) REFERENCES users(cpf) ON DELETE CASCADE,
-    CONSTRAINT RESPONDE_QUESTAO_FK FOREIGN KEY (idQuestao) REFERENCES QUESTAO(idQuestao) ON DELETE CASCADE,
-    CONSTRAINT RESPONDE_PROVA_FK FOREIGN KEY (idProva) REFERENCES PROVA(idProva) ON DELETE CASCADE
-);
+    
+    CONSTRAINT RESPONDE_PK PRIMARY KEY (cpf, idQuestao, idProva),
+    
+    CONSTRAINT RESPONDE_users_FK 
+        FOREIGN KEY (cpf) 
+        REFERENCES users(cpf) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE,
+    
+    CONSTRAINT RESPONDE_QUESTAO_FK 
+        FOREIGN KEY (idQuestao) 
+        REFERENCES QUESTAO(idQuestao) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE,
+    
+    CONSTRAINT RESPONDE_PROVA_FK 
+        FOREIGN KEY (idProva) 
+        REFERENCES PROVA(idProva) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE realiza_prova (
     cpf BIGINT,
@@ -417,7 +456,18 @@ CREATE TABLE realiza_prova (
     dataHoraInicio DATETIME,
     dataHoraFim DATETIME,
     finalizada BOOLEAN DEFAULT FALSE,
-    PRIMARY KEY (cpf, idProva),
-    FOREIGN KEY (cpf) REFERENCES users(cpf) ON DELETE CASCADE,
-    FOREIGN KEY (idProva) REFERENCES PROVA(idProva) ON DELETE CASCADE
-);
+    
+    CONSTRAINT realiza_prova_PK PRIMARY KEY (cpf, idProva),
+    
+    CONSTRAINT realiza_prova_users_FK 
+        FOREIGN KEY (cpf) 
+        REFERENCES users(cpf) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE,
+    
+    CONSTRAINT realiza_prova_PROVA_FK 
+        FOREIGN KEY (idProva) 
+        REFERENCES PROVA(idProva) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

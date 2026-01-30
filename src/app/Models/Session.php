@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  * Class Session
  *
  * @property string $id
- * @property int|null $user_id
+ * @property int|null $userId
  * @property string|null $ip_address
  * @property string|null $user_agent
  * @property string $payload
@@ -27,12 +27,12 @@ class Session extends Model
     public $timestamps = false;
 
     protected $casts = [
-        'user_id' => 'int',
+        'userId' => 'int',
         'last_activity' => 'int'
     ];
 
     protected $fillable = [
-        'user_id',
+        'userId',
         'ip_address',
         'user_agent',
         'payload',

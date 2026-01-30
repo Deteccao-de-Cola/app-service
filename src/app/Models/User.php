@@ -33,8 +33,11 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $table = 'users';
 
+    public const CREATED_AT = 'createdAt';
+    public const UPDATED_AT = 'updatedAt';
+
     protected $casts = [
-        'email_verified_at' => 'datetime',
+        'emailVerifiedAt' => 'datetime',
         'cpf' => 'int',
         'dataNascimento' => 'datetime',
         'status' => 'float',
@@ -43,15 +46,14 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $hidden = [
         'password',
-        'remember_token'
+        'emailVerifiedAt'
     ];
 
     protected $fillable = [
         'name',
         'email',
-        'email_verified_at',
+        'emailVerifiedAt',
         'password',
-        'remember_token',
         'cpf',
         'dataNascimento',
         'status',

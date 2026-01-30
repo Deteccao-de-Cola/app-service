@@ -28,7 +28,7 @@ final class SessionFactory extends Factory
     {
         return [
             'id' => fake()->word,
-            'user_id' => fake()->optional()->randomNumber(),
+            'userId' => fake()->optional()->randomNumber(),
             'ip_address' => fake()->optional()->word,
             'user_agent' => fake()->optional()->userAgent,
             'payload' => fake()->text,
