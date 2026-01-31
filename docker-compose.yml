@@ -14,6 +14,9 @@ services:
       - tcc-cola-back
 
   tcc-cola-back:
+    build:
+      context: .
+      dockerfile: Dockerfile
     image: guipeeix/app-service:latest
     container_name: tcc-cola-back
     restart: unless-stopped
@@ -21,6 +24,7 @@ services:
     working_dir: /var/www/html/tcc-cola
     volumes:
       - ./src:/var/www/html/tcc-cola
+      - /var/www/html/tcc-cola/vendor
       - ./php/local.ini:/usr/local/etc/php/conf.d/local.ini
     networks:
       - tcc-cola-network

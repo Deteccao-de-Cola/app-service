@@ -24,11 +24,16 @@ WORKDIR /var/www/html/tcc-cola
 
 COPY ./src /var/www/html/tcc-cola
 
+RUN composer install --no-interaction --optimize-autoloader
+
 RUN mkdir -p storage/logs storage/app storage/framework/cache \
     storage/framework/sessions storage/framework/views bootstrap/cache
 
 RUN chown -R www-data:www-data /var/www/html/tcc-cola
 RUN chmod -R 775 storage bootstrap/cache
+
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 # Add health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
@@ -36,8 +41,5 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
 
 EXPOSE 9000
 
-USER www-data
-
-RUN rm -f bootstrap/cache/*.php
-
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["php-fpm"]
