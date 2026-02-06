@@ -57,7 +57,7 @@ class ProvaController extends Controller
 
         $ProvasList = PROVA::query()
             ->where('titulo', 'LIKE', '%' . $titulo . '%')
-            ->where('dataHoraAplicacao', '<=', $now)
+            ->where('dataHoraInicio', '<=', $now)
             ->where('dataHoraFim', '>=', $now)
             ->whereNotIn('PROVA.idProva', function ($query) use ($cpf) {
                 $query->select('idProva')
@@ -65,7 +65,6 @@ class ProvaController extends Controller
                     ->where('cpf', '=', $cpf)
                     ->where('finalizada', '=', true);
             });
-
         if ($dataHoraFim) {
             $ProvasList->whereDate('dataHoraFim', '=', $dataHoraFim);
         }
