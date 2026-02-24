@@ -108,9 +108,82 @@ class DetectionApiController extends Controller
         ], 200);
     }
 
+    private function recalculateQuestionsLevel(int $contestId){
+        //Parêmetros escolhidos 
+        // Muito difícil 10% < de acerto
+        // Questões difíceis 25% < de acerto 
+        // Questões médias 60% < de acerto
+        // Questões fáceis 80% >= de acerto
+
+        //Coleta tudo do banco de dados
+        //1 - Coleta as questões da prova
+        //2 - Coleta as respostas iguais de cada questão (LEFT JOIN)
+        //3 - Coleta as questões diferentes de cada questão 
+        //4 - Divide um pelo outro 
+        //5 - Possu fazer por array ou utilizar um full outer join
+        //Verifica na tabela de respostas quantas respostas são igúais às alternativas corretas registrada na tabela de questão
+        //Faz a divisão e coleta a porcentagem 
+
+        $questoesProva = DB::table('QUESTAO as q')
+            ->join('contem', 'q.idQuestao', '=', 'contem.idQuestao')
+            ->where('contem.idProva', $contestId)->get();
+
+        // Total de alunos distintos que participaram da prova
+        $totalAlunos = DB::table('RESPONDE')
+            ->where('idProva', $contestId)
+            ->distinct('cpf')
+            ->count('cpf');
+
+        foreach ($questoesProva as $questao) {
+            // Alunos que responderam esta questão
+            $todas = DB::table('RESPONDE')
+                ->where('idProva', $contestId)
+                ->where('idQuestao', $questao->idQuestao)
+                ->count();
+
+            // Corretas
+            $corretas = DB::table('QUESTAO as q')
+                ->join('RESPONDE as r', 'q.idQuestao', '=', 'r.idQuestao')
+                ->where('r.idQuestao', $questao->idQuestao)
+                ->where('r.idProva', $contestId)
+                ->whereColumn('q.opcaoCorreta', 'r.resposta')
+                ->count();
+
+            // Erradas = responderam mas erraram
+            $erradas = $todas - $corretas;
+
+            // Puladas = não há registro em RESPONDE para esta questão
+            $puladas = $totalAlunos - $todas;
+
+            $questao->erradas = $erradas;
+            $questao->corretas = $corretas;
+            $questao->puladas = $puladas;
+
+            $percentualAcerto = ($totalAlunos > 0) ? ($corretas / $totalAlunos) * 100 : 0;
+
+            if ($percentualAcerto < 25) {
+                $dificuldade = 'MUITO_DIFICIL';
+            } elseif ($percentualAcerto < 50) {
+                $dificuldade = 'DIFICIL';
+            } elseif ($percentualAcerto < 75) {
+                $dificuldade = 'MEDIA';
+            } else {
+                $dificuldade = 'FACIL';
+            }
+
+            $questao->dificuldade = $dificuldade;
+
+            DB::table('QUESTAO')
+                ->where('idQuestao', $questao->idQuestao)
+                ->update(['dificuldade' => $dificuldade]);
+        }
+        return $questoesProva; 
+    }
+
     public function comparison(RetriveAnalyticsRequest $request)
     {
         $lakeSource = $this->migrarRespostas($request->examId);
+        $recalculateQuesitonsLevel = $this->recalculateQuestionsLevel($request->examId);
 
         $lakeSource = DB::table('lake_source')
             ->where('name', 'unb-tcc')
@@ -133,6 +206,6 @@ class DetectionApiController extends Controller
             ]
         );
 
-        return $response->json();
+        return ['data' => $response->json(), 'contestInfo' => $recalculateQuesitonsLevel];
     }
 }
