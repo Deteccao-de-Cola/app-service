@@ -90,7 +90,7 @@ return [
         | Timestamps
         |--------------------------------------------------------------------------
         |
-        | If your tables have CREATED_AT and UPDATED_AT timestamps you may
+        | If your tables have createdAt and updatedAt timestamps you may
         | enable them and your models will fill their values as needed.
         | You can also specify which fields should be treated as timestamps
         | in case you don't follow the naming convention Eloquent uses.
@@ -104,8 +104,8 @@ return [
         // 'timestamps' => [
         //     'enabled' => true,
         //     'fields' => [
-        //         'CREATED_AT' => 'created_at',
-        //         'UPDATED_AT' => 'updated_at',
+        //         'createdAt' => 'createdAt',
+        //         'updatedAt' => 'updatedAt',
         //     ]
         // ],
 
@@ -245,7 +245,7 @@ return [
         */
 
         'guarded' => [
-            // 'created_by', 'updated_by'
+            // 'createdBy', 'updated_by'
         ],
 
         /*
@@ -364,7 +364,7 @@ return [
         |                   (post.editor --> user.id)
         |                       generates the same as above.
         |               Where the foreign key matches the related table name, it behaves as per the 'related' strategy.
-        |                   (post.user_id --> user.id)
+        |                   (post.userId --> user.id)
         |                       generates Post::user() and User::posts()
         */
 

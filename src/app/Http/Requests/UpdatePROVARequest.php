@@ -35,6 +35,7 @@ class UpdatePROVARequest extends FormRequest
             'dataHoraAplicacao' => 'nullable|date',
             'dataHoraInicio' => 'nullable|date',
             'dataHoraFim' => 'nullable|date|after_or_equal:dataHoraInicio',
+            'salvarTempoResposta' => 'nullable|boolean',
         ];
     }
 

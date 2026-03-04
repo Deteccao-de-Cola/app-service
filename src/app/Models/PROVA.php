@@ -47,7 +47,8 @@ class PROVA extends Model
         'dataHoraAplicacao' => 'date',
         'dataHoraInicio' => 'datetime',
         'dataHoraFim' => 'datetime',
-        'createdBy' => 'int'
+        'createdBy' => 'int',
+        'salvarTempoResposta' => 'boolean'
     ];
 
     protected $fillable = [
@@ -56,7 +57,8 @@ class PROVA extends Model
         'dataHoraAplicacao',
         'dataHoraInicio',
         'dataHoraFim',
-        'createdBy'
+        'createdBy',
+        'salvarTempoResposta'
     ];
 
     public function questoes()

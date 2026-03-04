@@ -19,7 +19,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => [env('FRONTEND_URL', 'localhost:4200'), 'http://localhost:4200', 'https://tcc.dev-zone.online'],
+    'allowed_origins' => [env('FRONTEND_URL', 'localhost:4200'), 'http://localhost:4200', 'https://tcc.dev-zone.cloud'],
 
     'allowed_origins_patterns' => [],
 

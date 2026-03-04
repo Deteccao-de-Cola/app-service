@@ -22,6 +22,7 @@ class ProvaResource extends JsonResource
             'dataHoraAplicacao' => $this->dataHoraAplicacao ? Carbon::parse($this->dataHoraAplicacao)->format('Y-m-d') : null,
             'dataHoraInicio' => $this->dataHoraInicio ? Carbon::parse($this->dataHoraInicio)->format('Y-m-d H:i:s') : null,
             'dataHoraFim' => $this->dataHoraFim ? Carbon::parse($this->dataHoraFim)->format('Y-m-d H:i:s') : null,
+            'salvarTempoResposta' => (bool) $this->salvarTempoResposta,
             'questoes' => QuestaoResource::collection($this->whenLoaded('questoes')),
         ];
     }
