@@ -124,7 +124,7 @@ class DetectionApiController extends Controller
             ], 400);
         }
 
-        $response = Http::timeout(600)->get(
+        $response = Http::timeout(800)->get(
             'http://detection-service:8000/api/comparison/compare',
             [
                 'examId' => $request->examId,

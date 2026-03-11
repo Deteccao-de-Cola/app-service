@@ -362,6 +362,7 @@ CREATE TABLE PROVA (
     dataHoraAplicacao DATE,
     dataHoraInicio DATETIME,
     dataHoraFim DATETIME,
+    salvarTempoResposta TINYINT,
     createdBy INT,
     
     CONSTRAINT PROVA_PK PRIMARY KEY (idProva),
