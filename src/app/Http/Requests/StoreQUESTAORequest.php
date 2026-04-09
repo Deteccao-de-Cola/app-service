@@ -16,7 +16,6 @@ class StoreQUESTAORequest extends FormRequest
         return [
             'nome' => 'required|string|max:255',
             'descricao' => 'required|string',
-            'opcaoCorreta' => 'required|integer',
             'idProva' => 'required|integer|exists:PROVA,idProva',
             'dificuldade' => 'nullable|in:FACIL,MEDIA,DIFICIL,MUITO_DIFICIL',
         ];
@@ -31,9 +30,6 @@ class StoreQUESTAORequest extends FormRequest
 
             'descricao.required' => 'O campo Descrição da Questão é obrigatório.',
             'descricao.string' => 'O campo Descrição da Questão deve ser um texto.',
-
-            'opcaoCorreta.required' => 'O campo Opção Correta é obrigatório.',
-            'opcaoCorreta.integer' => 'O campo Opção Correta deve ser um número inteiro.',
 
             'idProva.required' => 'O campo ID da Prova é obrigatório.',
             'idProva.integer' => 'O campo ID da Prova deve ser um número inteiro.',

@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -15,22 +14,22 @@ class realiza_prova extends Model
     public $timestamps = false;
 
     /** @phpstan-ignore-next-line */
-    protected $primaryKey = ['cpf', 'idProva'];
+    protected $primaryKey = ['cpf', 'idAplicacao'];
 
     protected $casts = [
-        'cpf' => 'integer',
-        'idProva' => 'int',
+        'cpf'            => 'integer',
+        'idAplicacao'    => 'int',
         'dataHoraInicio' => 'datetime',
-        'dataHoraFim' => 'datetime',
-        'finalizada' => 'boolean'
+        'dataHoraFim'    => 'datetime',
+        'finalizada'     => 'boolean',
     ];
 
     protected $fillable = [
         'cpf',
-        'idProva',
+        'idAplicacao',
         'dataHoraInicio',
         'dataHoraFim',
-        'finalizada'
+        'finalizada',
     ];
 
     public function user()
@@ -38,31 +37,31 @@ class realiza_prova extends Model
         return $this->belongsTo(User::class, 'cpf', 'cpf');
     }
 
-    public function prova()
+    public function aplicacao()
     {
-        return $this->belongsTo(PROVA::class, 'idProva', 'idProva');
+        return $this->belongsTo(APLICACAO_PROVA::class, 'idAplicacao', 'idAplicacao');
     }
 
     protected function setKeysForSaveQuery($query)
     {
         $query->where('cpf', '=', $this->getAttribute('cpf'))
-              ->where('idProva', '=', $this->getAttribute('idProva'));
+              ->where('idAplicacao', '=', $this->getAttribute('idAplicacao'));
         return $query;
     }
 
-    public static function isProvaFinalizada($cpf, $idProva)
+    public static function isProvaFinalizada($cpf, $idAplicacao)
     {
         $registro = self::where('cpf', $cpf)
-            ->where('idProva', $idProva)
+            ->where('idAplicacao', $idAplicacao)
             ->first();
 
         return $registro && $registro->finalizada;
     }
 
-    public static function getProvaStatus($cpf, $idProva)
+    public static function getProvaStatus($cpf, $idAplicacao)
     {
         return self::where('cpf', $cpf)
-            ->where('idProva', $idProva)
+            ->where('idAplicacao', $idAplicacao)
             ->first();
     }
 }

@@ -28,13 +28,15 @@ class ALTERNATIVA extends Model
     public $timestamps = false;
 
     protected $casts = [
-        'idAlternativa' => 'int',
-        'idQuestao' => 'int'
+        'idAlternativa'    => 'int',
+        'idQuestao'        => 'int',
+        'alternativaCorreta' => 'boolean',
     ];
 
     protected $fillable = [
         'descricao',
-        'idQuestao'
+        'idQuestao',
+        'alternativaCorreta',
     ];
 
     public function questao()

@@ -22,8 +22,9 @@ class UpdateAlternativaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'descricao' => 'required',
-            'idQuestao' => 'required|exists:QUESTAO,idQuestao'
+            'descricao' => 'sometimes|required',
+            'idQuestao' => 'sometimes|required|exists:QUESTAO,idQuestao',
+            'alternativaCorreta' => 'sometimes|boolean',
         ];
     }
     /**

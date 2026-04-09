@@ -53,7 +53,7 @@ class QuestaoController extends Controller
         $cpf = $user->cpf;
 
         $QuestaosList = QUESTAO::query()
-            ->select('QUESTAO.idQuestao AS id', 'QUESTAO.nome', 'QUESTAO.opcaoCorreta')
+            ->select('QUESTAO.idQuestao AS id', 'QUESTAO.nome')
             ->when($filters['nome'], function ($query, $nome) {
                 return $query->where('nome', 'LIKE', "%{$nome}%");
             })
@@ -120,19 +120,23 @@ class QuestaoController extends Controller
         return ['data' => $question];
     }
 
-    public function getQuestionFromExam($idProva, $idQuestao)
+    public function getQuestionFromExam($idAplicacao, $idQuestao)
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
         $cpf = $user->cpf;
 
+        $idProva = DB::table('APLICACAO_PROVA')
+            ->where('idAplicacao', $idAplicacao)
+            ->value('idProva');
+
         $question = DB::table('QUESTAO')
             ->select('QUESTAO.idQuestao AS id', 'QUESTAO.nome', 'QUESTAO.descricao', 'RESPONDE.resposta')
             ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
-            ->leftJoin('RESPONDE', function ($query) use ($cpf, $idProva) {
+            ->leftJoin('RESPONDE', function ($query) use ($cpf, $idAplicacao) {
                 $query->on('QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
                     ->where('RESPONDE.cpf', '=', $cpf)
-                    ->where('RESPONDE.idProva', '=', $idProva);
+                    ->where('RESPONDE.idAplicacao', '=', $idAplicacao);
             })
             ->where('contem.idProva', '=', $idProva)
             ->where('QUESTAO.idQuestao', '=', $idQuestao)
@@ -163,22 +167,22 @@ class QuestaoController extends Controller
         $cpf = $user->cpf;
 
         $rules = [
-            'selectedId' => 'required|numeric',
-            'idProva' => 'required|numeric|exists:PROVA,idProva',
+            'selectedId'  => 'required|numeric',
+            'idAplicacao' => 'required|numeric|exists:APLICACAO_PROVA,idAplicacao',
         ];
 
         $validator = Validator::make($request->all(), $rules, [
-            'selectedId.required' => 'A resposta e obrigatoria',
-            'selectedId.numeric' => 'A resposta deve ser do tipo numerica',
-            'idProva.required' => 'O identificador da prova e obrigatorio',
-            'idProva.exists' => 'A prova informada nao existe',
+            'selectedId.required'  => 'A resposta e obrigatoria',
+            'selectedId.numeric'   => 'A resposta deve ser do tipo numerica',
+            'idAplicacao.required' => 'O identificador da aplicacao e obrigatorio',
+            'idAplicacao.exists'   => 'A aplicacao informada nao existe',
         ]);
 
         if ($validator->fails()) {
             Log::error('Validation failed', ['errors' => $validator->errors()]);
             return response()->json([
                 'message' => 'Nao foi possivel validar a resposta informada',
-                'errors' => $validator->errors()
+                'errors'  => $validator->errors(),
             ], 422);
         }
 
@@ -186,12 +190,12 @@ class QuestaoController extends Controller
 
         $realizaProva = DB::table('realiza_prova')
             ->where('cpf', '=', $cpf)
-            ->where('idProva', '=', $validated['idProva'])
+            ->where('idAplicacao', '=', $validated['idAplicacao'])
             ->first();
 
         if ($realizaProva && $realizaProva->finalizada) {
             return response()->json([
-                'message' => 'Esta prova ja foi finalizada. Nao e possivel alterar respostas.'
+                'message' => 'Esta prova ja foi finalizada. Nao e possivel alterar respostas.',
             ], 403);
         }
 
@@ -204,46 +208,56 @@ class QuestaoController extends Controller
         ) {
             Log::error('Alternativa nao encontrada', [
                 'selectedId' => $validated['selectedId'],
-                'idQuestao' => $Questao->idQuestao
+                'idQuestao'  => $Questao->idQuestao,
             ]);
             return response()->json([
-                'message' => 'A alternativa nao condiz com a questao, por favor tente novamente'
+                'message' => 'A alternativa nao condiz com a questao, por favor tente novamente',
             ], 400);
         }
 
+        $idProva = DB::table('APLICACAO_PROVA')
+            ->where('idAplicacao', $validated['idAplicacao'])
+            ->value('idProva');
+
         if (!DB::table('contem')
             ->where('idQuestao', '=', $Questao->idQuestao)
-            ->where('idProva', '=', $validated['idProva'])
+            ->where('idProva', '=', $idProva)
             ->exists()
         ) {
             Log::error('Questao nao pertence a prova', [
-                'idQuestao' => $Questao->idQuestao,
-                'idProva' => $validated['idProva']
+                'idQuestao'   => $Questao->idQuestao,
+                'idAplicacao' => $validated['idAplicacao'],
             ]);
             return response()->json([
-                'message' => 'A questao nao pertence a prova informada'
+                'message' => 'A questao nao pertence a prova informada',
             ], 400);
         }
 
         $dataToSave = [
-            'cpf' => $cpf,
-            'idQuestao' => $Questao->idQuestao,
-            'idProva' => $validated['idProva'],
-            'resposta' => $validated['selectedId'],
+            'cpf'              => $cpf,
+            'idQuestao'        => $Questao->idQuestao,
+            'idAplicacao'      => $validated['idAplicacao'],
+            'resposta'         => $validated['selectedId'],
             'dataHoraResposta' => date('Y-m-d H:i:s'),
         ];
 
         Log::info('Saving to RESPONDE', ['data' => $dataToSave]);
 
-        DB::table('RESPONDE')->upsert(
-            $dataToSave,
-            ['cpf', 'idQuestao', 'idProva'],
-            ['resposta', 'dataHoraResposta']
+        DB::table('RESPONDE')->updateOrInsert(
+            [
+                'cpf'         => $cpf,
+                'idQuestao'   => $Questao->idQuestao,
+                'idAplicacao' => $validated['idAplicacao'],
+            ],
+            [
+                'resposta'         => $validated['selectedId'],
+                'dataHoraResposta' => date('Y-m-d H:i:s'),
+            ]
         );
 
         return response()->json([
             'message' => 'Resposta registrada com sucesso',
-            'debug' => $dataToSave
+            'debug'   => $dataToSave,
         ]);
     }
 
@@ -262,7 +276,7 @@ class QuestaoController extends Controller
             $questionList = explode(',', $questionList[0]);
         }
 
-        $idProva = $request->input('idProva');
+        $idAplicacao = $request->input('idAplicacao');
 
         /** @var \App\Models\User $user */
         $user = Auth::user();
@@ -270,10 +284,10 @@ class QuestaoController extends Controller
         $error = '';
 
         $userRespondeData = QUESTAO::with('alternativas')
-            ->with(['responde' => function ($query) use ($cpf, $idProva) {
+            ->with(['responde' => function ($query) use ($cpf, $idAplicacao) {
                 $query->where('cpf', '=', $cpf);
-                if ($idProva) {
-                    $query->where('idProva', '=', $idProva);
+                if ($idAplicacao) {
+                    $query->where('idAplicacao', '=', $idAplicacao);
                 }
                 $query->orderBy('dataHoraResposta', 'DESC');
             }])
@@ -299,10 +313,10 @@ class QuestaoController extends Controller
             return response()->json(['error' => 'Question ID not provided'], 400);
         }
 
-        $data['alternativaCorreta'] = DB::table('QUESTAO')
-            ->select('QUESTAO.idQuestao', 'QUESTAO.opcaoCorreta', 'ALTERNATIVA.descricao as alternativa')
-            ->join('ALTERNATIVA', 'QUESTAO.opcaoCorreta', 'ALTERNATIVA.idAlternativa')
-            ->where('QUESTAO.idQuestao', $question)
+        $data['alternativaCorreta'] = DB::table('ALTERNATIVA')
+            ->select('idAlternativa', 'descricao as alternativa', 'idQuestao')
+            ->where('idQuestao', $question)
+            ->where('alternativaCorreta', true)
             ->first();
 
         return ['data' => $data];

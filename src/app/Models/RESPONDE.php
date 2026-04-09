@@ -6,7 +6,6 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -15,25 +14,25 @@ class RESPONDE extends Model
     use HasFactory;
 
     protected $table = 'RESPONDE';
-    public $incrementing = false;
+    protected $primaryKey = 'idResposta';
+    public $incrementing = true;
     public $timestamps = false;
-    /** @phpstan-ignore-next-line */
-    protected $primaryKey = ['cpf', 'idQuestao', 'idProva'];
 
     protected $casts = [
-        'cpf' => 'int',
-        'idQuestao' => 'int',
-        'idProva' => 'int',
-        'resposta' => 'int',
-        'dataHoraResposta' => 'datetime'
+        'idResposta'       => 'int',
+        'cpf'              => 'int',
+        'idQuestao'        => 'int',
+        'idAplicacao'      => 'int',
+        'resposta'         => 'int',
+        'dataHoraResposta' => 'datetime',
     ];
 
     protected $fillable = [
         'cpf',
         'idQuestao',
-        'idProva',
+        'idAplicacao',
         'resposta',
-        'dataHoraResposta'
+        'dataHoraResposta',
     ];
 
     public function questao()
@@ -46,36 +45,9 @@ class RESPONDE extends Model
         return $this->belongsTo(User::class, 'cpf', 'cpf');
     }
 
-    public function prova()
+    public function aplicacao()
     {
-        return $this->belongsTo(PROVA::class, 'idProva', 'idProva');
+        return $this->belongsTo(APLICACAO_PROVA::class, 'idAplicacao', 'idAplicacao');
     }
 
-    protected function setKeysForSaveQuery($query)
-    {
-        /** @var string|array<int, string> $keys */
-        $keys = $this->getKeyName();
-        if (!is_array($keys)) {
-            return parent::setKeysForSaveQuery($query);
-        }
-
-        foreach ($keys as $keyName) {
-            $query->where($keyName, '=', $this->getKeyForSaveQuery($keyName));
-        }
-
-        return $query;
-    }
-
-    protected function getKeyForSaveQuery($keyName = null)
-    {
-        if (is_null($keyName)) {
-            $keyName = $this->getKeyName();
-        }
-
-        if (isset($this->original[$keyName])) {
-            return $this->original[$keyName];
-        }
-
-        return $this->getAttribute($keyName);
-    }
 }

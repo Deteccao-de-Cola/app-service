@@ -23,7 +23,8 @@ class StoreAlternativaRequest extends FormRequest
     {
         return [
             'descricao' => 'required',
-            'idQuestao' => 'required|exists:QUESTAO,idQuestao'
+            'idQuestao' => 'required|exists:QUESTAO,idQuestao',
+            'alternativaCorreta' => 'sometimes|boolean',
         ];
     }
 

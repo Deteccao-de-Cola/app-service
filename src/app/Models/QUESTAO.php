@@ -16,7 +16,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property int $idQuestao
  * @property string|null $nome
  * @property string|null $descricao
- * @property int|null $opcaoCorreta
  * @property string|null $dificuldade
  * @property int|null $idProva
  *
@@ -40,14 +39,12 @@ class QUESTAO extends Model
 
     protected $casts = [
         'idQuestao' => 'int',
-        'opcaoCorreta' => 'int'
     ];
 
     protected $fillable = [
         'nome',
         'descricao',
-        'opcaoCorreta',
-        'dificuldade'
+        'dificuldade',
     ];
 
     public function provas()

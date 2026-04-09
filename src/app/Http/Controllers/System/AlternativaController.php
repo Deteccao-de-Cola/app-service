@@ -39,6 +39,13 @@ class AlternativaController extends Controller
     public function update(UpdateAlternativaRequest $request, ALTERNATIVA $Alternativa)
     {
         $validated = $request->validated();
+
+        if (!empty($validated['alternativaCorreta'])) {
+            ALTERNATIVA::where('idQuestao', $Alternativa->idQuestao)
+                ->where('idAlternativa', '!=', $Alternativa->idAlternativa)
+                ->update(['alternativaCorreta' => false]);
+        }
+
         $Alternativa->update($validated);
         return AlternativaResource::make($Alternativa);
     }

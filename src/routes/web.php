@@ -91,7 +91,7 @@ Route::prefix('questoes')->middleware(['auth:sanctum','verified'])->group(functi
         ->middleware('can:read questao student')
         ->name('questoes.show.simple');
 
-    Route::get('/exam/{idProva}/question/{idQuestao}', [QuestaoController::class, 'getQuestionFromExam'])
+    Route::get('/exam/{idAplicacao}/question/{idQuestao}', [QuestaoController::class, 'getQuestionFromExam'])
         ->middleware('can:participate prova')
         ->name('questoes.exam.show');
 
@@ -169,9 +169,21 @@ Route::prefix('provas')->middleware(['auth:sanctum', 'verified'])->group(functio
         ->middleware('can:participate prova')
         ->name('provas.user.solved');
 
-    Route::get('/{Prova}/user-contest', [ProvaController::class, 'userContest'])
+    Route::get('/{idAplicacao}/user-contest', [ProvaController::class, 'userContest'])
         ->middleware('can:participate prova')
         ->name('provas.user.contest');
+
+    Route::post('/{Prova}/aplicacoes', [ProvaController::class, 'storeAplicacao'])
+        ->middleware('can:update prova')
+        ->name('provas.aplicacoes.store');
+
+    Route::put('/{Prova}/aplicacoes/{Aplicacao}', [ProvaController::class, 'updateAplicacao'])
+        ->middleware('can:update prova')
+        ->name('provas.aplicacoes.update');
+
+    Route::delete('/{Prova}/aplicacoes/{Aplicacao}', [ProvaController::class, 'destroyAplicacao'])
+        ->middleware('can:update prova')
+        ->name('provas.aplicacoes.destroy');
 
     Route::post('/init', [ProvaController::class, 'initStudentContest'])
         ->middleware('can:participate prova')

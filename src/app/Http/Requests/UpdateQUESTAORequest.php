@@ -16,7 +16,6 @@ class UpdateQUESTAORequest extends FormRequest
         return [
             'nome' => 'sometimes|required|string|max:255',
             'descricao' => 'sometimes|required|string',
-            'opcaoCorreta' => 'sometimes|required|integer',
             'dificuldade' => 'sometimes|nullable|in:FACIL,MEDIA,DIFICIL,MUITO_DIFICIL',
         ];
     }
@@ -30,9 +29,6 @@ class UpdateQUESTAORequest extends FormRequest
 
             'descricao.required' => 'O campo Descrição da Questão é obrigatório.',
             'descricao.string' => 'O campo Descrição da Questão deve ser um texto.',
-
-            'opcaoCorreta.required' => 'O campo Opção Correta é obrigatório.',
-            'opcaoCorreta.integer' => 'O campo Opção Correta deve ser um número inteiro.',
 
             'dificuldade.in' => 'O campo Dificuldade deve ser um dos valores: FACIL, MEDIA, DIFICIL, MUITO_DIFICIL.',
         ];

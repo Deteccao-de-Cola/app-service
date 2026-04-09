@@ -17,7 +17,8 @@ class AlternativaResource extends JsonResource
         return [
             'id' => $this->idAlternativa,
             'descricao' => $this->descricao,
-            'idQuestao' => $this->idQuestao
+            'idQuestao' => $this->idQuestao,
+            'alternativaCorreta' => (bool) $this->alternativaCorreta,
         ];
     }
 }

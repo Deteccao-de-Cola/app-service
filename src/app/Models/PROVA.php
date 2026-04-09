@@ -19,13 +19,11 @@ use Illuminate\Support\Facades\Auth;
  * @property int $idProva
  * @property string|null $titulo
  * @property int|null $tempoMaximo
- * @property Carbon|null $dataHoraAplicacao
- * @property Carbon|null $dataHoraInicio
- * @property Carbon|null $dataHoraFim
  * @property int|null $createdBy
  * @property Collection|object $questionList
  *
  * @property Collection|QUESTAO[] $questoes
+ * @property Collection|APLICACAO_PROVA[] $aplicacoes
  * @property User|null $creator
  *
  * @mixin \Illuminate\Database\Eloquent\Builder
@@ -42,23 +40,17 @@ class PROVA extends Model
     public $timestamps = false;
 
     protected $casts = [
-        'idProva' => 'int',
-        'tempoMaximo' => 'int',
-        'dataHoraAplicacao' => 'date',
-        'dataHoraInicio' => 'datetime',
-        'dataHoraFim' => 'datetime',
-        'createdBy' => 'int',
-        'salvarTempoResposta' => 'boolean'
+        'idProva'            => 'int',
+        'tempoMaximo'        => 'int',
+        'createdBy'          => 'int',
+        'salvarTempoResposta' => 'boolean',
     ];
 
     protected $fillable = [
         'titulo',
         'tempoMaximo',
-        'dataHoraAplicacao',
-        'dataHoraInicio',
-        'dataHoraFim',
         'createdBy',
-        'salvarTempoResposta'
+        'salvarTempoResposta',
     ];
 
     public function questoes()
@@ -83,22 +75,34 @@ class PROVA extends Model
         return $this->questoes();
     }
 
+    public function aplicacoes()
+    {
+        return $this->hasMany(APLICACAO_PROVA::class, 'idProva', 'idProva');
+    }
+
     public function realizacoes()
     {
-        return $this->hasMany(realiza_prova::class, 'idProva', 'idProva');
+        return $this->hasManyThrough(
+            realiza_prova::class,
+            APLICACAO_PROVA::class,
+            'idProva',
+            'idAplicacao',
+            'idProva',
+            'idAplicacao'
+        );
     }
 
     public static function isFinalizadaByUser($idProva, $cpf)
     {
-        $registro = DB::table('realiza_prova')
-            ->where('cpf', '=', $cpf)
-            ->where('idProva', '=', $idProva)
-            ->first();
-
-        return $registro && $registro->finalizada;
+        return DB::table('realiza_prova')
+            ->join('APLICACAO_PROVA', 'realiza_prova.idAplicacao', '=', 'APLICACAO_PROVA.idAplicacao')
+            ->where('realiza_prova.cpf', '=', $cpf)
+            ->where('APLICACAO_PROVA.idProva', '=', $idProva)
+            ->where('realiza_prova.finalizada', '=', true)
+            ->exists();
     }
 
-    public static function contestEnded($idProva, $cpf = null)
+    public static function contestEnded($idAplicacao, $cpf = null)
     {
         if (!$cpf) {
             /** @var \App\Models\User|null $user */
@@ -109,6 +113,10 @@ class PROVA extends Model
         if (!$cpf) {
             return false;
         }
+
+        $idProva = DB::table('APLICACAO_PROVA')
+            ->where('idAplicacao', $idAplicacao)
+            ->value('idProva');
 
         $totalQuestions = DB::table('contem')
             ->where('idProva', $idProva)
@@ -120,14 +128,13 @@ class PROVA extends Model
 
         $answeredQuestions = DB::table('RESPONDE')
             ->where('cpf', $cpf)
-            ->where('idProva', $idProva)
+            ->where('idAplicacao', $idAplicacao)
             ->count();
 
         return $answeredQuestions >= $totalQuestions;
     }
 
-
-    public static function getStatsFromExam($idProva, $cpf = null)
+    public static function getStatsFromExam($idAplicacao, $cpf = null)
     {
         if (!$cpf) {
             /** @var \App\Models\User|null $user */
@@ -137,39 +144,48 @@ class PROVA extends Model
 
         if (!$cpf) {
             return [
-                'TotalQuestions' => 0,
-                'correctQuestions' => 0,
-                'wrongQuestions' => 0,
-                'unansweredQuestions' => 0
+                'TotalQuestions'     => 0,
+                'correctQuestions'   => 0,
+                'wrongQuestions'     => 0,
+                'unansweredQuestions' => 0,
             ];
         }
+
+        $idProva = DB::table('APLICACAO_PROVA')
+            ->where('idAplicacao', $idAplicacao)
+            ->value('idProva');
 
         $totalQuestions = DB::table('contem')
             ->where('idProva', $idProva)
             ->count();
 
-        $correctQuestions = DB::table('QUESTAO')
-            ->join('RESPONDE', 'QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
-            ->where('RESPONDE.idProva', $idProva)
+        $correctQuestions = DB::table('RESPONDE')
+            ->join('ALTERNATIVA', function ($join) {
+                $join->on('RESPONDE.resposta', '=', 'ALTERNATIVA.idAlternativa')
+                     ->where('ALTERNATIVA.alternativaCorreta', '=', true);
+            })
+            ->where('RESPONDE.idAplicacao', $idAplicacao)
             ->where('RESPONDE.cpf', $cpf)
-            ->whereColumn('QUESTAO.opcaoCorreta', '=', 'RESPONDE.resposta')
             ->count();
 
-        $wrongQuestions = DB::table('QUESTAO')
-            ->join('RESPONDE', 'QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
-            ->where('RESPONDE.idProva', $idProva)
+        $wrongQuestions = DB::table('RESPONDE')
+            ->leftJoin('ALTERNATIVA', function ($join) {
+                $join->on('RESPONDE.resposta', '=', 'ALTERNATIVA.idAlternativa')
+                     ->where('ALTERNATIVA.alternativaCorreta', '=', true);
+            })
+            ->where('RESPONDE.idAplicacao', $idAplicacao)
             ->where('RESPONDE.cpf', $cpf)
-            ->whereColumn('QUESTAO.opcaoCorreta', '!=', 'RESPONDE.resposta')
+            ->whereNull('ALTERNATIVA.idAlternativa')
             ->count();
 
         $answeredQuestions = $correctQuestions + $wrongQuestions;
         $unansweredQuestions = $totalQuestions - $answeredQuestions;
 
         return [
-            'TotalQuestions' => $totalQuestions,
-            'correctQuestions' => $correctQuestions,
-            'wrongQuestions' => $wrongQuestions,
-            'unansweredQuestions' => $unansweredQuestions
+            'TotalQuestions'     => $totalQuestions,
+            'correctQuestions'   => $correctQuestions,
+            'wrongQuestions'     => $wrongQuestions,
+            'unansweredQuestions' => $unansweredQuestions,
         ];
     }
 

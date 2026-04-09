@@ -31,10 +31,7 @@ class UpdatePROVARequest extends FormRequest
                 'max:100',
                 Rule::unique('PROVA', 'titulo')->ignore($provaId, 'idProva')
             ],
-            'tempoMaximo' => 'nullable|integer|min:1',
-            'dataHoraAplicacao' => 'nullable|date',
-            'dataHoraInicio' => 'nullable|date',
-            'dataHoraFim' => 'nullable|date|after_or_equal:dataHoraInicio',
+            'tempoMaximo'         => 'nullable|integer|min:1',
             'salvarTempoResposta' => 'nullable|boolean',
         ];
     }
@@ -52,11 +49,7 @@ class UpdatePROVARequest extends FormRequest
             'titulo.max' => 'O título não pode ter mais que 100 caracteres.',
             'titulo.unique' => 'Já existe uma prova com este título.',
             'tempoMaximo.integer' => 'O tempo máximo deve ser um número inteiro.',
-            'tempoMaximo.min' => 'O tempo máximo deve ser no mínimo 1 minuto.',
-            'dataHoraAplicacao.date' => 'A data de aplicação deve ser uma data válida.',
-            'dataHoraInicio.date' => 'A data de início deve ser uma data válida.',
-            'dataHoraFim.date' => 'A data de fim deve ser uma data válida.',
-            'dataHoraFim.after_or_equal' => 'A data de fim deve ser igual ou posterior à data de início.',
+            'tempoMaximo.min'     => 'O tempo máximo deve ser no mínimo 1 minuto.',
         ];
     }
 
@@ -68,11 +61,8 @@ class UpdatePROVARequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'titulo' => 'título',
+            'titulo'      => 'título',
             'tempoMaximo' => 'tempo máximo',
-            'dataHoraAplicacao' => 'data de aplicação',
-            'dataHoraInicio' => 'data de início',
-            'dataHoraFim' => 'data de fim',
         ];
     }
 }

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\System;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RetriveAnalyticsRequest;
-use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
@@ -14,16 +13,11 @@ class DetectionApiController extends Controller
     {
         $this->migrarRespostas($request->examId);
 
-        $lakeSource = DB::table('lake_source')
-            ->where('name', 'unb-tcc')
-            ->first();
-
         $response = Http::get(
             'http://detection-service:8000/api/jaccard/compare',
             [
                 'examId' => $request->examId,
                 'jaccardIndex' => $request->jaccardIndex,
-                'sourceId' => $lakeSource->id
             ]
         );
 
@@ -34,16 +28,11 @@ class DetectionApiController extends Controller
     {
         $this->migrarRespostas($request->examId);
 
-        $lakeSource = DB::table('lake_source')
-            ->where('name', 'unb-tcc')
-            ->first();
-
         $response = Http::get(
             'http://detection-service:8000/api/damerau_levenshtein/compare',
             [
                 'examId' => $request->examId,
                 'demearauLevenshteinIndex' => $request->jaccardIndex,
-                'sourceId' => $lakeSource->id
             ]
         );
 
@@ -52,28 +41,18 @@ class DetectionApiController extends Controller
 
     public function migrarRespostas($contestId)
     {
-        $lakeSource = DB::table('lake_source')
-            ->where('name', 'unb-tcc')
-            ->first();
+        $sourceId = 1;
 
-        if (!$lakeSource) {
-            $sourceId = DB::table('lake_source')->insertGetId([
-                'name' => 'unb-tcc',
-                'createdAt' => now(),
-                'updatedAt' => now()
-            ]);
-        } else {
-            $sourceId = $lakeSource->id;
-        }
-
-        $totalExcluidos = DB::table('respostas_lake')
-            ->where('contestId', $contestId)
-            ->where('sourceId', $sourceId)
-            ->delete();
+        // $totalExcluidos = DB::table('respostas_lake')
+        //     ->where('contestId', $contestId)
+        //     ->where('sourceId', $sourceId)
+        //     ->delete();
+        $totalExcluidos = DB::table('respostas_lake')->delete();
 
         $respostasMigradas = DB::table('RESPONDE as r')
             ->join('users as u', 'r.cpf', '=', 'u.cpf')
-            ->where('r.idProva', $contestId)
+            ->join('APLICACAO_PROVA as ap', 'r.idAplicacao', '=', 'ap.idAplicacao')
+            ->where('ap.idProva', $contestId)
             ->whereNotNull('u.id')
             ->get([
                 'r.dataHoraResposta',
@@ -96,7 +75,9 @@ class DetectionApiController extends Controller
                 ];
             })->toArray();
 
-            DB::table('respostas_lake')->insert($dados);
+            foreach (array_chunk($dados, 1000) as $chunk) {
+                DB::table('respostas_lake')->insert($chunk);
+            }
             $totalInseridos = count($dados);
         }
 
@@ -112,23 +93,18 @@ class DetectionApiController extends Controller
     {
         $this->migrarRespostas($request->examId);
 
-        $lakeSource = DB::table('lake_source')
-            ->where('name', 'unb-tcc')
-            ->first();
-
         $metric = $request->input('metric', 'both');
 
-        if (!in_array($metric, ['jaccard', 'dl', 'both'])) {
+        if (!in_array($metric, ['jaccard', 'dl', 'both', 'kmeans'])) {
             return response()->json([
-                'error' => 'Métrica inválida a métrica deve ser "jaccard", "dl", ou "both"'
+                'error' => 'Métrica inválida a métrica deve ser "jaccard", "dl", "both" ou "kmeans"'
             ], 400);
         }
 
-        $response = Http::timeout(800)->get(
+        $response = Http::timeout(1200)->get(
             'http://detection-service:8000/api/comparison/compare',
             [
                 'examId' => $request->examId,
-                'sourceId' => $lakeSource->id,
                 'metric' => $metric
             ]
         );

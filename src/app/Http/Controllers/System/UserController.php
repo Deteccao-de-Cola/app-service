@@ -22,9 +22,7 @@ class UserController extends Controller
     public function __construct()
     {
     }
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index(Request $request)
     {
         $usersList = $this->multiFieldSeach($request);
@@ -60,23 +58,11 @@ class UserController extends Controller
         return ['data' => Auth::user()];
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * PLEASE NOTE:
-     * THIS METHOD HAVE BEEN IMPLEMENTED IN RegisterUserController under Auth folder
-     * DO NOT OVERRIDE IT DUE TO SECURITY REASONS!!
-     */
-
     public function store(StoreusersRequest $request)
     {
-        //
 
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(user $user)
     {
         $professor = DB::table('PROFESSOR')->where('idUser', '=', $user->id)->first();
@@ -94,9 +80,6 @@ class UserController extends Controller
 
         return ['data' => $user];
     }
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateusersRequest $request, User $user)
     {
 
@@ -149,12 +132,10 @@ class UserController extends Controller
         $userId = Auth::id();
         $userRequest = new UpdateusersRequest();
         $rules = [
-            'CPF'  => 'required|unique:users',
-            Rule::unique('users')->ignore($userId),
-            'telefone'  => 'numeric',
-            'email' => 'required|email',
-            Rule::unique('users')->ignore($userId),
-            'name' => 'required|string|max:255',
+            'CPF'     => ['required', Rule::unique('users', 'cpf')->ignore($userId)],
+            'telefone' => 'numeric',
+            'email'   => ['required', 'email', Rule::unique('users')->ignore($userId)],
+            'name'    => 'required|string|max:255',
         ];
 
         if ($request->input('password') != "") {
