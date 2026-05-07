@@ -14,9 +14,10 @@ class UpdateQUESTAORequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nome' => 'sometimes|required|string|max:255',
-            'descricao' => 'sometimes|required|string',
+            'nome' => 'sometimes|required|string',
+            'descricao' => 'sometimes|nullable|string',
             'dificuldade' => 'sometimes|nullable|in:FACIL,MEDIA,DIFICIL,MUITO_DIFICIL',
+            'areaConhecimento' => 'sometimes|nullable|in:CN,COD,HUM,MAT',
         ];
     }
 
@@ -31,6 +32,7 @@ class UpdateQUESTAORequest extends FormRequest
             'descricao.string' => 'O campo Descrição da Questão deve ser um texto.',
 
             'dificuldade.in' => 'O campo Dificuldade deve ser um dos valores: FACIL, MEDIA, DIFICIL, MUITO_DIFICIL.',
+            'areaConhecimento.in' => 'O campo Área de Conhecimento deve ser um dos valores: CN, COD, HUM, MAT.',
         ];
     }
 }

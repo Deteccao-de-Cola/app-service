@@ -2,20 +2,20 @@
 
 namespace Database\Factories;
 
-use App\Models\Alternativa;
-use App\Models\Questao;
+use App\Models\ALTERNATIVA;
+use App\Models\QUESTAO;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 
 class ALTERNATIVAFactory extends Factory
 {
-    protected $model = Alternativa::class;
+    protected $model = ALTERNATIVA::class;
 
     public function definition(): array
     {
         return [
             'descricao' => $this->faker->sentence(8),
-            'idQuestao' => Questao::factory(),
+            'idQuestao' => QUESTAO::factory(),
         ];
     }
     public function configure()
@@ -28,7 +28,7 @@ class ALTERNATIVAFactory extends Factory
                 ->toArray();
 
             // Get the question
-            $questao = Questao::find($alternativa->idQuestao);
+            $questao = QUESTAO::find($alternativa->idQuestao);
 
             // If the question doesn't have a correct answer yet, set one randomly
             if ($questao && empty($questao->opcaoCorreta)) {

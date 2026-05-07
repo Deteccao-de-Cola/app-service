@@ -50,7 +50,7 @@ class UserController extends Controller
             $builder->where('status', '=', $userStatus);
         }
 
-        return $builder->paginate(15);
+        return $builder->paginate(100);
     }
 
     public function currentUserData()
@@ -71,7 +71,7 @@ class UserController extends Controller
         $aluno = DB::table('ALUNO')->where('idUser', '=', $user->id)->first();
         $user['aluno'] = $aluno;
 
-        $user['userBillings'] =  DB::table('wp_wc_orders')
+        $user['userBillings'] = DB::table('wp_wc_orders')
             ->select(DB::raw('DISTINCT billing_email'))
             ->pluck('billing_email');
 
@@ -132,10 +132,10 @@ class UserController extends Controller
         $userId = Auth::id();
         $userRequest = new UpdateusersRequest();
         $rules = [
-            'CPF'     => ['required', Rule::unique('users', 'cpf')->ignore($userId)],
+            'CPF' => ['required', Rule::unique('users', 'cpf')->ignore($userId)],
             'telefone' => 'numeric',
-            'email'   => ['required', 'email', Rule::unique('users')->ignore($userId)],
-            'name'    => 'required|string|max:255',
+            'email' => ['required', 'email', Rule::unique('users')->ignore($userId)],
+            'name' => 'required|string|max:255',
         ];
 
         if ($request->input('password') != "") {

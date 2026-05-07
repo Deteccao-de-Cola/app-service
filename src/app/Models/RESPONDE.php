@@ -6,6 +6,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -34,6 +35,13 @@ class RESPONDE extends Model
         'resposta',
         'dataHoraResposta',
     ];
+
+    protected function cpf(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => str_pad((string) $value, 11, '0', STR_PAD_LEFT),
+        );
+    }
 
     public function questao()
     {

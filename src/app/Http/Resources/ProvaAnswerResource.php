@@ -16,10 +16,10 @@ class ProvaAnswerResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            'idAplicacao' => $this->idAplicacao,
             'idProva' => $this->idProva,
             'titulo' => $this->titulo,
             'tempoMaximo' => $this->tempoMaximo,
-            'dataHoraAplicacao' => $this->dataHoraAplicacao ? Carbon::parse($this->dataHoraAplicacao)->format('Y-m-d') : null,
             'dataHoraInicio' => $this->dataHoraInicio ? Carbon::parse($this->dataHoraInicio)->format('Y-m-d H:i:s') : null,
             'dataHoraFim' => $this->dataHoraFim ? Carbon::parse($this->dataHoraFim)->format('Y-m-d H:i:s') : null,
             'answered_count' => $this->answered_count ?? 0,

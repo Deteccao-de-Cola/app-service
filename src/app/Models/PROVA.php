@@ -44,6 +44,7 @@ class PROVA extends Model
         'tempoMaximo'        => 'int',
         'createdBy'          => 'int',
         'salvarTempoResposta' => 'boolean',
+        'last_analyses'      => 'string',
     ];
 
     protected $fillable = [
@@ -51,6 +52,7 @@ class PROVA extends Model
         'tempoMaximo',
         'createdBy',
         'salvarTempoResposta',
+        'last_analyses',
     ];
 
     public function questoes()
@@ -83,7 +85,7 @@ class PROVA extends Model
     public function realizacoes()
     {
         return $this->hasManyThrough(
-            realiza_prova::class,
+            REALIZA_PROVA::class,
             APLICACAO_PROVA::class,
             'idProva',
             'idAplicacao',

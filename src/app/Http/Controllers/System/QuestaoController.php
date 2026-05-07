@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Validator;
 
 class QuestaoController extends Controller
 {
+    //Tested
     public function index(Request $request)
     {
         $filters = $this->QuestionFiltersRequest($request);
@@ -24,9 +25,13 @@ class QuestaoController extends Controller
             ->when($filters['nome'], function ($query, $nome) {
                 return $query->where('nome', 'LIKE', "%{$nome}%");
             })
-            ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
+            // ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
             ->when($filters['idProva'], function ($query, $idProva) {
-                return $query->where('idProva', $idProva);
+                return $query->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
+                    ->where('contem.idProva', $idProva);
+            })
+            ->when($filters['areaConhecimento'], function ($query, $areaConhecimento) {
+                return $query->where('QUESTAO.areaConhecimento', $areaConhecimento);
             })
             ->groupBy('QUESTAO.idQuestao')
             ->paginate(15);
@@ -39,6 +44,7 @@ class QuestaoController extends Controller
         return [
             'nome' => $request->input('nome') == 'null' ? null : $request->input('nome'),
             'idProva' => $request->input('idProva') == 'null' ? null : $request->input('idProva'),
+            'areaConhecimento' => $request->input('areaConhecimento') == 'null' ? null : $request->input('areaConhecimento'),
         ];
     }
 
@@ -99,9 +105,10 @@ class QuestaoController extends Controller
         $validated = $request->validated();
         $question = QUESTAO::create($validated);
 
-        return QuestaoResource::make($question);
+        return QuestaoResource::make($question)->response()->setStatusCode(201);
     }
 
+    //Testing
     public function show_simple($idQuestao)
     {
         $question = DB::table('QUESTAO')

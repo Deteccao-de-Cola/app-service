@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property string|null $nome
  * @property string|null $descricao
  * @property string|null $dificuldade
+ * @property string|null $areaConhecimento
  * @property int|null $idProva
  *
  * @property PROVA|null $prova
@@ -45,6 +46,7 @@ class QUESTAO extends Model
         'nome',
         'descricao',
         'dificuldade',
+        'areaConhecimento',
     ];
 
     public function provas()

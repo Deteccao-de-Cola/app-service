@@ -27,7 +27,10 @@ class AlternativaController extends Controller
     public function store(StoreAlternativaRequest $request)
     {
         $validated = $request->validated();
-        $data = ALTERNATIVA::create($validated);
+        $data = ALTERNATIVA::firstOrCreate(
+            ['idQuestao' => $validated['idQuestao'], 'descricao' => $validated['descricao']],
+            $validated
+        );
         return AlternativaResource::make($data);
     }
 
