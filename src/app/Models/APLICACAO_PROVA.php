@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -20,6 +21,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class APLICACAO_PROVA extends Model
 {
+    use HasFactory;
+
     protected $table = 'APLICACAO_PROVA';
     protected $primaryKey = 'idAplicacao';
     public $incrementing = true;
@@ -46,7 +49,7 @@ class APLICACAO_PROVA extends Model
 
     public function realizacoes()
     {
-        return $this->hasMany(realiza_prova::class, 'idAplicacao', 'idAplicacao');
+        return $this->hasMany(REALIZA_PROVA::class, 'idAplicacao', 'idAplicacao');
     }
 
     public function respostas()

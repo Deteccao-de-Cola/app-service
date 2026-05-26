@@ -70,7 +70,7 @@ Route::group(['middleware' => ['auth:sanctum', 'verified']], function () {
 
 Route::put('user-confirm-info', [UserController::class, 'updateCurrentUser']);
 
-Route::prefix('questoes')->middleware(['auth:sanctum','verified'])->group(function () {
+Route::prefix('questoes')->middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::get('/', [QuestaoController::class, 'index'])
         ->middleware('can:read questao')
         ->name('questoes.index');
@@ -238,9 +238,9 @@ Route::prefix('alternativas')->middleware(['auth:sanctum', 'verified'])->group(f
 });
 
 Route::prefix('api/detection')->group(function () {
-    Route::get('jaccard', [DetectionApiController::class, 'jaccard'])->name('alternativas.jaccard');
-    Route::get('damerau-levenshtein', [DetectionApiController::class, 'damerauLevenshtein'])->name('alternativas.damerau_levenshtein');
+    // Route::get('jaccard', [DetectionApiController::class, 'jaccard'])->name('alternativas.jaccard');
+    // Route::get('damerau-levenshtein', [DetectionApiController::class, 'damerauLevenshtein'])->name('alternativas.damerau_levenshtein');
     Route::get('comparison', [DetectionApiController::class, 'comparison'])->name('alternativas.comparison');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

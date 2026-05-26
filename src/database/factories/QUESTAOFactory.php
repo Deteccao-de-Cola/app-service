@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\Questao;
+use App\Models\QUESTAO;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 
 class QUESTAOFactory extends Factory
 {
-    protected $model = Questao::class;
+    protected $model = QUESTAO::class;
 
     public function definition(): array
     {

@@ -20,7 +20,7 @@ class ProvaController extends Controller
 {
     public function index(Request $request)
     {
-        $titulo   = $request->input('titulo', '');
+        $titulo = $request->input('titulo', '');
         $per_page = $request->input('per_page', 15);
 
         /** @var \App\Models\User $user */
@@ -91,26 +91,26 @@ class ProvaController extends Controller
     public function updateQuestions(Request $request, PROVA $Prova)
     {
         $validator = Validator::make($request->all(), [
-            'idQuestao'   => 'required|array',
+            'idQuestao' => 'required|array',
             'idQuestao.*' => 'integer|exists:QUESTAO,idQuestao',
         ], [
             'idQuestao.required' => 'A prova deve possuir pelo menos uma questão.',
-            'idQuestao.array'    => 'As questões devem ser um array.',
+            'idQuestao.array' => 'As questões devem ser um array.',
             'idQuestao.*.integer' => 'Cada questão deve ser um número inteiro.',
-            'idQuestao.*.exists'  => 'Uma ou mais questões não existem.',
+            'idQuestao.*.exists' => 'Uma ou mais questões não existem.',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'message' => 'Validation failed',
-                'errors'  => $validator->errors(),
+                'errors' => $validator->errors(),
             ], 422);
         }
 
         $Prova->abrange()->sync($validator->validated()['idQuestao']);
 
         return response()->json([
-            'message'         => 'Questões atualizadas com sucesso',
+            'message' => 'Questões atualizadas com sucesso',
             'total_questions' => count($validator->validated()['idQuestao']),
         ]);
     }
@@ -118,15 +118,15 @@ class ProvaController extends Controller
     public function updateQuestionsWithPivot(Request $request, PROVA $Prova)
     {
         $validator = Validator::make($request->all(), [
-            'questoes'               => 'required|array',
-            'questoes.*.idQuestao'   => 'required|integer|exists:QUESTAO,idQuestao',
-            'questoes.*.pontuacao'   => 'nullable|numeric',
+            'questoes' => 'required|array',
+            'questoes.*.idQuestao' => 'required|integer|exists:QUESTAO,idQuestao',
+            'questoes.*.pontuacao' => 'nullable|numeric',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'message' => 'Validation failed',
-                'errors'  => $validator->errors(),
+                'errors' => $validator->errors(),
             ], 422);
         }
 
@@ -138,7 +138,7 @@ class ProvaController extends Controller
         $Prova->abrange()->sync($syncData);
 
         return response()->json([
-            'message'         => 'Questões atualizadas com sucesso',
+            'message' => 'Questões atualizadas com sucesso',
             'total_questions' => count($syncData),
         ]);
     }
@@ -146,9 +146,9 @@ class ProvaController extends Controller
     public function storeAplicacao(Request $request, PROVA $Prova)
     {
         $validator = Validator::make($request->all(), [
-            'tipo'           => 'required|in:CN,COD,HUM,MAT,GERAL',
+            'tipo' => 'required|in:CN,COD,HUM,MAT',
             'dataHoraInicio' => 'required|date',
-            'dataHoraFim'    => 'required|date|after:dataHoraInicio',
+            'dataHoraFim' => 'required|date|after:dataHoraInicio',
         ]);
 
         if ($validator->fails()) {
@@ -162,9 +162,9 @@ class ProvaController extends Controller
     public function updateAplicacao(Request $request, PROVA $Prova, APLICACAO_PROVA $Aplicacao)
     {
         $validator = Validator::make($request->all(), [
-            'tipo'           => 'sometimes|in:CN,COD,HUM,MAT,GERAL',
+            'tipo' => 'sometimes|in:CN,COD,HUM,MAT',
             'dataHoraInicio' => 'sometimes|date',
-            'dataHoraFim'    => 'sometimes|date|after:dataHoraInicio',
+            'dataHoraFim' => 'sometimes|date|after:dataHoraInicio',
         ]);
 
         if ($validator->fails()) {
@@ -182,43 +182,68 @@ class ProvaController extends Controller
 
     public function availableContests(Request $request)
     {
-        $titulo   = $request->input('titulo', '');
+        $titulo = $request->input('titulo', '');
         $per_page = $request->input('per_page', 15);
 
         /** @var \App\Models\User $user */
         $user = auth()->user();
-        $cpf  = $user->cpf;
-        $now  = Carbon::now();
+        $cpf = $user->cpf;
+        $now = Carbon::now();
 
-        $query = DB::table('APLICACAO_PROVA')
-            ->join('PROVA', 'APLICACAO_PROVA.idProva', '=', 'PROVA.idProva')
-            ->select(
-                'APLICACAO_PROVA.idAplicacao AS id',
-                'APLICACAO_PROVA.idProva',
-                'APLICACAO_PROVA.tipo',
-                'APLICACAO_PROVA.dataHoraInicio',
-                'APLICACAO_PROVA.dataHoraFim',
-                'PROVA.titulo',
-                'PROVA.tempoMaximo',
-                'PROVA.salvarTempoResposta'
-            )
+        $provasQuery = DB::table('PROVA')
+            ->join('APLICACAO_PROVA', 'PROVA.idProva', '=', 'APLICACAO_PROVA.idProva')
+            ->select('PROVA.idProva', 'PROVA.titulo', 'PROVA.tempoMaximo', 'PROVA.salvarTempoResposta')
             ->where('PROVA.titulo', 'LIKE', '%' . $titulo . '%')
             ->where('APLICACAO_PROVA.dataHoraInicio', '<=', $now)
             ->where('APLICACAO_PROVA.dataHoraFim', '>=', $now)
             ->whereNotIn('APLICACAO_PROVA.idAplicacao', function ($q) use ($cpf) {
                 $q->select('idAplicacao')
-                  ->from('realiza_prova')
-                  ->where('cpf', '=', $cpf)
-                  ->where('finalizada', '=', true);
-            });
+                    ->from('realiza_prova')
+                    ->where('cpf', '=', $cpf)
+                    ->where('finalizada', '=', true);
+            })
+            ->groupBy('PROVA.idProva', 'PROVA.titulo', 'PROVA.tempoMaximo', 'PROVA.salvarTempoResposta');
 
         if (!$user->hasRole('admin')) {
-            $query->where('PROVA.createdBy', '=', $user->id);
+            $provasQuery->where('PROVA.createdBy', '=', $user->id);
         }
 
-        return response()->json(
-            $query->orderBy('APLICACAO_PROVA.dataHoraInicio', 'desc')->paginate($per_page)
-        );
+        $paginator = $provasQuery->orderBy('PROVA.idProva', 'desc')->paginate($per_page);
+
+        $items = collect($paginator->items())->map(function ($prova) use ($cpf, $now) {
+            $prova->aplicacoes = DB::table('APLICACAO_PROVA')
+                ->select('idAplicacao as id', 'tipo', 'dataHoraInicio', 'dataHoraFim')
+                ->where('idProva', '=', $prova->idProva)
+                ->where('dataHoraInicio', '<=', $now)
+                ->where('dataHoraFim', '>=', $now)
+                ->whereNotIn('idAplicacao', function ($q) use ($cpf) {
+                    $q->select('idAplicacao')
+                        ->from('realiza_prova')
+                        ->where('cpf', '=', $cpf)
+                        ->where('finalizada', '=', true);
+                })
+                ->orderBy('tipo')
+                ->get();
+            return $prova;
+        });
+
+        return response()->json([
+            'data' => $items,
+            'links' => [
+                'first' => $paginator->url(1),
+                'last' => $paginator->url($paginator->lastPage()),
+                'prev' => $paginator->previousPageUrl(),
+                'next' => $paginator->nextPageUrl(),
+            ],
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'from' => $paginator->firstItem(),
+                'to' => $paginator->lastItem(),
+            ],
+        ]);
     }
 
     /** Retorna questões e metadados para o aluno realizar a aplicação. */
@@ -226,7 +251,7 @@ class ProvaController extends Controller
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
-        $cpf  = $user->cpf;
+        $cpf = $user->cpf;
 
         $realizaProva = DB::table('realiza_prova')
             ->where('cpf', '=', $cpf)
@@ -235,7 +260,7 @@ class ProvaController extends Controller
 
         if ($realizaProva && $realizaProva->finalizada) {
             return response()->json([
-                'message'   => 'Esta prova ja foi finalizada e nao pode ser acessada novamente.',
+                'message' => 'Esta prova ja foi finalizada e nao pode ser acessada novamente.',
                 'finalizada' => true,
             ], 403);
         }
@@ -263,14 +288,16 @@ class ProvaController extends Controller
                 ->get();
         }
 
-        return ['data' => [
-            'questionList'          => $questionList,
-            'titulo'                => $aplicacao->titulo,
-            'tempoMaximo'           => $aplicacao->tempoMaximo,
-            'dataHoraInicio'        => $aplicacao->dataHoraInicio,
-            'dataHoraInicioUsuario' => $realizaProva?->dataHoraInicio ?? null,
-            'finalizada'            => false,
-        ]];
+        return [
+            'data' => [
+                'questionList' => $questionList,
+                'titulo' => $aplicacao->titulo,
+                'tempoMaximo' => $aplicacao->tempoMaximo,
+                'dataHoraInicio' => $aplicacao->dataHoraInicio,
+                'dataHoraInicioUsuario' => $realizaProva?->dataHoraInicio ?? null,
+                'finalizada' => false,
+            ]
+        ];
     }
 
     public function initStudentContest(Request $request)
@@ -279,7 +306,7 @@ class ProvaController extends Controller
 
         /** @var \App\Models\User $user */
         $user = Auth::user();
-        $cpf  = $user->cpf;
+        $cpf = $user->cpf;
 
         $existing = DB::table('realiza_prova')
             ->where('cpf', '=', $cpf)
@@ -288,26 +315,28 @@ class ProvaController extends Controller
 
         if ($existing && $existing->finalizada) {
             return response()->json([
-                'message'   => 'Esta prova ja foi finalizada e nao pode ser refeita.',
+                'message' => 'Esta prova ja foi finalizada e nao pode ser refeita.',
                 'finalizada' => true,
             ], 403);
         }
 
         if (!$existing) {
             DB::table('realiza_prova')->insert([
-                'cpf'            => $cpf,
-                'idAplicacao'    => $idAplicacao,
+                'cpf' => $cpf,
+                'idAplicacao' => $idAplicacao,
                 'dataHoraInicio' => Carbon::now(),
-                'dataHoraFim'    => null,
-                'finalizada'     => false,
+                'dataHoraFim' => null,
+                'finalizada' => false,
             ]);
         }
 
-        return ['data' => [
-            'message'     => 'Contest initialized',
-            'idAplicacao' => $idAplicacao,
-            'finalizada'  => false,
-        ]];
+        return [
+            'data' => [
+                'message' => 'Contest initialized',
+                'idAplicacao' => $idAplicacao,
+                'finalizada' => false,
+            ]
+        ];
     }
 
     public function checkProvaStatus(Request $request)
@@ -316,7 +345,7 @@ class ProvaController extends Controller
 
         /** @var \App\Models\User $user */
         $user = Auth::user();
-        $cpf  = $user->cpf;
+        $cpf = $user->cpf;
 
         $realizaProva = DB::table('realiza_prova')
             ->where('cpf', '=', $cpf)
@@ -325,18 +354,18 @@ class ProvaController extends Controller
 
         if (!$realizaProva) {
             return response()->json([
-                'iniciada'       => false,
-                'finalizada'     => false,
+                'iniciada' => false,
+                'finalizada' => false,
                 'dataHoraInicio' => null,
-                'dataHoraFim'    => null,
+                'dataHoraFim' => null,
             ]);
         }
 
         return response()->json([
-            'iniciada'       => true,
-            'finalizada'     => (bool) $realizaProva->finalizada,
+            'iniciada' => true,
+            'finalizada' => (bool) $realizaProva->finalizada,
             'dataHoraInicio' => $realizaProva->dataHoraInicio,
-            'dataHoraFim'    => $realizaProva->dataHoraFim,
+            'dataHoraFim' => $realizaProva->dataHoraFim,
         ]);
     }
 
@@ -346,7 +375,7 @@ class ProvaController extends Controller
 
         /** @var \App\Models\User $user */
         $user = Auth::user();
-        $cpf  = $user->cpf;
+        $cpf = $user->cpf;
 
         $existing = DB::table('realiza_prova')
             ->where('cpf', '=', $cpf)
@@ -376,7 +405,7 @@ class ProvaController extends Controller
 
         /** @var \App\Models\User $user */
         $user = Auth::user();
-        $cpf  = $user->cpf;
+        $cpf = $user->cpf;
 
         $idProva = DB::table('APLICACAO_PROVA')
             ->where('idAplicacao', $idAplicacao)
@@ -388,18 +417,19 @@ class ProvaController extends Controller
             ->select(
                 'QUESTAO.idQuestao',
                 'QUESTAO.nome',
-                'QUESTAO.opcaoCorreta',
+                DB::raw('(SELECT idAlternativa FROM ALTERNATIVA WHERE idQuestao = QUESTAO.idQuestao AND alternativaCorreta = 1 LIMIT 1) as opcaoCorreta'),
                 'RESPONDE.resposta',
-                DB::raw('CASE WHEN RESPONDE.resposta IS NULL THEN NULL WHEN QUESTAO.opcaoCorreta = RESPONDE.resposta THEN 1 ELSE 0 END as correct')
             )
             ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
             ->leftJoin('RESPONDE', function ($join) use ($cpf, $idAplicacao) {
                 $join->on('QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
-                     ->where('RESPONDE.cpf', '=', $cpf)
-                     ->where('RESPONDE.idAplicacao', '=', $idAplicacao);
+                    ->where('RESPONDE.cpf', '=', $cpf)
+                    ->where('RESPONDE.idAplicacao', '=', $idAplicacao);
             })
             ->where('contem.idProva', '=', $idProva)
             ->get();
+
+        $questionResults = $this->resolveCorrect($questionResults);
 
         return ['data' => ['stats' => $stats, 'questionResults' => $questionResults]];
     }
@@ -434,36 +464,48 @@ class ProvaController extends Controller
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
-        $cpf  = $user->cpf;
+        $cpf = $user->cpf;
 
-        $provas = DB::table('PROVA')
+        $provas = DB::table('APLICACAO_PROVA')
             ->select(
                 'PROVA.*',
-                DB::raw('COUNT(DISTINCT RESPONDE.idQuestao) as answered_count')
+                'APLICACAO_PROVA.idAplicacao',
+                'APLICACAO_PROVA.dataHoraInicio',
+                'APLICACAO_PROVA.dataHoraFim',
             )
             ->selectRaw(
                 '(SELECT COUNT(DISTINCT r.idQuestao)
                     FROM RESPONDE r
-                    INNER JOIN QUESTAO q ON r.idQuestao = q.idQuestao
-                    INNER JOIN APLICACAO_PROVA ap ON r.idAplicacao = ap.idAplicacao
-                    WHERE ap.idProva = PROVA.idProva
+                    WHERE r.idAplicacao = APLICACAO_PROVA.idAplicacao
                     AND r.cpf = ?
-                    AND q.opcaoCorreta = r.resposta
+                ) as answered_count',
+                [$cpf]
+            )
+            ->selectRaw(
+                '(SELECT COUNT(DISTINCT r.idQuestao)
+                    FROM RESPONDE r
+                    WHERE r.idAplicacao = APLICACAO_PROVA.idAplicacao
+                    AND r.cpf = ?
+                    AND EXISTS(SELECT 1 FROM ALTERNATIVA alt WHERE alt.idAlternativa = r.resposta AND alt.alternativaCorreta = 1)
                 ) as corrects_count',
                 [$cpf]
             )
-            ->join('contem', 'PROVA.idProva', '=', 'contem.idProva')
-            ->join('QUESTAO', 'contem.idQuestao', '=', 'QUESTAO.idQuestao')
-            ->join('APLICACAO_PROVA', 'PROVA.idProva', '=', 'APLICACAO_PROVA.idProva')
-            ->leftJoin('RESPONDE', function ($join) use ($cpf) {
-                $join->on('QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
-                     ->on('APLICACAO_PROVA.idAplicacao', '=', 'RESPONDE.idAplicacao')
-                     ->where('RESPONDE.cpf', '=', $cpf);
-            })
-            ->groupBy('PROVA.idProva')
+            ->join('PROVA', 'APLICACAO_PROVA.idProva', '=', 'PROVA.idProva')
             ->having('answered_count', '>', 0)
             ->paginate();
 
         return ProvaAnswerResource::collection($provas);
+    }
+
+    private function resolveCorrect(\Illuminate\Support\Collection $rows): \Illuminate\Support\Collection
+    {
+        return $rows->map(function ($row) {
+            $row->correct = match (true) {
+                $row->resposta === null => null,
+                $row->resposta === $row->opcaoCorreta => 1,
+                default => 0,
+            };
+            return $row;
+        });
     }
 }

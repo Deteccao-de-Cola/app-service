@@ -20,6 +20,7 @@ class QuestaoResource extends JsonResource
             'nome' => strip_tags(html_entity_decode($this->nome ?? '', ENT_QUOTES, 'UTF-8')),
             'descricao' => strip_tags(html_entity_decode($this->descricao ?? '', ENT_QUOTES, 'UTF-8')),
             'dificuldade' => $this->dificuldade,
+            'areaConhecimento' => $this->areaConhecimento,
             'idProva' => $this->idProva,
             'prova' => new ProvaResource($this->whenLoaded('prova')),
             'alternativas' => AlternativaResource::collection($this->whenLoaded('alternativas')),

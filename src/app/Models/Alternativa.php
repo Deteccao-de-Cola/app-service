@@ -24,8 +24,8 @@ use Illuminate\Testing\Fluent\Concerns\Has;
 class Alternativa extends Model
 {
     use HasFactory;
-    protected $table = 'alternativa';
-    protected $primaryKey = 'alternativaId';
+    protected $table = 'ALTERNATIVA';
+    protected $primaryKey = 'idAlternativa';
     public $incrementing = true;
     public $timestamps = false;
 
@@ -35,7 +35,7 @@ class Alternativa extends Model
     ];
 
     protected $fillable = [
-        'alternativa',
+        'descricao',
         'idQuestao'
     ];
 

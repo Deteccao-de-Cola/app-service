@@ -4,76 +4,112 @@ namespace App\Http\Controllers\System;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RetriveAnalyticsRequest;
+use App\Models\PROVA;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 class DetectionApiController extends Controller
 {
-    public function jaccard(RetriveAnalyticsRequest $request)
-    {
-        $this->migrarRespostas($request->examId);
+    // public function jaccard(RetriveAnalyticsRequest $request)
+    // {
+    //     $this->migrarRespostas($request->examId);
 
-        $response = Http::get(
-            'http://detection-service:8000/api/jaccard/compare',
-            [
-                'examId' => $request->examId,
-                'jaccardIndex' => $request->jaccardIndex,
-            ]
-        );
+    //     $response = Http::get(
+    //         'http://detection-service:8000/api/jaccard/compare',
+    //         [
+    //             'examId' => $request->examId,
+    //             'jaccardIndex' => $request->jaccardIndex,
+    //         ]
+    //     );
 
-        return $response->json();
-    }
+    //     return $response->json();
+    // }
 
-    public function damerauLevenshtein(RetriveAnalyticsRequest $request)
-    {
-        $this->migrarRespostas($request->examId);
+    // public function damerauLevenshtein(RetriveAnalyticsRequest $request)
+    // {
+    //     $this->migrarRespostas($request->examId);
 
-        $response = Http::get(
-            'http://detection-service:8000/api/damerau_levenshtein/compare',
-            [
-                'examId' => $request->examId,
-                'demearauLevenshteinIndex' => $request->jaccardIndex,
-            ]
-        );
+    //     $response = Http::get(
+    //         'http://detection-service:8000/api/damerau_levenshtein/compare',
+    //         [
+    //             'examId' => $request->examId,
+    //             'demearauLevenshteinIndex' => $request->jaccardIndex,
+    //         ]
+    //     );
 
-        return $response->json();
-    }
+    //     return $response->json();
+    // }
 
     public function migrarRespostas($contestId)
     {
         $sourceId = 1;
 
-        // $totalExcluidos = DB::table('respostas_lake')
-        //     ->where('contestId', $contestId)
-        //     ->where('sourceId', $sourceId)
-        //     ->delete();
-        $totalExcluidos = DB::table('respostas_lake')->delete();
+        $totalExcluidos = DB::table('respostas_lake')
+            ->where('contestId', $contestId)
+            ->where('sourceId', $sourceId)
+            ->delete();
+        // $totalExcluidos = DB::table('respostas_lake')->delete();
 
-        $respostasMigradas = DB::table('RESPONDE as r')
-            ->join('users as u', 'r.cpf', '=', 'u.cpf')
-            ->join('APLICACAO_PROVA as ap', 'r.idAplicacao', '=', 'ap.idAplicacao')
-            ->where('ap.idProva', $contestId)
-            ->whereNotNull('u.id')
-            ->get([
-                'r.dataHoraResposta',
-                'r.idQuestao',
-                'r.resposta',
-                'u.id as userId'
-            ]);
+        // $respostasMigradas = DB::table('RESPONDE as r')
+        //     ->join('users as u', 'r.cpf', '=', 'u.cpf')
+        //     ->join('APLICACAO_PROVA as ap', 'r.idAplicacao', '=', 'ap.idAplicacao')
+        //     ->where('ap.idProva', $contestId)
+        //     ->whereNotNull('u.id')
+        //     ->whereIn('u.id', function ($query) use ($contestId) {
+        //         $query->select('u2.id')
+        //             ->from('users as u2')
+        //             ->join('RESPONDE as r2', 'r2.cpf', '=', 'u2.cpf')
+        //             ->join('APLICACAO_PROVA as ap2', 'r2.idAplicacao', '=', 'ap2.idAplicacao')
+        //             ->where('ap2.idProva', $contestId)
+        //             ->groupBy('u2.id')
+        //             ->havingRaw('COUNT(DISTINCT r2.idAplicacao) >= 3');
+        //     })
+        //     ->get([
+        //         'r.dataHoraResposta',
+        //         'r.idQuestao',
+        //         'r.resposta',
+        //         'u.id as userId'
+        //     ]);
+        $respostasMigradas = DB::select("
+                SELECT
+                    r.dataHoraResposta,
+                    r.idQuestao,
+                    r.resposta,
+                    u.id           AS userId,
+                    ap.tipo        AS tipoProva,
+                    rp.dataHoraFim,
+                    p.salvarTempoResposta
+                FROM RESPONDE AS r
+                INNER JOIN users AS u
+                    ON u.cpf = r.cpf
+                INNER JOIN APLICACAO_PROVA AS ap
+                    ON ap.idAplicacao = r.idAplicacao
+                INNER JOIN realiza_prova AS rp
+                    ON rp.idAplicacao = ap.idAplicacao
+                AND rp.cpf = r.cpf
+                INNER JOIN PROVA AS p
+                    ON p.idProva = ap.idProva
+                WHERE ap.idProva = ?
+                AND u.id IS NOT NULL
+            ", [$contestId]);
 
         $totalInseridos = 0;
-        if ($respostasMigradas->isNotEmpty()) {
-            /** @phpstan-ignore-next-line */
-            $dados = $respostasMigradas->map(function (object $resposta) use ($sourceId, $contestId): array {
-                return [
+
+        if (!empty($respostasMigradas)) {
+            $dados = [];
+            foreach ($respostasMigradas as $resposta) {
+                $dados[] = [
                     'sourceId' => $sourceId,
                     'contestId' => $contestId,
                     'respondidaEm' => $resposta->dataHoraResposta,
                     'itemId' => $resposta->idQuestao,
                     'respostaUsuario' => $resposta->resposta,
-                    'userId' => $resposta->userId
+                    'userId' => $resposta->userId,
+                    'tipoProva' => $resposta->tipoProva,
+                    'dataHoraFim' => $resposta->dataHoraFim,
+                    'salvarTempoResposta' => $resposta->salvarTempoResposta,
                 ];
-            })->toArray();
+            }
 
             foreach (array_chunk($dados, 1000) as $chunk) {
                 DB::table('respostas_lake')->insert($chunk);
@@ -91,15 +127,16 @@ class DetectionApiController extends Controller
 
     public function comparison(RetriveAnalyticsRequest $request)
     {
+        $prova = PROVA::findOrFail($request->examId);
+
+        if ($prova->last_analyses !== null) {
+            return response($prova->last_analyses, 200)
+                ->header('Content-Type', 'application/json');
+        }
+
         $this->migrarRespostas($request->examId);
 
         $metric = $request->input('metric', 'both');
-
-        if (!in_array($metric, ['jaccard', 'dl', 'both', 'kmeans'])) {
-            return response()->json([
-                'error' => 'Métrica inválida a métrica deve ser "jaccard", "dl", "both" ou "kmeans"'
-            ], 400);
-        }
 
         $response = Http::timeout(1200)->get(
             'http://detection-service:8000/api/comparison/compare',
@@ -109,6 +146,10 @@ class DetectionApiController extends Controller
             ]
         );
 
-        return $response->json();
+        $prova->last_analyses = $response->body();
+        $prova->save();
+
+        return response($response->body(), 200)
+            ->header('Content-Type', 'application/json');
     }
 }
