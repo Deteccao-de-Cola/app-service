@@ -5,6 +5,7 @@ namespace App\Http\Controllers\System;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RetriveAnalyticsRequest;
 use App\Models\PROVA;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
@@ -151,5 +152,43 @@ class DetectionApiController extends Controller
 
         return response($response->body(), 200)
             ->header('Content-Type', 'application/json');
+    }
+
+    public function importarCSV(Request $request)
+    {
+        $request->validate([
+            'titulo'       => 'required|string',
+            'periodo'      => 'required|in:matutino,vespertino',
+            'semestre'     => 'required|string',
+            'turma_ano'    => 'required|integer|in:1,2,3',
+            'grupo'        => 'nullable|string',
+            'arquivo_cod'  => 'nullable|file|mimes:csv,txt',
+            'arquivo_cn'   => 'nullable|file|mimes:csv,txt',
+            'arquivo_hum'  => 'nullable|file|mimes:csv,txt',
+            'arquivo_mat'  => 'nullable|file|mimes:csv,txt',
+        ]);
+
+        $http = Http::timeout(120)->asMultipart();
+
+        foreach (['arquivo_cod', 'arquivo_cn', 'arquivo_hum', 'arquivo_mat'] as $campo) {
+            if ($request->hasFile($campo)) {
+                $arquivo = $request->file($campo);
+                $http = $http->attach(
+                    $campo,
+                    file_get_contents($arquivo->getRealPath()),
+                    $arquivo->getClientOriginalName()
+                );
+            }
+        }
+
+        $response = $http->post('http://detection-service:8000/api/importacao/importar', [
+            'titulo'    => $request->input('titulo'),
+            'periodo'   => $request->input('periodo'),
+            'semestre'  => $request->input('semestre'),
+            'turma_ano' => $request->input('turma_ano'),
+            'grupo'     => $request->input('grupo', ''),
+        ]);
+
+        return response()->json($response->json(), $response->status());
     }
 }

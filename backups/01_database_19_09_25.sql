@@ -390,10 +390,11 @@ CREATE TABLE ALTERNATIVA (
 
 CREATE TABLE QUESTAO (
     idQuestao INT AUTO_INCREMENT,
-    nome VARCHAR(255),
+    nome TEXT,
     descricao TEXT,
     opcaoCorreta INT,
     dificuldade ENUM('FACIL', 'MEDIA', 'DIFICIL', 'MUITO_DIFICIL'),
+    areaConhecimento ENUM('CN','COD','HUM','MAT') NULL,
 
     CONSTRAINT QUESTAO_PK PRIMARY KEY (idQuestao),
     
@@ -424,30 +425,33 @@ CREATE TABLE contem (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE RESPONDE (
+    idResposta INT AUTO_INCREMENT,
     cpf BIGINT,
     idQuestao INT,
     idProva INT NOT NULL,
     resposta INT,
     dataHoraResposta DATETIME,
-    
-    CONSTRAINT RESPONDE_PK PRIMARY KEY (cpf, idQuestao, idProva),
-    
-    CONSTRAINT RESPONDE_users_FK 
-        FOREIGN KEY (cpf) 
-        REFERENCES users(cpf) 
-        ON DELETE CASCADE 
+
+    CONSTRAINT RESPONDE_PK PRIMARY KEY (idResposta),
+
+    CONSTRAINT RESPONDE_UQ UNIQUE (cpf, idQuestao, idProva),
+
+    CONSTRAINT RESPONDE_users_FK
+        FOREIGN KEY (cpf)
+        REFERENCES users(cpf)
+        ON DELETE CASCADE
         ON UPDATE CASCADE,
-    
-    CONSTRAINT RESPONDE_QUESTAO_FK 
-        FOREIGN KEY (idQuestao) 
-        REFERENCES QUESTAO(idQuestao) 
-        ON DELETE CASCADE 
+
+    CONSTRAINT RESPONDE_QUESTAO_FK
+        FOREIGN KEY (idQuestao)
+        REFERENCES QUESTAO(idQuestao)
+        ON DELETE CASCADE
         ON UPDATE CASCADE,
-    
-    CONSTRAINT RESPONDE_PROVA_FK 
-        FOREIGN KEY (idProva) 
-        REFERENCES PROVA(idProva) 
-        ON DELETE CASCADE 
+
+    CONSTRAINT RESPONDE_PROVA_FK
+        FOREIGN KEY (idProva)
+        REFERENCES PROVA(idProva)
+        ON DELETE CASCADE
         ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -457,18 +461,84 @@ CREATE TABLE realiza_prova (
     dataHoraInicio DATETIME,
     dataHoraFim DATETIME,
     finalizada BOOLEAN DEFAULT FALSE,
-    
+
     CONSTRAINT realiza_prova_PK PRIMARY KEY (cpf, idProva),
-    
-    CONSTRAINT realiza_prova_users_FK 
-        FOREIGN KEY (cpf) 
-        REFERENCES users(cpf) 
-        ON DELETE CASCADE 
+
+    CONSTRAINT realiza_prova_users_FK
+        FOREIGN KEY (cpf)
+        REFERENCES users(cpf)
+        ON DELETE CASCADE
         ON UPDATE CASCADE,
-    
-    CONSTRAINT realiza_prova_PROVA_FK 
-        FOREIGN KEY (idProva) 
-        REFERENCES PROVA(idProva) 
-        ON DELETE CASCADE 
+
+    CONSTRAINT realiza_prova_PROVA_FK
+        FOREIGN KEY (idProva)
+        REFERENCES PROVA(idProva)
+        ON DELETE CASCADE
         ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE APLICACAO_PROVA (
+    idAplicacao    INT AUTO_INCREMENT,
+    idProva        INT NOT NULL,
+    tipo           ENUM('CN', 'COD', 'HUM', 'MAT', 'GERAL') NOT NULL,
+    dataHoraInicio DATETIME NOT NULL,
+    dataHoraFim    DATETIME NOT NULL,
+
+    CONSTRAINT APLICACAO_PROVA_PK PRIMARY KEY (idAplicacao),
+
+    CONSTRAINT APLICACAO_PROVA_PROVA_FK
+        FOREIGN KEY (idProva) REFERENCES PROVA(idProva)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+
+    CONSTRAINT APLICACAO_PROVA_TIPO_UQ UNIQUE (idProva, tipo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE PROVA
+    DROP COLUMN dataHoraAplicacao,
+    DROP COLUMN dataHoraInicio,
+    DROP COLUMN dataHoraFim;
+
+ALTER TABLE realiza_prova
+    DROP FOREIGN KEY realiza_prova_PROVA_FK,
+    DROP PRIMARY KEY,
+    ADD COLUMN idAplicacao INT NOT NULL AFTER idProva,
+    ADD CONSTRAINT realiza_prova_PK
+        PRIMARY KEY (cpf, idAplicacao),
+    ADD CONSTRAINT realiza_prova_APLICACAO_FK
+        FOREIGN KEY (idAplicacao) REFERENCES APLICACAO_PROVA(idAplicacao)
+        ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE RESPONDE
+    DROP FOREIGN KEY RESPONDE_PROVA_FK,
+    DROP INDEX RESPONDE_UQ,
+    ADD COLUMN idAplicacao INT NOT NULL AFTER idProva,
+    ADD CONSTRAINT RESPONDE_UQ UNIQUE (cpf, idQuestao, idAplicacao),
+    ADD CONSTRAINT RESPONDE_APLICACAO_FK
+        FOREIGN KEY (idAplicacao) REFERENCES APLICACAO_PROVA(idAplicacao)
+        ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE ALTERNATIVA
+    ADD COLUMN alternativaCorreta BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE QUESTAO
+    DROP FOREIGN KEY QUESTAO_ALTERNATIVA_FK,
+    DROP COLUMN opcaoCorreta;
+
+ALTER TABLE realiza_prova
+    DROP COLUMN idProva;
+
+ALTER TABLE RESPONDE
+    DROP COLUMN idProva,
+    ADD CONSTRAINT RESPONDE_ALTERNATIVA_FK
+        FOREIGN KEY (resposta)
+        REFERENCES ALTERNATIVA(idAlternativa)
+        ON DELETE SET NULL ON UPDATE CASCADE;
+
+
+ALTER TABLE migration ADD COLUMN pontuacao INT NULL;
+ALTER TABLE realiza_prova ADD COLUMN pontuacao INT NULL;
+
+
+ALTER TABLE PROVA
+    ADD COLUMN last_analyses JSON NULL DEFAULT NULL;

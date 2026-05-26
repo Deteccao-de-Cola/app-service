@@ -241,6 +241,7 @@ Route::prefix('api/detection')->group(function () {
     // Route::get('jaccard', [DetectionApiController::class, 'jaccard'])->name('alternativas.jaccard');
     // Route::get('damerau-levenshtein', [DetectionApiController::class, 'damerauLevenshtein'])->name('alternativas.damerau_levenshtein');
     Route::get('comparison', [DetectionApiController::class, 'comparison'])->name('alternativas.comparison');
+    Route::post('importar-csv', [DetectionApiController::class, 'importarCSV'])->name('detection.importar_csv');
 });
 
 require __DIR__ . '/auth.php';
