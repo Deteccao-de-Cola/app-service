@@ -147,11 +147,46 @@ class DetectionApiController extends Controller
             ]
         );
 
-        $prova->last_analyses = $response->body();
+        $data = $response->json() ?? [];
+        $data = $this->replaceHeatmapUrls($data);
+        $body = json_encode($data);
+
+        $prova->last_analyses = $body;
         $prova->save();
 
-        return response($response->body(), 200)
+        return response($body, 200)
             ->header('Content-Type', 'application/json');
+    }
+
+    private function replaceHeatmapUrls(array $data): array
+    {
+        if (isset($data['heatmap_image']) && is_string($data['heatmap_image'])) {
+            $data['heatmap_image'] = url('/proxy/heatmap/' . $data['heatmap_image']);
+        }
+
+        foreach ($data as $key => $value) {
+            if (is_array($value)) {
+                $data[$key] = $this->replaceHeatmapUrls($value);
+            }
+        }
+
+        return $data;
+    }
+
+    public function proxyHeatmap(string $filename)
+    {
+        if (!preg_match('/^[a-zA-Z0-9_\-]+\.png$/', $filename)) {
+            abort(404);
+        }
+
+        $response = Http::timeout(30)->get("http://localhost:8000/public/{$filename}");
+
+        if (!$response->successful()) {
+            abort(404);
+        }
+
+        return response($response->body(), 200)
+            ->header('Content-Type', 'image/png');
     }
 
     public function importarCSV(Request $request)

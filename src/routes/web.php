@@ -244,4 +244,8 @@ Route::prefix('api/detection')->group(function () {
     Route::post('importar-csv', [DetectionApiController::class, 'importarCSV'])->name('detection.importar_csv');
 });
 
+Route::get('proxy/heatmap/{filename}', [DetectionApiController::class, 'proxyHeatmap'])
+    ->name('proxy.heatmap')
+    ->where('filename', '[a-zA-Z0-9_\-]+\.png');
+
 require __DIR__ . '/auth.php';
