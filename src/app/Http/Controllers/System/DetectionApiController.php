@@ -130,7 +130,7 @@ class DetectionApiController extends Controller
     {
         $prova = PROVA::findOrFail($request->examId);
 
-        if ($prova->last_analyses !== null) {
+        if ($prova->last_analyses !== null && !$request->boolean('force')) {
             return response($prova->last_analyses, 200)
                 ->header('Content-Type', 'application/json');
         }
@@ -147,30 +147,11 @@ class DetectionApiController extends Controller
             ]
         );
 
-        $data = $response->json() ?? [];
-        $data = $this->replaceHeatmapUrls($data);
-        $body = json_encode($data);
-
-        $prova->last_analyses = $body;
+        $prova->last_analyses = $response->body();
         $prova->save();
 
-        return response($body, 200)
+        return response($response->body(), 200)
             ->header('Content-Type', 'application/json');
-    }
-
-    private function replaceHeatmapUrls(array $data): array
-    {
-        if (isset($data['heatmap_image']) && is_string($data['heatmap_image'])) {
-            $data['heatmap_image'] = url('/proxy/heatmap/' . $data['heatmap_image']);
-        }
-
-        foreach ($data as $key => $value) {
-            if (is_array($value)) {
-                $data[$key] = $this->replaceHeatmapUrls($value);
-            }
-        }
-
-        return $data;
     }
 
     public function proxyHeatmap(string $filename)
@@ -179,14 +160,14 @@ class DetectionApiController extends Controller
             abort(404);
         }
 
-        $response = Http::timeout(30)->get("http://localhost:8000/public/{$filename}");
+        $upstream = Http::timeout(30)->get("http://detection-service:8000/public/{$filename}");
 
-        if (!$response->successful()) {
+        if (!$upstream->successful()) {
             abort(404);
         }
 
-        return response($response->body(), 200)
-            ->header('Content-Type', 'image/png');
+        return response($upstream->body(), 200)
+            ->header('Content-Type', $upstream->header('Content-Type'));
     }
 
     public function importarCSV(Request $request)
