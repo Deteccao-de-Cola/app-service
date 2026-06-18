@@ -431,7 +431,7 @@ class ProvaController extends Controller
 
         $questionResults = $this->resolveCorrect($questionResults);
 
-        return ['data' => ['stats' => $stats, 'questionResults' => $questionResults]];
+        return ['data' => ['stats' => $stats, 'questionResults' => $questionResults, 'idProva' => $idProva]];
     }
 
     /** Retorna todas as respostas de todos os alunos de uma prova (para detecção). */
