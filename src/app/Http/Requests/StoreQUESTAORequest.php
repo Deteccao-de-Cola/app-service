@@ -16,7 +16,7 @@ class StoreQUESTAORequest extends FormRequest
         return [
             'nome' => 'required|string|max:255',
             'descricao' => 'required|string',
-            // 'idProva' => 'required|integer|exists:PROVA,idProva',
+            'idProva' => 'required|integer|exists:PROVA,idProva',
             'dificuldade' => 'nullable|in:FACIL,MEDIA,DIFICIL,MUITO_DIFICIL',
             'areaConhecimento' => 'nullable|in:CN,COD,HUM,MAT',
         ];
@@ -32,9 +32,9 @@ class StoreQUESTAORequest extends FormRequest
             'descricao.required' => 'O campo Descrição da Questão é obrigatório.',
             'descricao.string' => 'O campo Descrição da Questão deve ser um texto.',
 
-            // 'idProva.required' => 'O campo ID da Prova é obrigatório.',
-            // 'idProva.integer' => 'O campo ID da Prova deve ser um número inteiro.',
-            // 'idProva.exists' => 'A Prova selecionada não existe.',
+            'idProva.required' => 'O campo ID da Prova é obrigatório.',
+            'idProva.integer' => 'O campo ID da Prova deve ser um número inteiro.',
+            'idProva.exists' => 'A Prova selecionada não existe.',
 
             'dificuldade.in' => 'O campo Dificuldade deve ser um dos valores: FACIL, MEDIA, DIFICIL, MUITO_DIFICIL.',
             'areaConhecimento.in' => 'O campo Área de Conhecimento deve ser um dos valores: CN, COD, HUM, MAT.',

@@ -18,6 +18,7 @@ class QuestaoTest extends TestCase
 {
     use DatabaseTransactions;
     private User $admin;
+    private PROVA $prova;
 
     protected function setUp(): void
     {
@@ -36,6 +37,7 @@ class QuestaoTest extends TestCase
 
         $this->admin = User::factory()->create();
         $this->admin->assignRole('admin');
+        $this->prova = PROVA::factory()->create();
     }
 
     public function test_listing_questions()
@@ -45,6 +47,7 @@ class QuestaoTest extends TestCase
                 'nome'        => 'Questão de exemplo',
                 'descricao'   => 'Descrição da questão de exemplo',
                 'dificuldade' => 'MEDIA',
+                'idProva'     => $this->prova->idProva,
             ]);
 
         $this->actingAs($this->admin, 'sanctum')
@@ -52,6 +55,7 @@ class QuestaoTest extends TestCase
                 'nome'        => 'Questão de exemplo 2',
                 'descricao'   => 'Descrição da questão de exemplo 2',
                 'dificuldade' => 'DIFICIL',
+                'idProva'     => $this->prova->idProva,
             ]);
 
 
@@ -77,6 +81,7 @@ class QuestaoTest extends TestCase
                 'nome'        => 'Questão de exemplo',
                 'descricao'   => 'Descrição da questão de exemplo',
                 'dificuldade' => 'MEDIA',
+                'idProva'     => $this->prova->idProva,
             ]);
 
 
@@ -97,6 +102,7 @@ class QuestaoTest extends TestCase
                 'nome'        => 'Questão de exemplo',
                 'descricao'   => 'Descrição da questão de exemplo',
                 'dificuldade' => 'MEDIA',
+                'idProva'     => $this->prova->idProva,
             ]);
 
         $idQuestao = $response->json('data.id');
@@ -137,6 +143,7 @@ class QuestaoTest extends TestCase
                 'nome'        => 'Questão de exemplo',
                 'descricao'   => 'Descrição da questão de exemplo',
                 'dificuldade' => 'MEDIA',
+                'idProva'     => $this->prova->idProva,
             ]);
 
         $response = $this->actingAs($this->admin, 'sanctum')

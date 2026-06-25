@@ -47,6 +47,7 @@ class QUESTAO extends Model
         'descricao',
         'dificuldade',
         'areaConhecimento',
+        'idProva',
     ];
 
     public function provas()

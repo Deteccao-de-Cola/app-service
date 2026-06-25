@@ -16,6 +16,7 @@ class UpdateQUESTAORequest extends FormRequest
         return [
             'nome' => 'sometimes|required|string',
             'descricao' => 'sometimes|nullable|string',
+            'idProva' => 'sometimes|nullable|integer|exists:PROVA,idProva',
             'dificuldade' => 'sometimes|nullable|in:FACIL,MEDIA,DIFICIL,MUITO_DIFICIL',
             'areaConhecimento' => 'sometimes|nullable|in:CN,COD,HUM,MAT',
         ];
