@@ -8,6 +8,7 @@ use App\Http\Controllers\System\AlternativaController;
 use App\Http\Controllers\System\DetectionApiController;
 use App\Http\Controllers\System\ProvaController;
 use App\Http\Controllers\System\QuestaoController;
+use App\Http\Controllers\System\SurveyController;
 use App\Http\Controllers\System\UserController;
 use Illuminate\Support\Facades\Artisan;
 
@@ -236,6 +237,10 @@ Route::prefix('alternativas')->middleware(['auth:sanctum', 'verified'])->group(f
         ->middleware('can:delete alternativa')
         ->name('alternativas.destroy');
 });
+
+Route::post('survey', [SurveyController::class, 'store'])
+    ->middleware(['auth:sanctum'])
+    ->name('survey.store');
 
 Route::prefix('api/detection')->group(function () {
     // Route::get('jaccard', [DetectionApiController::class, 'jaccard'])->name('alternativas.jaccard');

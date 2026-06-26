@@ -55,6 +55,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'emailVerifiedAt',
         'password',
         'cpf',
+        'cpf_fake',
         'dataNascimento',
         'status',
         'lastIpAddress',
