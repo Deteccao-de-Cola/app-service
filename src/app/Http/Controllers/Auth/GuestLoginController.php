@@ -46,14 +46,16 @@ class GuestLoginController extends Controller
         }
 
         $user = User::create([
-            'name'            => $request->name,
-            'email'           => 'guest_' . Str::uuid() . '@provatest.local',
-            'emailVerifiedAt' => now(),
-            'password'        => Hash::make(self::GUEST_PASSWORD),
-            'cpf'             => $cpf,
-            'cpf_fake'        => $cpfFake,
-            'status'          => 1,
+            'name'     => $request->name,
+            'email'    => 'guest_' . Str::uuid() . '@provatest.local',
+            'password' => Hash::make(self::GUEST_PASSWORD),
+            'cpf'      => $cpf,
+            'cpf_fake' => $cpfFake,
+            'status'   => 1,
         ]);
+
+        // Coluna usa snake_case no banco; atualiza diretamente para não depender do fillable
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         $user->assignRole('client');
 
