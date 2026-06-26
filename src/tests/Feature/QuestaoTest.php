@@ -132,7 +132,7 @@ class QuestaoTest extends TestCase
         $response->assertJsonPath('deleted', true);
 
         $this->assertDatabaseMissing('ALTERNATIVA', [
-            'idAlternativa' => $questao->idQuestao,
+            'idQuestao' => $questao->idQuestao,
         ]);
     }
     public function test_verify_unique_question_name(): void

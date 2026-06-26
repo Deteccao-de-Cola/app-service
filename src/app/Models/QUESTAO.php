@@ -50,6 +50,11 @@ class QUESTAO extends Model
         'idProva',
     ];
 
+    public function prova()
+    {
+        return $this->belongsTo(PROVA::class, 'idProva', 'idProva');
+    }
+
     public function provas()
     {
         return $this->belongsToMany(

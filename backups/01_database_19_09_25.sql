@@ -395,6 +395,7 @@ CREATE TABLE QUESTAO (
     opcaoCorreta INT,
     dificuldade ENUM('FACIL', 'MEDIA', 'DIFICIL', 'MUITO_DIFICIL'),
     areaConhecimento ENUM('CN','COD','HUM','MAT') NULL,
+    idProva INT NULL,
 
     CONSTRAINT QUESTAO_PK PRIMARY KEY (idQuestao),
     
