@@ -60,6 +60,9 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
         $this->linkEmptyStudent($user);
 
+        Auth::login($user);
+        $request->session()->regenerate();
+
         return response()->json(['userId' => $user->id]);
     }
 

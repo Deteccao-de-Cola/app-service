@@ -336,8 +336,13 @@ class ProvaController extends Controller
         }
 
         $questionList = DB::table('contem')
-            ->select('QUESTAO.idQuestao', 'QUESTAO.nome')
+            ->select('QUESTAO.idQuestao', 'QUESTAO.nome', 'RESPONDE.resposta')
             ->join('QUESTAO', 'contem.idQuestao', '=', 'QUESTAO.idQuestao')
+            ->leftJoin('RESPONDE', function ($join) use ($cpf, $idAplicacao) {
+                $join->on('QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
+                     ->where('RESPONDE.cpf', '=', $cpf)
+                     ->where('RESPONDE.idAplicacao', '=', $idAplicacao);
+            })
             ->where('contem.idProva', '=', $aplicacao->idProva)
             ->get();
 

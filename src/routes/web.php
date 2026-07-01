@@ -124,6 +124,10 @@ Route::prefix('questoes')->middleware(['auth:sanctum', 'verified'])->group(funct
     Route::delete('/{Questao}', [QuestaoController::class, 'destroy'])
         ->middleware('can:delete questao')
         ->name('questoes.destroy');
+
+    Route::get('/stats/per-area', [QuestaoController::class, 'questionsPerArea'])
+        ->middleware('can:read questao')
+        ->name('questoes.per.area');
 });
 
 Route::prefix('provas')->middleware(['auth:sanctum', 'verified'])->group(function () {

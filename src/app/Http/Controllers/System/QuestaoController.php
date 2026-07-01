@@ -39,6 +39,17 @@ class QuestaoController extends Controller
         return QuestaoResource::collection($QuestaosList);
     }
 
+    public function questionsPerArea()
+    {
+        $data = QUESTAO::selectRaw('areaConhecimento as area, COUNT(*) as total')
+            ->whereNotNull('areaConhecimento')
+            ->groupBy('areaConhecimento')
+            ->orderByDesc('total')
+            ->get();
+
+        return response()->json(['data' => $data]);
+    }
+
     public function QuestionFiltersRequest(Request $request)
     {
         return [
