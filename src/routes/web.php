@@ -134,6 +134,10 @@ Route::prefix('provas')->middleware(['auth:sanctum', 'verified'])->group(functio
         ->middleware('can:read prova')
         ->name('provas.available');
 
+    Route::get('/past', [ProvaController::class, 'pastContests'])
+        ->middleware('can:read prova')
+        ->name('provas.past');
+
     Route::get('/answers', [ProvaController::class, 'getAll'])
         ->middleware('can:read prova')
         ->name('alternativas.read_all');

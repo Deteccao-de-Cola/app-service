@@ -246,6 +246,66 @@ class ProvaController extends Controller
         ]);
     }
 
+    public function pastContests(Request $request)
+    {
+        $titulo   = $request->input('titulo', '');
+        $per_page = $request->input('per_page', 15);
+
+        /** @var \App\Models\User $user */
+        $user = auth()->user();
+        $cpf  = $user->cpf;
+
+        $provasQuery = DB::table('PROVA')
+            ->join('APLICACAO_PROVA', 'PROVA.idProva', '=', 'APLICACAO_PROVA.idProva')
+            ->join('realiza_prova', function ($join) use ($cpf) {
+                $join->on('realiza_prova.idAplicacao', '=', 'APLICACAO_PROVA.idAplicacao')
+                     ->where('realiza_prova.cpf', '=', $cpf)
+                     ->where('realiza_prova.finalizada', '=', true);
+            })
+            ->select('PROVA.idProva', 'PROVA.titulo', 'PROVA.tempoMaximo',
+                     'APLICACAO_PROVA.idAplicacao', 'APLICACAO_PROVA.tipo',
+                     'APLICACAO_PROVA.dataHoraInicio', 'APLICACAO_PROVA.dataHoraFim')
+            ->where('PROVA.titulo', 'LIKE', '%' . $titulo . '%')
+            ->groupBy('PROVA.idProva', 'PROVA.titulo', 'PROVA.tempoMaximo',
+                      'APLICACAO_PROVA.idAplicacao', 'APLICACAO_PROVA.tipo',
+                      'APLICACAO_PROVA.dataHoraInicio', 'APLICACAO_PROVA.dataHoraFim')
+            ->orderBy('PROVA.idProva', 'desc');
+
+        $paginator = $provasQuery->paginate($per_page);
+
+        $items = collect($paginator->items())->map(function ($row) {
+            return [
+                'idProva'    => $row->idProva,
+                'titulo'     => $row->titulo,
+                'tempoMaximo'=> $row->tempoMaximo,
+                'aplicacoes' => [[
+                    'id'             => $row->idAplicacao,
+                    'tipo'           => $row->tipo,
+                    'dataHoraInicio' => $row->dataHoraInicio,
+                    'dataHoraFim'    => $row->dataHoraFim,
+                ]],
+            ];
+        });
+
+        return response()->json([
+            'data'  => $items,
+            'links' => [
+                'first' => $paginator->url(1),
+                'last'  => $paginator->url($paginator->lastPage()),
+                'prev'  => $paginator->previousPageUrl(),
+                'next'  => $paginator->nextPageUrl(),
+            ],
+            'meta'  => [
+                'current_page' => $paginator->currentPage(),
+                'last_page'    => $paginator->lastPage(),
+                'per_page'     => $paginator->perPage(),
+                'total'        => $paginator->total(),
+                'from'         => $paginator->firstItem(),
+                'to'           => $paginator->lastItem(),
+            ],
+        ]);
+    }
+
     /** Retorna questões e metadados para o aluno realizar a aplicação. */
     public function userContest($idAplicacao)
     {
