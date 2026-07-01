@@ -294,4 +294,17 @@ class RolesController extends Controller
         $users = User::role(Role::findById($validated['roleId'])->name)->get();
         return $users;
     }
+
+    public function usersPerRole()
+    {
+        $data = Role::leftJoin('model_has_roles', function ($join) {
+                $join->on('roles.id', '=', 'model_has_roles.role_id')
+                     ->where('model_has_roles.model_type', '=', \App\Models\User::class);
+            })
+            ->selectRaw('roles.name as role, COUNT(model_has_roles.model_id) as total')
+            ->groupBy('roles.id', 'roles.name')
+            ->get();
+
+        return response()->json(['data' => $data]);
+    }
 }

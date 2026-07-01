@@ -61,6 +61,7 @@ Route::group(['middleware' => ['auth:sanctum', 'verified']], function () {
 
     Route::group(['middleware' => ['role:admin']], function () {
         Route::get('role/assign-role', [RolesController::class, 'getUsersFromRoleId']);
+        Route::get('roles/users-per-role', [RolesController::class, 'usersPerRole']);
         Route::resource('role', RolesController::class);
         Route::get('role-verify-name', [RolesController::class, 'verifyUnique']);
         Route::resource('permission', PermissionsController::class);
