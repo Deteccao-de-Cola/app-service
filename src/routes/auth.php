@@ -17,8 +17,8 @@ Route::post('/login', [AuthenticatedSessionController::class, 'store'])
                 ->middleware('guest')
                 ->name('login');
 
-Route::post('/guest-login', [GuestLoginController::class, 'store'])
-                ->name('guest.login');
+// Route::post('/guest-login', [GuestLoginController::class, 'store'])
+//                 ->name('guest.login');
 
 Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
                 ->middleware('guest')

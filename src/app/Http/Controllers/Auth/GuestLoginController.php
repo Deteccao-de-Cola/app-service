@@ -23,7 +23,6 @@ class GuestLoginController extends Controller
         ]);
 
         $cpfProvided = filled($request->cpf);
-        $cpfFake     = false;
 
         if ($cpfProvided) {
             $cpf = preg_replace('/\D/', '', $request->cpf);
@@ -41,8 +40,7 @@ class GuestLoginController extends Controller
                 return $this->loginResponse();
             }
         } else {
-            $cpf     = $this->generateUniqueFakeCPF();
-            $cpfFake = true;
+            $cpf = $this->generateUniqueFakeCPF();
         }
 
         $user = User::create([
@@ -50,7 +48,6 @@ class GuestLoginController extends Controller
             'email'    => 'guest_' . Str::uuid() . '@provatest.local',
             'password' => Hash::make(self::GUEST_PASSWORD),
             'cpf'      => $cpf,
-            'cpf_fake' => $cpfFake,
             'status'   => 1,
         ]);
 
