@@ -182,6 +182,17 @@ class ProvaController extends Controller
 
     public function availableContests(Request $request)
     {
+        return $this->buildAvailableContestsResponse($request, restrictToOwner: true);
+    }
+
+    /** Mesma listagem de provas disponiveis, mas sem o filtro de "criado por mim" - uso exclusivo do role client. */
+    public function availableContestsForClient(Request $request)
+    {
+        return $this->buildAvailableContestsResponse($request, restrictToOwner: false);
+    }
+
+    private function buildAvailableContestsResponse(Request $request, bool $restrictToOwner)
+    {
         $titulo = $request->input('titulo', '');
         $per_page = $request->input('per_page', 15);
 
@@ -204,7 +215,7 @@ class ProvaController extends Controller
             })
             ->groupBy('PROVA.idProva', 'PROVA.titulo', 'PROVA.tempoMaximo', 'PROVA.salvarTempoResposta');
 
-        if (!$user->hasRole('admin')) {
+        if ($restrictToOwner && !$user->hasRole('admin')) {
             $provasQuery->where('PROVA.createdBy', '=', $user->id);
         }
 

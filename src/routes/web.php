@@ -139,6 +139,10 @@ Route::prefix('provas')->middleware(['auth:sanctum', 'verified'])->group(functio
         ->middleware('can:read prova')
         ->name('provas.available');
 
+    Route::get('/client/available', [ProvaController::class, 'availableContestsForClient'])
+        ->middleware(['role:client', 'can:participate prova'])
+        ->name('provas.client.available');
+
     Route::get('/past', [ProvaController::class, 'pastContests'])
         ->middleware('can:read prova')
         ->name('provas.past');
