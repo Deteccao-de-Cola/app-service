@@ -182,7 +182,7 @@ class ProvaController extends Controller
 
     public function availableContests(Request $request)
     {
-        return $this->buildAvailableContestsResponse($request, restrictToOwner: true);
+        return $this->buildAvailableContestsResponse($request);
     }
 
     // public function availableContestsForClient(Request $request)
