@@ -63,8 +63,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'telefone',
     ];
 
-    public function responde()
+    public function respostas()
     {
-        return $this->hasMany(RESPONDE::class, 'cpf', 'cpf');
+        return $this->hasMany(RESPOSTA::class, 'cpf', 'cpf');
     }
 }

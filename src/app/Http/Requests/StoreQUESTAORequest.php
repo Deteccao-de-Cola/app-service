@@ -18,7 +18,7 @@ class StoreQUESTAORequest extends FormRequest
             'descricao' => 'required|string',
             'idProva' => 'required|integer|exists:PROVA,idProva',
             'dificuldade' => 'nullable|in:FACIL,MEDIA,DIFICIL,MUITO_DIFICIL',
-            'areaConhecimento' => 'nullable|in:CN,COD,HUM,MAT',
+            'areaConhecimento' => 'required|exists:AREA_CONHECIMENTO,sigla',
         ];
     }
 
@@ -37,7 +37,8 @@ class StoreQUESTAORequest extends FormRequest
             'idProva.exists' => 'A Prova selecionada não existe.',
 
             'dificuldade.in' => 'O campo Dificuldade deve ser um dos valores: FACIL, MEDIA, DIFICIL, MUITO_DIFICIL.',
-            'areaConhecimento.in' => 'O campo Área de Conhecimento deve ser um dos valores: CN, COD, HUM, MAT.',
+            'areaConhecimento.required' => 'O campo Área de Conhecimento é obrigatório.',
+            'areaConhecimento.exists' => 'A Área de Conhecimento informada não existe.',
         ];
     }
 }

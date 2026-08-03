@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\PermissionsController;
 use App\Http\Controllers\Admin\RolesController;
 use App\Http\Controllers\System\AlternativaController;
+use App\Http\Controllers\System\AreaConhecimentoController;
 use App\Http\Controllers\System\DetectionApiController;
 use App\Http\Controllers\System\ProvaController;
 use App\Http\Controllers\System\QuestaoController;
@@ -71,6 +72,10 @@ Route::group(['middleware' => ['auth:sanctum', 'verified']], function () {
 });
 
 Route::put('user-confirm-info', [UserController::class, 'updateCurrentUser']);
+
+Route::get('areas-conhecimento', [AreaConhecimentoController::class, 'index'])
+    ->middleware(['auth:sanctum', 'verified'])
+    ->name('areas.index');
 
 Route::prefix('questoes')->middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::get('/', [QuestaoController::class, 'index'])

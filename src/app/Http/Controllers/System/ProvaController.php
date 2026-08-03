@@ -146,7 +146,7 @@ class ProvaController extends Controller
     public function storeAplicacao(Request $request, PROVA $Prova)
     {
         $validator = Validator::make($request->all(), [
-            'tipo' => 'required|in:CN,COD,HUM,MAT',
+            'tipo' => 'required|exists:AREA_CONHECIMENTO,sigla',
             'dataHoraInicio' => 'required|date',
             'dataHoraFim' => 'required|date|after:dataHoraInicio',
         ]);
@@ -162,7 +162,7 @@ class ProvaController extends Controller
     public function updateAplicacao(Request $request, PROVA $Prova, APLICACAO_PROVA $Aplicacao)
     {
         $validator = Validator::make($request->all(), [
-            'tipo' => 'sometimes|in:CN,COD,HUM,MAT',
+            'tipo' => 'sometimes|exists:AREA_CONHECIMENTO,sigla',
             'dataHoraInicio' => 'sometimes|date',
             'dataHoraFim' => 'sometimes|date|after:dataHoraInicio',
         ]);
@@ -222,7 +222,8 @@ class ProvaController extends Controller
 
         $items = collect($paginator->items())->map(function ($prova) use ($cpf, $now) {
             $prova->aplicacoes = DB::table('APLICACAO_PROVA')
-                ->select('idAplicacao as id', 'tipo', 'dataHoraInicio', 'dataHoraFim')
+                ->join('AREA_CONHECIMENTO', 'APLICACAO_PROVA.idArea', '=', 'AREA_CONHECIMENTO.idArea')
+                ->select('idAplicacao as id', 'AREA_CONHECIMENTO.sigla as tipo', 'dataHoraInicio', 'dataHoraFim')
                 ->where('idProva', '=', $prova->idProva)
                 ->where('dataHoraInicio', '<=', $now)
                 ->where('dataHoraFim', '>=', $now)
@@ -232,7 +233,7 @@ class ProvaController extends Controller
                         ->where('cpf', '=', $cpf)
                         ->where('finalizada', '=', true);
                 })
-                ->orderBy('tipo')
+                ->orderBy('AREA_CONHECIMENTO.sigla')
                 ->get();
             return $prova;
         });
@@ -267,6 +268,7 @@ class ProvaController extends Controller
 
         $provasQuery = DB::table('PROVA')
             ->join('APLICACAO_PROVA', 'PROVA.idProva', '=', 'APLICACAO_PROVA.idProva')
+            ->join('AREA_CONHECIMENTO', 'APLICACAO_PROVA.idArea', '=', 'AREA_CONHECIMENTO.idArea')
             ->join('realiza_prova', function ($join) use ($cpf) {
                 $join->on('realiza_prova.idAplicacao', '=', 'APLICACAO_PROVA.idAplicacao')
                     ->where('realiza_prova.cpf', '=', $cpf)
@@ -277,7 +279,7 @@ class ProvaController extends Controller
                 'PROVA.titulo',
                 'PROVA.tempoMaximo',
                 'APLICACAO_PROVA.idAplicacao',
-                'APLICACAO_PROVA.tipo',
+                'AREA_CONHECIMENTO.sigla as tipo',
                 'APLICACAO_PROVA.dataHoraInicio',
                 'APLICACAO_PROVA.dataHoraFim'
             )
@@ -287,7 +289,7 @@ class ProvaController extends Controller
                 'PROVA.titulo',
                 'PROVA.tempoMaximo',
                 'APLICACAO_PROVA.idAplicacao',
-                'APLICACAO_PROVA.tipo',
+                'AREA_CONHECIMENTO.sigla',
                 'APLICACAO_PROVA.dataHoraInicio',
                 'APLICACAO_PROVA.dataHoraFim'
             )
@@ -360,12 +362,12 @@ class ProvaController extends Controller
         }
 
         $questionList = DB::table('contem')
-            ->select('QUESTAO.idQuestao', 'QUESTAO.nome', 'RESPONDE.resposta')
+            ->select('QUESTAO.idQuestao', 'QUESTAO.nome', 'RESPOSTA.resposta')
             ->join('QUESTAO', 'contem.idQuestao', '=', 'QUESTAO.idQuestao')
-            ->leftJoin('RESPONDE', function ($join) use ($cpf, $idAplicacao) {
-                $join->on('QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
-                    ->where('RESPONDE.cpf', '=', $cpf)
-                    ->where('RESPONDE.idAplicacao', '=', $idAplicacao);
+            ->leftJoin('RESPOSTA', function ($join) use ($cpf, $idAplicacao) {
+                $join->on('QUESTAO.idQuestao', '=', 'RESPOSTA.idQuestao')
+                    ->where('RESPOSTA.cpf', '=', $cpf)
+                    ->where('RESPOSTA.idAplicacao', '=', $idAplicacao);
             })
             ->where('contem.idProva', '=', $aplicacao->idProva)
             ->get();
@@ -475,7 +477,7 @@ class ProvaController extends Controller
             return response()->json(['message' => 'Esta prova ja foi finalizada anteriormente.'], 403);
         }
 
-        DB::table('RESPONDE')
+        DB::table('RESPOSTA')
             ->where('cpf', '=', $cpf)
             ->where('idAplicacao', '=', $idAplicacao)
             ->update(['dataHoraResposta' => Carbon::now()]);
@@ -507,13 +509,13 @@ class ProvaController extends Controller
                 'QUESTAO.idQuestao',
                 'QUESTAO.nome',
                 DB::raw('(SELECT idAlternativa FROM ALTERNATIVA WHERE idQuestao = QUESTAO.idQuestao AND alternativaCorreta = 1 LIMIT 1) as opcaoCorreta'),
-                'RESPONDE.resposta',
+                'RESPOSTA.resposta',
             )
             ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
-            ->leftJoin('RESPONDE', function ($join) use ($cpf, $idAplicacao) {
-                $join->on('QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
-                    ->where('RESPONDE.cpf', '=', $cpf)
-                    ->where('RESPONDE.idAplicacao', '=', $idAplicacao);
+            ->leftJoin('RESPOSTA', function ($join) use ($cpf, $idAplicacao) {
+                $join->on('QUESTAO.idQuestao', '=', 'RESPOSTA.idQuestao')
+                    ->where('RESPOSTA.cpf', '=', $cpf)
+                    ->where('RESPOSTA.idAplicacao', '=', $idAplicacao);
             })
             ->where('contem.idProva', '=', $idProva)
             ->get();
@@ -528,21 +530,21 @@ class ProvaController extends Controller
     {
         $examId = $request->input('examId'); // idProva
 
-        $contest_users = DB::table('RESPONDE')
+        $contest_users = DB::table('RESPOSTA')
             ->select(DB::raw('DISTINCT(users.id)'), 'users.cpf')
-            ->join('APLICACAO_PROVA', 'RESPONDE.idAplicacao', '=', 'APLICACAO_PROVA.idAplicacao')
-            ->join('users', 'RESPONDE.cpf', '=', 'users.cpf')
+            ->join('APLICACAO_PROVA', 'RESPOSTA.idAplicacao', '=', 'APLICACAO_PROVA.idAplicacao')
+            ->join('users', 'RESPOSTA.cpf', '=', 'users.cpf')
             ->where('APLICACAO_PROVA.idProva', '=', $examId)
             ->get();
 
         $users_answers = [];
 
         foreach ($contest_users as $user) {
-            $users_answers[$user->id] = DB::table('RESPONDE')
-                ->select('RESPONDE.idQuestao', 'RESPONDE.resposta', 'RESPONDE.dataHoraResposta', 'APLICACAO_PROVA.idProva')
-                ->join('APLICACAO_PROVA', 'RESPONDE.idAplicacao', '=', 'APLICACAO_PROVA.idAplicacao')
+            $users_answers[$user->id] = DB::table('RESPOSTA')
+                ->select('RESPOSTA.idQuestao', 'RESPOSTA.resposta', 'RESPOSTA.dataHoraResposta', 'APLICACAO_PROVA.idProva')
+                ->join('APLICACAO_PROVA', 'RESPOSTA.idAplicacao', '=', 'APLICACAO_PROVA.idAplicacao')
                 ->where('APLICACAO_PROVA.idProva', '=', $examId)
-                ->where('RESPONDE.cpf', '=', $user->cpf)
+                ->where('RESPOSTA.cpf', '=', $user->cpf)
                 ->get();
         }
 
@@ -564,7 +566,7 @@ class ProvaController extends Controller
             )
             ->selectRaw(
                 '(SELECT COUNT(DISTINCT r.idQuestao)
-                    FROM RESPONDE r
+                    FROM RESPOSTA r
                     WHERE r.idAplicacao = APLICACAO_PROVA.idAplicacao
                     AND r.cpf = ?
                 ) as answered_count',
@@ -572,7 +574,7 @@ class ProvaController extends Controller
             )
             ->selectRaw(
                 '(SELECT COUNT(DISTINCT r.idQuestao)
-                    FROM RESPONDE r
+                    FROM RESPOSTA r
                     WHERE r.idAplicacao = APLICACAO_PROVA.idAplicacao
                     AND r.cpf = ?
                     AND EXISTS(SELECT 1 FROM ALTERNATIVA alt WHERE alt.idAlternativa = r.resposta AND alt.alternativaCorreta = 1)

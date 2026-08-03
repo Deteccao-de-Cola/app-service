@@ -8,7 +8,7 @@ use App\Models\PROVA;
 use App\Models\QUESTAO;
 use App\Models\ALTERNATIVA;
 use App\Models\User;
-use App\Models\RESPONDE;
+use App\Models\RESPOSTA;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -55,7 +55,7 @@ class DatabaseProvaSeeder extends Seeder
                         ->toArray();
 
                     if (!empty($alternativas)) {
-                        RESPONDE::factory()->create([
+                        RESPOSTA::factory()->create([
                             'cpf' => $user->cpf,
                             'idQuestao' => $idQuestao,
                             'idProva' => $prova->idProva,

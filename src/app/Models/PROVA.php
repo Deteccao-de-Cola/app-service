@@ -40,11 +40,11 @@ class PROVA extends Model
     public $timestamps = false;
 
     protected $casts = [
-        'idProva'            => 'int',
-        'tempoMaximo'        => 'int',
-        'createdBy'          => 'int',
+        'idProva' => 'int',
+        'tempoMaximo' => 'int',
+        'createdBy' => 'int',
         'salvarTempoResposta' => 'boolean',
-        'last_analyses'      => 'string',
+        'ultimaAnalise' => 'string',
     ];
 
     protected $fillable = [
@@ -52,7 +52,7 @@ class PROVA extends Model
         'tempoMaximo',
         'createdBy',
         'salvarTempoResposta',
-        'last_analyses',
+        'ultimaAnalise',
     ];
 
     public function questoes()
@@ -128,7 +128,7 @@ class PROVA extends Model
             return false;
         }
 
-        $answeredQuestions = DB::table('RESPONDE')
+        $answeredQuestions = DB::table('RESPOSTA')
             ->where('cpf', $cpf)
             ->where('idAplicacao', $idAplicacao)
             ->count();
@@ -146,9 +146,9 @@ class PROVA extends Model
 
         if (!$cpf) {
             return [
-                'TotalQuestions'     => 0,
-                'correctQuestions'   => 0,
-                'wrongQuestions'     => 0,
+                'TotalQuestions' => 0,
+                'correctQuestions' => 0,
+                'wrongQuestions' => 0,
                 'unansweredQuestions' => 0,
             ];
         }
@@ -161,22 +161,22 @@ class PROVA extends Model
             ->where('idProva', $idProva)
             ->count();
 
-        $correctQuestions = DB::table('RESPONDE')
+        $correctQuestions = DB::table('RESPOSTA')
             ->join('ALTERNATIVA', function ($join) {
-                $join->on('RESPONDE.resposta', '=', 'ALTERNATIVA.idAlternativa')
-                     ->where('ALTERNATIVA.alternativaCorreta', '=', true);
+                $join->on('RESPOSTA.resposta', '=', 'ALTERNATIVA.idAlternativa')
+                    ->where('ALTERNATIVA.alternativaCorreta', '=', true);
             })
-            ->where('RESPONDE.idAplicacao', $idAplicacao)
-            ->where('RESPONDE.cpf', $cpf)
+            ->where('RESPOSTA.idAplicacao', $idAplicacao)
+            ->where('RESPOSTA.cpf', $cpf)
             ->count();
 
-        $wrongQuestions = DB::table('RESPONDE')
+        $wrongQuestions = DB::table('RESPOSTA')
             ->leftJoin('ALTERNATIVA', function ($join) {
-                $join->on('RESPONDE.resposta', '=', 'ALTERNATIVA.idAlternativa')
-                     ->where('ALTERNATIVA.alternativaCorreta', '=', true);
+                $join->on('RESPOSTA.resposta', '=', 'ALTERNATIVA.idAlternativa')
+                    ->where('ALTERNATIVA.alternativaCorreta', '=', true);
             })
-            ->where('RESPONDE.idAplicacao', $idAplicacao)
-            ->where('RESPONDE.cpf', $cpf)
+            ->where('RESPOSTA.idAplicacao', $idAplicacao)
+            ->where('RESPOSTA.cpf', $cpf)
             ->whereNull('ALTERNATIVA.idAlternativa')
             ->count();
 
@@ -184,9 +184,9 @@ class PROVA extends Model
         $unansweredQuestions = $totalQuestions - $answeredQuestions;
 
         return [
-            'TotalQuestions'     => $totalQuestions,
-            'correctQuestions'   => $correctQuestions,
-            'wrongQuestions'     => $wrongQuestions,
+            'TotalQuestions' => $totalQuestions,
+            'correctQuestions' => $correctQuestions,
+            'wrongQuestions' => $wrongQuestions,
             'unansweredQuestions' => $unansweredQuestions,
         ];
     }

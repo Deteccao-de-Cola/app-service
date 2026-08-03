@@ -17,12 +17,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property string|null $nome
  * @property string|null $descricao
  * @property string|null $dificuldade
- * @property string|null $areaConhecimento
- * @property int|null $idProva
+ * @property int|null $idArea
+ * @property-read string|null $areaConhecimento Sigla da área (via AREA_CONHECIMENTO), mantida como atributo virtual para não quebrar a API existente.
  *
- * @property PROVA|null $prova
+ * @property AREA_CONHECIMENTO|null $area
+ * @property Collection|PROVA[] $provas
  * @property Collection|ALTERNATIVA[] $alternativas
- * @property Collection|RESPONDE[] $respostas
+ * @property Collection|RESPOSTA[] $respostas
  *
  * @mixin \Illuminate\Database\Eloquent\Builder
  *
@@ -40,19 +41,33 @@ class QUESTAO extends Model
 
     protected $casts = [
         'idQuestao' => 'int',
+        'idArea' => 'int',
     ];
 
     protected $fillable = [
         'nome',
         'descricao',
         'dificuldade',
+        'idArea',
         'areaConhecimento',
-        'idProva',
     ];
 
-    public function prova()
+    public function area()
     {
-        return $this->belongsTo(PROVA::class, 'idProva', 'idProva');
+        return $this->belongsTo(AREA_CONHECIMENTO::class, 'idArea', 'idArea');
+    }
+
+    /** Mantém a API aceitando/retornando a sigla (ex: "CN") em vez do idArea numérico. */
+    public function getAreaConhecimentoAttribute(): ?string
+    {
+        return $this->area?->sigla;
+    }
+
+    public function setAreaConhecimentoAttribute($value): void
+    {
+        $this->attributes['idArea'] = $value
+            ? AREA_CONHECIMENTO::where('sigla', $value)->value('idArea')
+            : null;
     }
 
     public function provas()
@@ -72,11 +87,6 @@ class QUESTAO extends Model
 
     public function respostas()
     {
-        return $this->hasMany(RESPONDE::class, 'idQuestao', 'idQuestao');
-    }
-
-    public function responde()
-    {
-        return $this->hasMany(RESPONDE::class, 'idQuestao', 'idQuestao');
+        return $this->hasMany(RESPOSTA::class, 'idQuestao', 'idQuestao');
     }
 }

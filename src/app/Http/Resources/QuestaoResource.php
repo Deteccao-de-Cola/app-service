@@ -21,10 +21,9 @@ class QuestaoResource extends JsonResource
             'descricao' => strip_tags(html_entity_decode($this->descricao ?? '', ENT_QUOTES, 'UTF-8')),
             'dificuldade' => $this->dificuldade,
             'areaConhecimento' => $this->areaConhecimento,
-            'idProva' => $this->idProva,
-            'prova' => new ProvaResource($this->whenLoaded('prova')),
+            'provas' => ProvaResource::collection($this->whenLoaded('provas')),
             'alternativas' => AlternativaResource::collection($this->whenLoaded('alternativas')),
-            'responde' => RespondeResource::collection($this->whenLoaded('responde')),
+            'respostas' => RespostaResource::collection($this->whenLoaded('respostas')),
         ];
     }
 }

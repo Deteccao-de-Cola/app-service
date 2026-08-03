@@ -51,7 +51,7 @@ class DetectionApiController extends Controller
             ->delete();
         // $totalExcluidos = DB::table('respostas_lake')->delete();
 
-        // $respostasMigradas = DB::table('RESPONDE as r')
+        // $respostasMigradas = DB::table('RESPOSTA as r')
         //     ->join('users as u', 'r.cpf', '=', 'u.cpf')
         //     ->join('APLICACAO_PROVA as ap', 'r.idAplicacao', '=', 'ap.idAplicacao')
         //     ->where('ap.idProva', $contestId)
@@ -59,7 +59,7 @@ class DetectionApiController extends Controller
         //     ->whereIn('u.id', function ($query) use ($contestId) {
         //         $query->select('u2.id')
         //             ->from('users as u2')
-        //             ->join('RESPONDE as r2', 'r2.cpf', '=', 'u2.cpf')
+        //             ->join('RESPOSTA as r2', 'r2.cpf', '=', 'u2.cpf')
         //             ->join('APLICACAO_PROVA as ap2', 'r2.idAplicacao', '=', 'ap2.idAplicacao')
         //             ->where('ap2.idProva', $contestId)
         //             ->groupBy('u2.id')
@@ -77,14 +77,16 @@ class DetectionApiController extends Controller
                     r.idQuestao,
                     r.resposta,
                     u.id           AS userId,
-                    ap.tipo        AS tipoProva,
+                    area.sigla     AS tipoProva,
                     rp.dataHoraFim,
                     p.salvarTempoResposta
-                FROM RESPONDE AS r
+                FROM RESPOSTA AS r
                 INNER JOIN users AS u
                     ON u.cpf = r.cpf
                 INNER JOIN APLICACAO_PROVA AS ap
                     ON ap.idAplicacao = r.idAplicacao
+                INNER JOIN AREA_CONHECIMENTO AS area
+                    ON area.idArea = ap.idArea
                 INNER JOIN realiza_prova AS rp
                     ON rp.idAplicacao = ap.idAplicacao
                 AND rp.cpf = r.cpf
@@ -108,7 +110,6 @@ class DetectionApiController extends Controller
                     'userId' => $resposta->userId,
                     'tipoProva' => $resposta->tipoProva,
                     'dataHoraFim' => $resposta->dataHoraFim,
-                    'salvarTempoResposta' => $resposta->salvarTempoResposta,
                 ];
             }
 
@@ -130,8 +131,8 @@ class DetectionApiController extends Controller
     {
         $prova = PROVA::findOrFail($request->examId);
 
-        if ($prova->last_analyses !== null && !$request->boolean('force')) {
-            return response($prova->last_analyses, 200)
+        if ($prova->ultimaAnalise !== null && !$request->boolean('force')) {
+            return response($prova->ultimaAnalise, 200)
                 ->header('Content-Type', 'application/json');
         }
 
@@ -147,7 +148,7 @@ class DetectionApiController extends Controller
             ]
         );
 
-        $prova->last_analyses = $response->body();
+        $prova->ultimaAnalise = $response->body();
         $prova->save();
 
         return response($response->body(), 200)

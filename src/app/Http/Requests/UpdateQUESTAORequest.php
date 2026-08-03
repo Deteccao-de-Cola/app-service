@@ -15,10 +15,10 @@ class UpdateQUESTAORequest extends FormRequest
     {
         return [
             'nome' => 'sometimes|required|string',
-            'descricao' => 'sometimes|nullable|string',
+            'descricao' => 'sometimes|required|string',
             'idProva' => 'sometimes|nullable|integer|exists:PROVA,idProva',
             'dificuldade' => 'sometimes|nullable|in:FACIL,MEDIA,DIFICIL,MUITO_DIFICIL',
-            'areaConhecimento' => 'sometimes|nullable|in:CN,COD,HUM,MAT',
+            'areaConhecimento' => 'sometimes|required|exists:AREA_CONHECIMENTO,sigla',
         ];
     }
 
@@ -33,7 +33,8 @@ class UpdateQUESTAORequest extends FormRequest
             'descricao.string' => 'O campo Descrição da Questão deve ser um texto.',
 
             'dificuldade.in' => 'O campo Dificuldade deve ser um dos valores: FACIL, MEDIA, DIFICIL, MUITO_DIFICIL.',
-            'areaConhecimento.in' => 'O campo Área de Conhecimento deve ser um dos valores: CN, COD, HUM, MAT.',
+            'areaConhecimento.required' => 'O campo Área de Conhecimento é obrigatório.',
+            'areaConhecimento.exists' => 'A Área de Conhecimento informada não existe.',
         ];
     }
 }

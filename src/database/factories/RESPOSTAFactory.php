@@ -2,15 +2,15 @@
 
 namespace Database\Factories;
 
-use App\Models\RESPONDE;
+use App\Models\RESPOSTA;
 use App\Models\User;
 use App\Models\QUESTAO;
 use App\Models\PROVA;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-class RESPONDEFactory extends Factory
+class RESPOSTAFactory extends Factory
 {
-    protected $model = RESPONDE::class;
+    protected $model = RESPOSTA::class;
 
     public function definition(): array
     {
