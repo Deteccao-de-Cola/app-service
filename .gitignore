@@ -49,3 +49,7 @@ desktop.ini
 
 # Windows
 $RECYCLE.BIN/
+
+# Build artifacts / caches
+dist.zip
+.php-cs-fixer.cache
