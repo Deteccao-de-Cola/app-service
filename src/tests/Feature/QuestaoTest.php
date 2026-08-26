@@ -213,7 +213,7 @@ class QuestaoTest extends TestCase
         $alternativa = ALTERNATIVA::factory()->create(['idQuestao' => $questao->idQuestao]);
         ALTERNATIVA::factory()->create(['idQuestao' => $questao->idQuestao]);
 
-        DB::table('RESPONDE')->insert([
+        DB::table('RESPOSTA')->insert([
             'cpf'              => $this->admin->cpf,
             'idQuestao'        => $questao->idQuestao,
             'idAplicacao'      => $aplicacao->idAplicacao,
@@ -276,7 +276,7 @@ class QuestaoTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJsonPath('message', 'Resposta registrada com sucesso');
-        $this->assertDatabaseHas('RESPONDE', [
+        $this->assertDatabaseHas('RESPOSTA', [
             'cpf'        => $this->admin->cpf,
             'idQuestao'  => $questao->idQuestao,
             'idAplicacao' => $aplicacaoA->idAplicacao,

@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Carbon\Carbon;
 
-class RespondeResource extends JsonResource
+class RespostaResource extends JsonResource
 {
     /**
      * Transform the resource into an array.

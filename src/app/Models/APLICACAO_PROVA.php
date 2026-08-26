@@ -11,9 +11,12 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property int $idAplicacao
  * @property int $idProva
- * @property string $tipo  CN | COD | HUM | MAT | GERAL
+ * @property int $idArea
+ * @property-read string|null $tipo  Sigla da área (CN | COD | HUM | MAT | GERAL), via AREA_CONHECIMENTO. Mantida como atributo virtual para não quebrar a API existente.
  * @property Carbon $dataHoraInicio
  * @property Carbon $dataHoraFim
+ *
+ * @property AREA_CONHECIMENTO|null $area
  *
  * @mixin \Illuminate\Database\Eloquent\Builder
  *
@@ -31,16 +34,36 @@ class APLICACAO_PROVA extends Model
     protected $casts = [
         'idAplicacao'    => 'int',
         'idProva'        => 'int',
+        'idArea'         => 'int',
         'dataHoraInicio' => 'datetime',
         'dataHoraFim'    => 'datetime',
     ];
 
     protected $fillable = [
         'idProva',
+        'idArea',
         'tipo',
         'dataHoraInicio',
         'dataHoraFim',
     ];
+
+    public function area()
+    {
+        return $this->belongsTo(AREA_CONHECIMENTO::class, 'idArea', 'idArea');
+    }
+
+    /** Mantém a API aceitando/retornando a sigla (ex: "CN") em vez do idArea numérico. */
+    public function getTipoAttribute(): ?string
+    {
+        return $this->area?->sigla;
+    }
+
+    public function setTipoAttribute($value): void
+    {
+        $this->attributes['idArea'] = $value
+            ? AREA_CONHECIMENTO::where('sigla', $value)->value('idArea')
+            : null;
+    }
 
     public function prova()
     {
@@ -54,6 +77,6 @@ class APLICACAO_PROVA extends Model
 
     public function respostas()
     {
-        return $this->hasMany(RESPONDE::class, 'idAplicacao', 'idAplicacao');
+        return $this->hasMany(RESPOSTA::class, 'idAplicacao', 'idAplicacao');
     }
 }

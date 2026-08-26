@@ -31,7 +31,9 @@ class QuestaoController extends Controller
                     ->where('contem.idProva', $idProva);
             })
             ->when($filters['areaConhecimento'], function ($query, $areaConhecimento) {
-                return $query->where('QUESTAO.areaConhecimento', $areaConhecimento);
+                return $query->whereHas('area', function ($q) use ($areaConhecimento) {
+                    $q->where('sigla', $areaConhecimento);
+                });
             })
             ->groupBy('QUESTAO.idQuestao')
             ->paginate(15);
@@ -41,9 +43,10 @@ class QuestaoController extends Controller
 
     public function questionsPerArea()
     {
-        $data = QUESTAO::selectRaw('areaConhecimento as area, COUNT(*) as total')
-            ->whereNotNull('areaConhecimento')
-            ->groupBy('areaConhecimento')
+        $data = QUESTAO::query()
+            ->join('AREA_CONHECIMENTO', 'QUESTAO.idArea', '=', 'AREA_CONHECIMENTO.idArea')
+            ->selectRaw('AREA_CONHECIMENTO.sigla as area, COUNT(*) as total')
+            ->groupBy('AREA_CONHECIMENTO.sigla')
             ->orderByDesc('total')
             ->get();
 
@@ -75,13 +78,14 @@ class QuestaoController extends Controller
                 return $query->where('nome', 'LIKE', "%{$nome}%");
             })
             ->when($filters['idProva'], function ($query, $idProva) {
-                return $query->where('idProva', $idProva);
+                return $query->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
+                    ->where('contem.idProva', $idProva);
             });
 
         if ($filters['questionType'] == 1) {
             $QuestaosList = $QuestaosList->whereNotIn('QUESTAO.idQuestao', function ($query) use ($cpf) {
                 $query->select('idQuestao')
-                    ->from('RESPONDE')
+                    ->from('RESPOSTA')
                     ->where('cpf', '=', $cpf);
             });
         }
@@ -114,7 +118,14 @@ class QuestaoController extends Controller
     public function store(StoreQUESTAORequest $request)
     {
         $validated = $request->validated();
+        $idProva = $validated['idProva'] ?? null;
+        unset($validated['idProva']);
+
         $question = QUESTAO::create($validated);
+
+        if ($idProva) {
+            $question->provas()->attach($idProva);
+        }
 
         return QuestaoResource::make($question)->response()->setStatusCode(201);
     }
@@ -124,7 +135,7 @@ class QuestaoController extends Controller
     {
         $question = DB::table('QUESTAO')
             ->select('QUESTAO.idQuestao AS id', 'nome', 'resposta')
-            ->leftJoin('RESPONDE', 'QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
+            ->leftJoin('RESPOSTA', 'QUESTAO.idQuestao', '=', 'RESPOSTA.idQuestao')
             ->where('QUESTAO.idQuestao', '=', $idQuestao)
             ->first();
 
@@ -149,12 +160,12 @@ class QuestaoController extends Controller
             ->value('idProva');
 
         $question = DB::table('QUESTAO')
-            ->select('QUESTAO.idQuestao AS id', 'QUESTAO.nome', 'QUESTAO.descricao', 'RESPONDE.resposta')
+            ->select('QUESTAO.idQuestao AS id', 'QUESTAO.nome', 'QUESTAO.descricao', 'RESPOSTA.resposta')
             ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
-            ->leftJoin('RESPONDE', function ($query) use ($cpf, $idAplicacao) {
-                $query->on('QUESTAO.idQuestao', '=', 'RESPONDE.idQuestao')
-                    ->where('RESPONDE.cpf', '=', $cpf)
-                    ->where('RESPONDE.idAplicacao', '=', $idAplicacao);
+            ->leftJoin('RESPOSTA', function ($query) use ($cpf, $idAplicacao) {
+                $query->on('QUESTAO.idQuestao', '=', 'RESPOSTA.idQuestao')
+                    ->where('RESPOSTA.cpf', '=', $cpf)
+                    ->where('RESPOSTA.idAplicacao', '=', $idAplicacao);
             })
             ->where('contem.idProva', '=', $idProva)
             ->where('QUESTAO.idQuestao', '=', $idQuestao)
@@ -259,9 +270,9 @@ class QuestaoController extends Controller
             'dataHoraResposta' => date('Y-m-d H:i:s'),
         ];
 
-        Log::info('Saving to RESPONDE', ['data' => $dataToSave]);
+        Log::info('Saving to RESPOSTA', ['data' => $dataToSave]);
 
-        DB::table('RESPONDE')->updateOrInsert(
+        DB::table('RESPOSTA')->updateOrInsert(
             [
                 'cpf'         => $cpf,
                 'idQuestao'   => $Questao->idQuestao,
@@ -282,7 +293,15 @@ class QuestaoController extends Controller
     public function update(UpdateQUESTAORequest $request, QUESTAO $Questao)
     {
         $validated = $request->validated();
+        $hasIdProva = array_key_exists('idProva', $validated);
+        $idProva = $validated['idProva'] ?? null;
+        unset($validated['idProva']);
+
         $Questao->update($validated);
+
+        if ($hasIdProva) {
+            $idProva ? $Questao->provas()->sync([$idProva]) : $Questao->provas()->detach();
+        }
 
         return QuestaoResource::make($Questao);
     }
@@ -302,7 +321,7 @@ class QuestaoController extends Controller
         $error = '';
 
         $userRespondeData = QUESTAO::with('alternativas')
-            ->with(['responde' => function ($query) use ($cpf, $idAplicacao) {
+            ->with(['respostas' => function ($query) use ($cpf, $idAplicacao) {
                 $query->where('cpf', '=', $cpf);
                 if ($idAplicacao) {
                     $query->where('idAplicacao', '=', $idAplicacao);

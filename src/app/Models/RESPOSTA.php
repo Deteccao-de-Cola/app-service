@@ -10,11 +10,11 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class RESPONDE extends Model
+class RESPOSTA extends Model
 {
     use HasFactory;
 
-    protected $table = 'RESPONDE';
+    protected $table = 'RESPOSTA';
     protected $primaryKey = 'idResposta';
     public $incrementing = true;
     public $timestamps = false;
