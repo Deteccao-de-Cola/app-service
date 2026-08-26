@@ -10,8 +10,15 @@ CREATE TABLE `migration` (
   `cluster` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL  -- grupo COD do aluno (preenchido por build_clusters())
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Movido de 01_database_19_09_25.sql (estava alterando `migration` fora do arquivo onde ela é criada)
+ALTER TABLE migration ADD COLUMN pontuacao INT NULL;
+
+CREATE INDEX idx_migration_join
+    ON migration (user_id, periodo, semestre, turma_ano, areaConhecimento);
 
 
+-- Bloco de importação legado (pré-APLICACAO_PROVA): hardcoded para periodo='matutino'/turma_ano=1,
+/*
 INSERT INTO PROVA (titulo, tempoMaximo, dataHoraAplicacao, dataHoraInicio, dataHoraFim, salvarTempoResposta, createdBy)
 VALUES
   ('1 ano - Matutino',   90, '2024-01-01', '2024-01-01 07:00:00', '2024-01-01 23:59:59', 0, (SELECT id FROM users WHERE email = 'admin@admin.com')),
@@ -50,7 +57,7 @@ WHERE m.periodo = 'matutino'
 AND m.turma_ano = 1;
 
 
--- INSERT IGNORE INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta)
+-- INSERT IGNORE INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta)
 SELECT
     u.cpf,
     q.idQuestao,
@@ -65,4 +72,5 @@ JOIN ALTERNATIVA a ON a.idQuestao  = q.idQuestao
                    AND a.descricao = m.resposta
 WHERE m.periodo   = 'matutino'
 AND   m.turma_ano = 1;
+*/
 

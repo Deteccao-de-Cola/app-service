@@ -15,8 +15,7 @@ CREATE TABLE respostas_lake (
 
 ALTER TABLE respostas_lake
     ADD COLUMN tipoProva ENUM('CN', 'COD', 'HUM', 'MAT', 'GERAL') NULL,
-    ADD COLUMN dataHoraFim DATETIME NULL,
-    ADD COLUMN salvarTempoResposta TINYINT(1) NULL;
+    ADD COLUMN dataHoraFim DATETIME NULL;
 
 -- Queries uteis para esta tabela
 -- SELECT DISTINCT(itemId), COUNT(itemId) AS total FROM respostas_lake GROUP BY itemId ORDER BY  total DESC

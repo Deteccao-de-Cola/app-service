@@ -85,7 +85,7 @@ INSERT INTO realiza_prova (cpf, idProva, dataHoraInicio, dataHoraFim, finalizada
 (28282828282, 2, '2024-06-11 08:04:00', '2024-06-11 08:48:00', TRUE);
 
 -- Paulo
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (16161616161, 6,  2, 22, '2024-06-11 08:07:00'),
 (16161616161, 7,  2, 26, '2024-06-11 08:16:00'),
 (16161616161, 8,  2, 30, '2024-06-11 08:25:00'),
@@ -93,7 +93,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (16161616161, 10, 2, 39, '2024-06-11 08:44:00');
 
 -- Renata
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (17171717171, 6,  2, 22, '2024-06-11 08:09:00'),
 (17171717171, 7,  2, 25, '2024-06-11 08:19:00'),  -- errou Q7
 (17171717171, 8,  2, 30, '2024-06-11 08:30:00'),
@@ -101,7 +101,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (17171717171, 10, 2, 38, '2024-06-11 08:48:00');  -- errou Q10
 
 -- Samuel (ordem invertida, respostas iguais a Paulo)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (18181818181, 10, 2, 39, '2024-06-11 08:08:00'),
 (18181818181, 9,  2, 35, '2024-06-11 08:17:00'),
 (18181818181, 8,  2, 30, '2024-06-11 08:26:00'),
@@ -109,7 +109,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (18181818181, 6,  2, 22, '2024-06-11 08:43:00');
 
 -- Tatiane (ordem invertida, respostas iguais a Paulo)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (19191919191, 10, 2, 39, '2024-06-11 08:08:20'),
 (19191919191, 9,  2, 35, '2024-06-11 08:17:30'),
 (19191919191, 8,  2, 30, '2024-06-11 08:26:45'),
@@ -117,7 +117,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (19191919191, 6,  2, 22, '2024-06-11 08:44:10');
 
 -- Beto (Q7 respondida antes de Q6, resto igual a Paulo)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (27272727272, 7,  2, 26, '2024-06-11 08:08:00'),
 (27272727272, 6,  2, 22, '2024-06-11 08:17:00'),
 (27272727272, 8,  2, 30, '2024-06-11 08:26:00'),
@@ -125,7 +125,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (27272727272, 10, 2, 39, '2024-06-11 08:44:00');
 
 -- Cintia (bloco Q8,Q9 respondido antes de Q6,Q7, respostas iguais a Paulo)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (28282828282, 8,  2, 30, '2024-06-11 08:08:00'),
 (28282828282, 9,  2, 35, '2024-06-11 08:17:00'),
 (28282828282, 6,  2, 22, '2024-06-11 08:26:00'),
@@ -133,7 +133,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (28282828282, 10, 2, 39, '2024-06-11 08:44:00');
 
 -- Ulisses (ordem invertida, respostas diferentes)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (20202020202, 10, 2, 38, '2024-06-11 08:10:00'),  -- errou Q10
 (20202020202, 9,  2, 34, '2024-06-11 08:20:00'),  -- errou Q9
 (20202020202, 8,  2, 30, '2024-06-11 08:32:00'),
@@ -156,7 +156,7 @@ INSERT INTO realiza_prova (cpf, idProva, dataHoraInicio, dataHoraFim, finalizada
 (26262626262, 3, '2024-06-12 08:04:00', '2024-06-12 08:51:00', TRUE);
 
 -- Viviane (referência)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (21212121212, 6,  3, 22, '2024-06-12 08:05:00'),
 (21212121212, 7,  3, 26, '2024-06-12 08:14:00'),
 (21212121212, 8,  3, 30, '2024-06-12 08:24:00'),
@@ -164,7 +164,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (21212121212, 10, 3, 39, '2024-06-12 08:45:00');
 
 -- Wagner (ordem diferente, respostas iguais a Viviane)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (22222222200, 8,  3, 30, '2024-06-12 08:06:00'),
 (22222222200, 6,  3, 22, '2024-06-12 08:15:00'),
 (22222222200, 10, 3, 39, '2024-06-12 08:25:00'),
@@ -172,7 +172,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (22222222200, 9,  3, 35, '2024-06-12 08:46:00');
 
 -- Xuxa (ordem diferente, respostas iguais a Viviane)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (23232323232, 9,  3, 35, '2024-06-12 08:06:30'),
 (23232323232, 6,  3, 22, '2024-06-12 08:15:30'),
 (23232323232, 8,  3, 30, '2024-06-12 08:25:30'),
@@ -180,7 +180,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (23232323232, 7,  3, 26, '2024-06-12 08:46:30');
 
 -- Yara (ordem diferente, respostas iguais a Viviane)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (24242424242, 7,  3, 26, '2024-06-12 08:07:00'),
 (24242424242, 10, 3, 39, '2024-06-12 08:16:00'),
 (24242424242, 6,  3, 22, '2024-06-12 08:26:00'),
@@ -188,7 +188,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (24242424242, 8,  3, 30, '2024-06-12 08:47:00');
 
 -- Zeca (mesma ordem de Wagner, respostas erradas)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (25252525252, 8,  3, 29, '2024-06-12 08:08:00'),  -- errou
 (25252525252, 6,  3, 21, '2024-06-12 08:18:00'),  -- errou
 (25252525252, 10, 3, 37, '2024-06-12 08:29:00'),  -- errou
@@ -196,7 +196,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (25252525252, 9,  3, 33, '2024-06-12 08:49:00');  -- errou
 
 -- Alice (controle negativo)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (26262626262, 6,  3, 22, '2024-06-12 08:09:00'),
 (26262626262, 7,  3, 27, '2024-06-12 08:19:00'),  -- errou Q7
 (26262626262, 8,  3, 30, '2024-06-12 08:31:00'),
@@ -236,7 +236,7 @@ INSERT INTO realiza_prova (cpf, idProva, dataHoraInicio, dataHoraFim, finalizada
 (40000000040, 4, '2024-06-13 08:05:30', '2024-06-13 08:49:30', TRUE);
 
 -- Fabio (referência, ordem normal)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (31100000000, 6,  4, 22, '2024-06-13 08:05:00'),
 (31100000000, 7,  4, 26, '2024-06-13 08:14:00'),
 (31100000000, 8,  4, 30, '2024-06-13 08:23:00'),
@@ -244,7 +244,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (31100000000, 10, 4, 39, '2024-06-13 08:41:00');
 
 -- Gisele (ordem invertida, respostas iguais a Fabio)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (32200000000, 10, 4, 39, '2024-06-13 08:05:30'),
 (32200000000, 9,  4, 35, '2024-06-13 08:14:30'),
 (32200000000, 8,  4, 30, '2024-06-13 08:23:30'),
@@ -252,7 +252,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (32200000000, 6,  4, 22, '2024-06-13 08:41:30');
 
 -- Hugo (ordem embaralhada, respostas iguais a Fabio)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (33300000000, 8,  4, 30, '2024-06-13 08:06:00'),
 (33300000000, 10, 4, 39, '2024-06-13 08:15:00'),
 (33300000000, 6,  4, 22, '2024-06-13 08:24:00'),
@@ -260,7 +260,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (33300000000, 7,  4, 26, '2024-06-13 08:42:00');
 
 -- Iris (referência, ordem normal)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (34400000000, 6,  4, 22, '2024-06-13 08:06:30'),
 (34400000000, 7,  4, 26, '2024-06-13 08:15:30'),
 (34400000000, 8,  4, 30, '2024-06-13 08:24:30'),
@@ -268,7 +268,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (34400000000, 10, 4, 39, '2024-06-13 08:42:30');
 
 -- Jonas (Q9 e Q10 trocadas, respostas iguais a Iris)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (35500000000, 6,  4, 22, '2024-06-13 08:07:00'),
 (35500000000, 7,  4, 26, '2024-06-13 08:16:00'),
 (35500000000, 8,  4, 30, '2024-06-13 08:25:00'),
@@ -276,7 +276,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (35500000000, 9,  4, 35, '2024-06-13 08:43:00');
 
 -- Karen (Q6 e Q9 trocadas, respostas iguais a Iris)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (36600000000, 9,  4, 35, '2024-06-13 08:07:30'),
 (36600000000, 7,  4, 26, '2024-06-13 08:16:30'),
 (36600000000, 8,  4, 30, '2024-06-13 08:25:30'),
@@ -284,7 +284,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (36600000000, 10, 4, 39, '2024-06-13 08:43:30');
 
 -- Leandro (ordem normal, todas as respostas erradas)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (37700000000, 6,  4, 21, '2024-06-13 08:08:00'),
 (37700000000, 7,  4, 25, '2024-06-13 08:17:00'),
 (37700000000, 8,  4, 29, '2024-06-13 08:26:00'),
@@ -292,14 +292,14 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (37700000000, 10, 4, 38, '2024-06-13 08:44:00');
 
 -- Marina (nao respondeu Q8)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (38800000000, 6,  4, 22, '2024-06-13 08:08:30'),
 (38800000000, 7,  4, 26, '2024-06-13 08:17:30'),
 (38800000000, 9,  4, 35, '2024-06-13 08:26:30'),
 (38800000000, 10, 4, 39, '2024-06-13 08:35:30');
 
 -- Neto (mesma ordem de Fabio, 1 resposta errada)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (39900000000, 6,  4, 22, '2024-06-13 08:09:00'),
 (39900000000, 7,  4, 26, '2024-06-13 08:18:00'),
 (39900000000, 8,  4, 30, '2024-06-13 08:27:00'),
@@ -307,7 +307,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (39900000000, 10, 4, 38, '2024-06-13 08:45:00');  -- errou Q10
 
 -- Olga (mesma ordem de Hugo, todas as respostas erradas)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (40000000040, 8,  4, 29, '2024-06-13 08:09:30'),
 (40000000040, 10, 4, 38, '2024-06-13 08:18:30'),
 (40000000040, 6,  4, 21, '2024-06-13 08:27:30'),
@@ -400,7 +400,7 @@ INSERT INTO realiza_prova (cpf, idProva, dataHoraInicio, dataHoraFim, finalizada
 -- RESPOSTAS (gabarito: Q1->2, Q2->7, Q3->10, Q4->14, Q5->18)
 
 -- Ana
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (22222222299, 1, 1, 2,  '2024-06-10 08:05:00'),
 (22222222299, 2, 1, 7,  '2024-06-10 08:12:00'),
 (22222222299, 3, 1, 10, '2024-06-10 08:21:00'),
@@ -408,7 +408,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (22222222299, 5, 1, 18, '2024-06-10 08:40:00');
 
 -- Diego
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (55555555599, 1, 1, 2,  '2024-06-10 08:10:00'),
 (55555555599, 2, 1, 6,  '2024-06-10 08:20:00'),  -- errou
 (55555555599, 3, 1, 10, '2024-06-10 08:30:00'),
@@ -416,7 +416,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (55555555599, 5, 1, 17, '2024-06-10 08:50:00');  -- errou
 
 -- Elena
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (66666666699, 1, 1, 2,  '2024-06-10 08:05:00'),
 (66666666699, 2, 1, 7,  '2024-06-10 08:17:00'),
 (66666666699, 3, 1, 11, '2024-06-10 08:28:00'),  -- errou
@@ -424,7 +424,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (66666666699, 5, 1, 18, '2024-06-10 08:55:00');
 
 -- Bruno
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (33333333399, 1, 1, 2,  '2024-06-10 08:06:30'),
 (33333333399, 2, 1, 7,  '2024-06-10 08:10:15'),
 (33333333399, 3, 1, 10, '2024-06-10 08:14:40'),
@@ -432,7 +432,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (33333333399, 5, 1, 18, '2024-06-10 08:22:55');
 
 -- Carla (respostas iguais a Bruno)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (44444444499, 1, 1, 2,  '2024-06-10 08:06:50'),
 (44444444499, 2, 1, 7,  '2024-06-10 08:10:40'),
 (44444444499, 3, 1, 10, '2024-06-10 08:15:05'),
@@ -440,7 +440,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (44444444499, 5, 1, 18, '2024-06-10 08:23:20');
 
 -- Felipe
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (77777777799, 1, 1, 2,  '2024-06-10 08:31:00'),
 (77777777799, 2, 1, 7,  '2024-06-10 08:32:30'),
 (77777777799, 3, 1, 10, '2024-06-10 08:33:45'),
@@ -448,7 +448,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (77777777799, 5, 1, 18, '2024-06-10 08:36:50');
 
 -- Gabriela (respostas iguais a Felipe)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (88888888899, 1, 1, 2,  '2024-06-10 08:31:15'),
 (88888888899, 2, 1, 7,  '2024-06-10 08:32:50'),
 (88888888899, 3, 1, 10, '2024-06-10 08:34:05'),
@@ -456,7 +456,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (88888888899, 5, 1, 18, '2024-06-10 08:37:10');
 
 -- Henrique (respostas iguais a Felipe)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (99999999998, 1, 1, 2,  '2024-06-10 08:31:10'),
 (99999999998, 2, 1, 7,  '2024-06-10 08:32:40'),
 (99999999998, 3, 1, 10, '2024-06-10 08:33:55'),
@@ -464,7 +464,7 @@ INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUE
 (99999999998, 5, 1, 18, '2024-06-10 08:37:00');
 
 -- Isabela (terminou muito rapido)
-INSERT INTO RESPONDE (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
+INSERT INTO RESPOSTA (cpf, idQuestao, idProva, resposta, dataHoraResposta) VALUES
 (10101010199, 1, 1, 2,  '2024-06-10 08:10:20'),
 (10101010199, 2, 1, 7,  '2024-06-10 08:10:50'),
 (10101010199, 3, 1, 10, '2024-06-10 08:11:15'),

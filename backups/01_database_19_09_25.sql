@@ -2,6 +2,10 @@
 --
 -- ------------------------------------------------------
 -- Server version	8.0.30
+--
+-- Schema unificado: 01_database_19_09_25.sql + 05_add_ultimaAnalise_to_prova.sql
+-- Os ALTER TABLE originais foram incorporados diretamente nos respectivos CREATE TABLE.
+-- Os INSERTs foram movidos para 01_database_19_09_25_inserts.sql
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -35,11 +39,6 @@ CREATE TABLE `failed_jobs` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `failed_jobs`
---
-
-
---
 -- Table structure for table `migrations`
 --
 
@@ -53,14 +52,6 @@ CREATE TABLE `migrations` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=99 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `migrations`
---
-
-/*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
-INSERT INTO `migrations` VALUES (1,'2014_10_12_000000_create_users_table',1),(2,'2014_10_12_100000_create_password_reset_tokens_table',1),(3,'2019_08_19_000000_create_failed_jobs_table',1),(4,'2019_12_14_000001_create_personal_access_tokens_table',1),(5,'2023_03_16_205115_create_sessions_table',1),(6,'2023_04_05_180640_create_permission_tables',2),(7,'2023_05_22_171113_create_ALUNO_table',0),(8,'2023_05_22_171113_create_AREA_table',0),(9,'2023_05_22_171113_create_ASSUNTO_table',0),(10,'2023_05_22_171113_create_BANCA_table',0),(11,'2023_05_22_171113_create_CONCURSO_table',0),(12,'2023_05_22_171113_create_CONTABANCARIA_table',0),(13,'2023_05_22_171113_create_CORRECAO_table',0),(14,'2023_05_22_171113_create_CURSO_table',0),(15,'2023_05_22_171113_create_DISCIPLINA_table',0),(16,'2023_05_22_171113_create_FATURA_compra_table',0),(17,'2023_05_22_171113_create_MODULO_table',0),(18,'2023_05_22_171113_create_ORGAO_table',0),(19,'2023_05_22_171113_create_PDF_table',0),(20,'2023_05_22_171113_create_PEDIDOREEMBOLSO_table',0),(21,'2023_05_22_171113_create_POSICAO_table',0),(22,'2023_05_22_171113_create_PROFESSOR_table',0),(23,'2023_05_22_171113_create_PROVA_table',0),(24,'2023_05_22_171113_create_QUESTAO_table',0),(25,'2023_05_22_171113_create_RESUMO_table',0),(26,'2023_05_22_171113_create_VIDEO_table',0),(27,'2023_05_22_171113_create_abrange_table',0),(28,'2023_05_22_171113_create_acrescenta_table',0),(29,'2023_05_22_171113_create_agrega_table',0),(30,'2023_05_22_171113_create_agrupa_table',0),(31,'2023_05_22_171113_create_alternativa_table',0),(32,'2023_05_22_171113_create_categoriza_table',0),(33,'2023_05_22_171113_create_detalhada_table',0),(34,'2023_05_22_171113_create_emprega_table',0),(35,'2023_05_22_171113_create_endereco_table',0),(36,'2023_05_22_171113_create_engloba_table',0),(37,'2023_05_22_171113_create_escreve_table',0),(38,'2023_05_22_171113_create_especificada_table',0),(39,'2023_05_22_171113_create_explicada_table',0),(40,'2023_05_22_171113_create_failed_jobs_table',0),(41,'2023_05_22_171113_create_foca_table',0),(42,'2023_05_22_171113_create_focada_table',0),(43,'2023_05_22_171113_create_incorpora_table',0),(44,'2023_05_22_171113_create_integra_table',0),(45,'2023_05_22_171113_create_model_has_permissions_table',0),(46,'2023_05_22_171113_create_model_has_roles_table',0),(47,'2023_05_22_171113_create_organizada_table',0),(48,'2023_05_22_171113_create_password_reset_tokens_table',0),(49,'2023_05_22_171113_create_permissions_table',0),(50,'2023_05_22_171113_create_personal_access_tokens_table',0),(51,'2023_05_22_171113_create_qualificada_table',0),(52,'2023_05_22_171113_create_realiza_table',0),(53,'2023_05_22_171113_create_responde_table',0),(54,'2023_05_22_171113_create_role_has_permissions_table',0),(55,'2023_05_22_171113_create_roles_table',0),(56,'2023_05_22_171113_create_rotulada_table',0),(57,'2023_05_22_171113_create_sessions_table',0),(58,'2023_05_22_171113_create_telefone_table',0),(59,'2023_05_22_171113_create_users_table',0),(60,'2023_05_22_171113_create_utiliza_table',0),(61,'2023_05_22_171116_add_foreign_keys_to_ALUNO_table',0),(62,'2023_05_22_171116_add_foreign_keys_to_ASSUNTO_table',0),(63,'2023_05_22_171116_add_foreign_keys_to_CONCURSO_table',0),(64,'2023_05_22_171116_add_foreign_keys_to_CONTABANCARIA_table',0),(65,'2023_05_22_171116_add_foreign_keys_to_CORRECAO_table',0),(66,'2023_05_22_171116_add_foreign_keys_to_CURSO_table',0),(67,'2023_05_22_171116_add_foreign_keys_to_FATURA_compra_table',0),(68,'2023_05_22_171116_add_foreign_keys_to_MODULO_table',0),(69,'2023_05_22_171116_add_foreign_keys_to_PEDIDOREEMBOLSO_table',0),(70,'2023_05_22_171116_add_foreign_keys_to_PROFESSOR_table',0),(71,'2023_05_22_171116_add_foreign_keys_to_QUESTAO_table',0),(72,'2023_05_22_171116_add_foreign_keys_to_abrange_table',0),(73,'2023_05_22_171116_add_foreign_keys_to_acrescenta_table',0),(74,'2023_05_22_171116_add_foreign_keys_to_agrega_table',0),(75,'2023_05_22_171116_add_foreign_keys_to_agrupa_table',0),(76,'2023_05_22_171116_add_foreign_keys_to_alternativa_table',0),(77,'2023_05_22_171116_add_foreign_keys_to_categoriza_table',0),(78,'2023_05_22_171116_add_foreign_keys_to_detalhada_table',0),(79,'2023_05_22_171116_add_foreign_keys_to_emprega_table',0),(80,'2023_05_22_171116_add_foreign_keys_to_endereco_table',0),(81,'2023_05_22_171116_add_foreign_keys_to_engloba_table',0),(82,'2023_05_22_171116_add_foreign_keys_to_escreve_table',0),(83,'2023_05_22_171116_add_foreign_keys_to_especificada_table',0),(84,'2023_05_22_171116_add_foreign_keys_to_explicada_table',0),(85,'2023_05_22_171116_add_foreign_keys_to_foca_table',0),(86,'2023_05_22_171116_add_foreign_keys_to_focada_table',0),(87,'2023_05_22_171116_add_foreign_keys_to_incorpora_table',0),(88,'2023_05_22_171116_add_foreign_keys_to_integra_table',0),(89,'2023_05_22_171116_add_foreign_keys_to_model_has_permissions_table',0),(90,'2023_05_22_171116_add_foreign_keys_to_model_has_roles_table',0),(91,'2023_05_22_171116_add_foreign_keys_to_organizada_table',0),(92,'2023_05_22_171116_add_foreign_keys_to_qualificada_table',0),(93,'2023_05_22_171116_add_foreign_keys_to_realiza_table',0),(94,'2023_05_22_171116_add_foreign_keys_to_responde_table',0),(95,'2023_05_22_171116_add_foreign_keys_to_role_has_permissions_table',0),(96,'2023_05_22_171116_add_foreign_keys_to_rotulada_table',0),(97,'2023_05_22_171116_add_foreign_keys_to_telefone_table',0),(98,'2023_05_22_171116_add_foreign_keys_to_utiliza_table',0);
-/*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 
 --
 -- Table structure for table `model_has_permissions`
@@ -80,9 +71,6 @@ CREATE TABLE `model_has_permissions` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `model_has_permissions`
---
-
 -- Table structure for table `model_has_roles`
 --
 
@@ -101,14 +89,6 @@ CREATE TABLE `model_has_roles` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `model_has_roles`
---
-
-/*!40000 ALTER TABLE `model_has_roles` DISABLE KEYS */;
-INSERT INTO `model_has_roles` VALUES (53,'App\\Models\\User',1),(53,'App\\Models\\User',121),(55,'App\\Models\\User',117),(55,'App\\Models\\User',118),(55,'App\\Models\\User',119),(55,'App\\Models\\User',120),(55,'App\\Models\\User',122),(55,'App\\Models\\User',124),(55,'App\\Models\\User',125),(55,'App\\Models\\User',126),(55,'App\\Models\\User',127),(55,'App\\Models\\User',128),(55,'App\\Models\\User',129),(55,'App\\Models\\User',130),(55,'App\\Models\\User',131),(55,'App\\Models\\User',132),(55,'App\\Models\\User',133),(55,'App\\Models\\User',134),(55,'App\\Models\\User',135),(56,'App\\Models\\User',2),(56,'App\\Models\\User',122),(56,'App\\Models\\User',123);
-/*!40000 ALTER TABLE `model_has_roles` ENABLE KEYS */;
-
---
 -- Table structure for table `password_reset_tokens`
 --
 
@@ -122,14 +102,6 @@ CREATE TABLE `password_reset_tokens` (
   PRIMARY KEY (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `password_reset_tokens`
---
-
-/*!40000 ALTER TABLE `password_reset_tokens` DISABLE KEYS */;
-INSERT INTO `password_reset_tokens` VALUES ('admin@gmail.com','$2y$10$ONEJHxn.liOO7rLG11TkaOJeRnE6v8OmPg3JpiNCiVWfaEjqgU39a','2023-12-27 18:09:48'),('aluno6@gmail.com','$2y$10$sGKFaUS9DI4a.VxsdzFbDOurxY62mMeHgZkmBOuGSRLDqOraX7LH2','2023-12-23 19:03:14'),('staff@gmail.com','$2y$10$wu4ni2AHsaZ5FxdYCC.93ux6m2ENwjiZPZrB1554UMwMzkoDys56O','2023-12-23 19:15:41');
-/*!40000 ALTER TABLE `password_reset_tokens` ENABLE KEYS */;
 
 --
 -- Table structure for table `permissions`
@@ -148,47 +120,6 @@ CREATE TABLE `permissions` (
   UNIQUE KEY `permissions_name_guard_name_unique` (`name`,`guard_name`)
 ) ENGINE=InnoDB AUTO_INCREMENT=169 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `permissions`
---
-
-/*!40000 ALTER TABLE `permissions` DISABLE KEYS */;
-
-INSERT INTO `permissions` (`id`, `name`, `guard_name`, `createdAt`, `updatedAt`) VALUES
-(118,	'create role',	'web',	'2023-07-22 01:14:31',	'2023-07-22 01:14:31'),
-(119,	'update role',	'web',	'2023-07-22 01:14:45',	'2023-07-22 01:14:45'),
-(120,	'delete role',	'web',	'2023-07-22 01:14:52',	'2023-07-22 01:14:52'),
-(121,	'read role',	'web',	'2023-07-22 04:14:44',	'2023-07-22 04:14:44'),
-(122,	'create permission',	'web',	'2023-07-22 04:33:56',	'2023-07-22 04:33:56'),
-(123,	'update permission',	'web',	'2023-07-22 04:34:05',	'2023-07-22 04:34:05'),
-(124,	'delete permission',	'web',	'2023-07-22 04:34:16',	'2023-07-22 04:34:16'),
-(125,	'read permission',	'web',	'2023-07-22 04:34:26',	'2023-07-22 04:34:26'),
-(150,	'create usuario',	'web',	'2023-07-22 05:30:48',	'2023-07-22 05:30:48'),
-(151,	'update usuario',	'web',	'2023-07-22 05:30:57',	'2025-03-13 10:03:04'),
-(152,	'delete usuario',	'web',	'2023-07-22 05:31:08',	'2023-07-22 05:31:08'),
-(153,	'read usuario',	'web',	'2023-07-22 05:31:14',	'2023-07-22 05:31:14'),
-(168,	'read users/search',	'web',	'2025-05-06 08:41:33',	'2025-05-06 08:41:33'),
-(169,	'read questao',	'web',	'2025-11-16 22:35:03',	'2025-11-16 22:35:03'),
-(170,	'create questao',	'web',	'2025-11-16 22:35:13',	'2025-11-16 22:35:13'),
-(171,	'delete questao',	'web',	'2025-11-16 22:35:22',	'2025-11-16 22:35:22'),
-(172,	'create prova',	'web',	'2025-11-16 22:35:31',	'2025-11-16 22:35:31'),
-(173,	'update prova',	'web',	'2025-11-16 22:35:38',	'2025-11-16 22:35:38'),
-(174,	'read prova',	'web',	'2025-11-16 22:35:44',	'2025-11-16 22:35:44'),
-(175,	'delete prova',	'web',	'2025-11-16 22:35:50',	'2025-11-16 22:35:50'),
-(176,	'update questao',	'web',	'2025-11-17 00:42:56',	'2025-11-17 00:42:56'),
-(177,	'read alternativa',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
-(178,	'create alternativa',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
-(179,	'update alternativa',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
-(180,	'delete alternativa',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
-(181,	'read questao student',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
-(182,	'answer questao',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
-(183,	'participate prova',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
-(184,	'view prova results',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
-(185,	'redo prova',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
-(186,	'read prova student',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05'),
-(187,	'manage prova questions',	'web',	'2025-11-21 00:56:05',	'2025-11-21 00:56:05');
-/*!40000 ALTER TABLE `permissions` ENABLE KEYS */;
 
 --
 -- Table structure for table `personal_access_tokens`
@@ -215,8 +146,6 @@ CREATE TABLE `personal_access_tokens` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
-
---
 -- Table structure for table `role_has_permissions`
 --
 
@@ -232,66 +161,6 @@ CREATE TABLE `role_has_permissions` (
   CONSTRAINT `role_has_permissions_role_id_fk` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `role_has_permissions`
---
-
-/*!40000 ALTER TABLE `role_has_permissions` DISABLE KEYS */;
-
-INSERT INTO `role_has_permissions` (`permission_id`, `role_id`) VALUES
-(118,	53),
-(119,	53),
-(120,	53),
-(121,	53),
-(122,	53),
-(123,	53),
-(124,	53),
-(125,	53),
-(150,	53),
-(151,	53),
-(152,	53),
-(153,	53),
-(168,	53),
-(169,	53),
-(170,	53),
-(171,	53),
-(172,	53),
-(173,	53),
-(174,	53),
-(175,	53),
-(176,	53),
-(177,	53),
-(178,	53),
-(179,	53),
-(180,	53),
-(181,	53),
-(182,	53),
-(183,	53),
-(184,	53),
-(185,	53),
-(186,	53),
-(187,	53),
-(174,	55),
-(181,	55),
-(182,	55),
-(183,	55),
-(184,	55),
-(185,	55),
-(153,	56),
-(169,	56),
-(170,	56),
-(172,	56),
-(173,	56),
-(174,	56),
-(176,	56),
-(177,	56),
-(178,	56),
-(179,	56),
-(186,	56),
-(187,	56);
-
-/*!40000 ALTER TABLE `role_has_permissions` ENABLE KEYS */;
 
 --
 -- Table structure for table `roles`
@@ -310,14 +179,6 @@ CREATE TABLE `roles` (
   UNIQUE KEY `roles_name_guard_unique` (`name`,`guard_name`)
 ) ENGINE=InnoDB AUTO_INCREMENT=57 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `roles`
---
-
-/*!40000 ALTER TABLE `roles` DISABLE KEYS */;
-INSERT INTO `roles` VALUES (53,'admin','web','2023-07-16 09:24:47','2023-07-16 09:24:47'),(55,'client','web','2023-07-16 09:25:14','2025-04-18 21:14:33'),(56,'staff','web','2023-07-16 09:35:16','2023-07-16 09:35:16');
-/*!40000 ALTER TABLE `roles` ENABLE KEYS */;
 
 --
 -- Table structure for table `users`
@@ -340,149 +201,126 @@ CREATE TABLE `users` (
   `lastIpAddress` varchar(46) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `telefone` bigint DEFAULT NULL,
   `fotoPerfil` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `deletedAt` timestamp NULL DEFAULT NULL,
 
   CONSTRAINT users_PK PRIMARY KEY (id),
 
-  UNIQUE KEY `users_email_uk` (`email`), 
+  UNIQUE KEY `users_email_uk` (`email`),
   UNIQUE KEY `users_cpf_uk` (`cpf`)
 ) ENGINE=InnoDB AUTO_INCREMENT=136 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `users`
+-- Table structure for table `AREA_CONHECIMENTO`
 --
 
-INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `createdAt`, `updatedAt`, `cpf`, `dataNascimento`, `status`, `lastIpAddress`) 
-VALUES (121, 'admin', 'admin@gmail.com', '2023-12-27 19:22:54', '$2y$10$thcUoum9Gv0LSvlts68PL.ulyMcyWkMk5YVLmJZSlJAuDlXRavOYe', '2023-09-26 21:00:16', '2025-05-17 05:54:53', 03107625108, NULL, '1', NULL);
+DROP TABLE IF EXISTS `AREA_CONHECIMENTO`;
+CREATE TABLE AREA_CONHECIMENTO (
+    idArea INT AUTO_INCREMENT,
+    sigla VARCHAR(10) NOT NULL,
+    nome VARCHAR(50) NOT NULL,
 
+    CONSTRAINT AREA_CONHECIMENTO_PK PRIMARY KEY (idArea),
 
+    CONSTRAINT AREA_CONHECIMENTO_SIGLA_UQ UNIQUE (sigla)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Table structure for table `PROVA`
+--
+
+DROP TABLE IF EXISTS `PROVA`;
 CREATE TABLE PROVA (
     idProva INT AUTO_INCREMENT,
     titulo VARCHAR(100) NOT NULL,
     tempoMaximo INT,
-    dataHoraAplicacao DATE,
-    dataHoraInicio DATETIME,
-    dataHoraFim DATETIME,
     salvarTempoResposta TINYINT,
     createdBy INT,
-    
+    ultimaAnalise LONGTEXT NULL DEFAULT NULL,
+
     CONSTRAINT PROVA_PK PRIMARY KEY (idProva),
 
-    CONSTRAINT PROVA_users_FK 
-        FOREIGN KEY (createdBy) 
-        REFERENCES users(id) 
-        ON DELETE SET NULL 
+    CONSTRAINT PROVA_users_FK
+        FOREIGN KEY (createdBy)
+        REFERENCES users(id)
+        ON DELETE SET NULL
         ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE ALTERNATIVA (
-    idAlternativa INT AUTO_INCREMENT,
-    descricao TEXT,
-    idQuestao INT NOT NULL,
-    
-    CONSTRAINT ALTERNATIVA_PK PRIMARY KEY (idAlternativa),
+--
+-- Table structure for table `QUESTAO`
+--
 
-    CONSTRAINT ALTERNATIVA_QUESTAO_FK 
-        FOREIGN KEY (idQuestao) 
-        REFERENCES QUESTAO(idQuestao) 
-        ON DELETE CASCADE 
-        ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
+DROP TABLE IF EXISTS `QUESTAO`;
 CREATE TABLE QUESTAO (
     idQuestao INT AUTO_INCREMENT,
-    nome TEXT,
-    descricao TEXT,
-    opcaoCorreta INT,
+    nome TEXT NOT NULL,
+    descricao TEXT NOT NULL,
     dificuldade ENUM('FACIL', 'MEDIA', 'DIFICIL', 'MUITO_DIFICIL'),
-    areaConhecimento ENUM('CN','COD','HUM','MAT') NULL,
-    idProva INT NULL,
+    idArea INT NOT NULL,
 
     CONSTRAINT QUESTAO_PK PRIMARY KEY (idQuestao),
-    
-    CONSTRAINT QUESTAO_ALTERNATIVA_FK 
-        FOREIGN KEY (opcaoCorreta) 
-        REFERENCES ALTERNATIVA(idAlternativa) 
-        ON DELETE SET NULL 
+
+    CONSTRAINT QUESTAO_AREA_FK
+        FOREIGN KEY (idArea)
+        REFERENCES AREA_CONHECIMENTO(idArea)
+        ON DELETE RESTRICT
         ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE contem (
-    idProva INT NOT NULL,
+--
+-- Table structure for table `ALTERNATIVA`
+--
+
+DROP TABLE IF EXISTS `ALTERNATIVA`;
+CREATE TABLE ALTERNATIVA (
+    idAlternativa INT AUTO_INCREMENT,
+    descricao TEXT NOT NULL,
     idQuestao INT NOT NULL,
-    
-    CONSTRAINT contem_PK PRIMARY KEY (idProva, idQuestao),
-    
-    CONSTRAINT contem_PROVA_FK 
-        FOREIGN KEY (idProva) 
-        REFERENCES PROVA(idProva) 
-        ON DELETE CASCADE 
-        ON UPDATE CASCADE,
-    
-    CONSTRAINT contem_QUESTAO_FK 
-        FOREIGN KEY (idQuestao) 
-        REFERENCES QUESTAO(idQuestao) 
-        ON DELETE CASCADE 
-        ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    alternativaCorreta BOOLEAN NOT NULL DEFAULT FALSE,
 
-CREATE TABLE RESPONDE (
-    idResposta INT AUTO_INCREMENT,
-    cpf BIGINT,
-    idQuestao INT,
-    idProva INT NOT NULL,
-    resposta INT,
-    dataHoraResposta DATETIME,
+    CONSTRAINT ALTERNATIVA_PK PRIMARY KEY (idAlternativa),
 
-    CONSTRAINT RESPONDE_PK PRIMARY KEY (idResposta),
-
-    CONSTRAINT RESPONDE_UQ UNIQUE (cpf, idQuestao, idProva),
-
-    CONSTRAINT RESPONDE_users_FK
-        FOREIGN KEY (cpf)
-        REFERENCES users(cpf)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE,
-
-    CONSTRAINT RESPONDE_QUESTAO_FK
+    CONSTRAINT ALTERNATIVA_QUESTAO_FK
         FOREIGN KEY (idQuestao)
         REFERENCES QUESTAO(idQuestao)
         ON DELETE CASCADE
-        ON UPDATE CASCADE,
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-    CONSTRAINT RESPONDE_PROVA_FK
+--
+-- Table structure for table `contem`
+--
+
+DROP TABLE IF EXISTS `contem`;
+CREATE TABLE contem (
+    idProva INT NOT NULL,
+    idQuestao INT NOT NULL,
+
+    CONSTRAINT contem_PK PRIMARY KEY (idProva, idQuestao),
+
+    CONSTRAINT contem_PROVA_FK
         FOREIGN KEY (idProva)
         REFERENCES PROVA(idProva)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT contem_QUESTAO_FK
+        FOREIGN KEY (idQuestao)
+        REFERENCES QUESTAO(idQuestao)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE realiza_prova (
-    cpf BIGINT,
-    idProva INT,
-    dataHoraInicio DATETIME,
-    dataHoraFim DATETIME,
-    finalizada BOOLEAN DEFAULT FALSE,
+--
+-- Table structure for table `APLICACAO_PROVA`
+--
 
-    CONSTRAINT realiza_prova_PK PRIMARY KEY (cpf, idProva),
-
-    CONSTRAINT realiza_prova_users_FK
-        FOREIGN KEY (cpf)
-        REFERENCES users(cpf)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE,
-
-    CONSTRAINT realiza_prova_PROVA_FK
-        FOREIGN KEY (idProva)
-        REFERENCES PROVA(idProva)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
+DROP TABLE IF EXISTS `APLICACAO_PROVA`;
 CREATE TABLE APLICACAO_PROVA (
     idAplicacao    INT AUTO_INCREMENT,
     idProva        INT NOT NULL,
-    tipo           ENUM('CN', 'COD', 'HUM', 'MAT', 'GERAL') NOT NULL,
+    idArea         INT NOT NULL,
     dataHoraInicio DATETIME NOT NULL,
     dataHoraFim    DATETIME NOT NULL,
 
@@ -492,54 +330,88 @@ CREATE TABLE APLICACAO_PROVA (
         FOREIGN KEY (idProva) REFERENCES PROVA(idProva)
         ON DELETE CASCADE ON UPDATE CASCADE,
 
-    CONSTRAINT APLICACAO_PROVA_TIPO_UQ UNIQUE (idProva, tipo)
+    CONSTRAINT APLICACAO_PROVA_AREA_FK
+        FOREIGN KEY (idArea) REFERENCES AREA_CONHECIMENTO(idArea)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+
+    CONSTRAINT APLICACAO_PROVA_AREA_UQ UNIQUE (idProva, idArea)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-ALTER TABLE PROVA
-    DROP COLUMN dataHoraAplicacao,
-    DROP COLUMN dataHoraInicio,
-    DROP COLUMN dataHoraFim;
+--
+-- Table structure for table `RESPOSTA`
+--
 
-ALTER TABLE realiza_prova
-    DROP FOREIGN KEY realiza_prova_PROVA_FK,
-    DROP PRIMARY KEY,
-    ADD COLUMN idAplicacao INT NOT NULL AFTER idProva,
-    ADD CONSTRAINT realiza_prova_PK
-        PRIMARY KEY (cpf, idAplicacao),
-    ADD CONSTRAINT realiza_prova_APLICACAO_FK
-        FOREIGN KEY (idAplicacao) REFERENCES APLICACAO_PROVA(idAplicacao)
-        ON DELETE CASCADE ON UPDATE CASCADE;
+DROP TABLE IF EXISTS `RESPOSTA`;
+CREATE TABLE RESPOSTA (
+    idResposta INT AUTO_INCREMENT,
+    cpf BIGINT NOT NULL,
+    idQuestao INT NOT NULL,
+    idAplicacao INT NOT NULL,
+    resposta INT,
+    dataHoraResposta DATETIME,
 
-ALTER TABLE RESPONDE
-    DROP FOREIGN KEY RESPONDE_PROVA_FK,
-    DROP INDEX RESPONDE_UQ,
-    ADD COLUMN idAplicacao INT NOT NULL AFTER idProva,
-    ADD CONSTRAINT RESPONDE_UQ UNIQUE (cpf, idQuestao, idAplicacao),
-    ADD CONSTRAINT RESPONDE_APLICACAO_FK
-        FOREIGN KEY (idAplicacao) REFERENCES APLICACAO_PROVA(idAplicacao)
-        ON DELETE CASCADE ON UPDATE CASCADE;
+    CONSTRAINT RESPOSTA_PK PRIMARY KEY (idResposta),
 
-ALTER TABLE ALTERNATIVA
-    ADD COLUMN alternativaCorreta BOOLEAN NOT NULL DEFAULT FALSE;
+    CONSTRAINT RESPOSTA_UQ UNIQUE (cpf, idQuestao, idAplicacao),
 
-ALTER TABLE QUESTAO
-    DROP FOREIGN KEY QUESTAO_ALTERNATIVA_FK,
-    DROP COLUMN opcaoCorreta;
+    CONSTRAINT RESPOSTA_users_FK
+        FOREIGN KEY (cpf)
+        REFERENCES users(cpf)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
 
-ALTER TABLE realiza_prova
-    DROP COLUMN idProva;
+    CONSTRAINT RESPOSTA_QUESTAO_FK
+        FOREIGN KEY (idQuestao)
+        REFERENCES QUESTAO(idQuestao)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
 
-ALTER TABLE RESPONDE
-    DROP COLUMN idProva,
-    ADD CONSTRAINT RESPONDE_ALTERNATIVA_FK
+    CONSTRAINT RESPOSTA_APLICACAO_FK
+        FOREIGN KEY (idAplicacao)
+        REFERENCES APLICACAO_PROVA(idAplicacao)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT RESPOSTA_ALTERNATIVA_FK
         FOREIGN KEY (resposta)
         REFERENCES ALTERNATIVA(idAlternativa)
-        ON DELETE SET NULL ON UPDATE CASCADE;
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Table structure for table `realiza_prova`
+--
 
-ALTER TABLE migration ADD COLUMN pontuacao INT NULL;
-ALTER TABLE realiza_prova ADD COLUMN pontuacao INT NULL;
+DROP TABLE IF EXISTS `realiza_prova`;
+CREATE TABLE realiza_prova (
+    cpf BIGINT,
+    idAplicacao INT NOT NULL,
+    dataHoraInicio DATETIME,
+    dataHoraFim DATETIME,
+    finalizada BOOLEAN DEFAULT FALSE,
+    pontuacao INT NULL,
 
+    CONSTRAINT realiza_prova_PK PRIMARY KEY (cpf, idAplicacao),
 
-ALTER TABLE PROVA
-    ADD COLUMN last_analyses JSON NULL DEFAULT NULL;
+    CONSTRAINT realiza_prova_users_FK
+        FOREIGN KEY (cpf)
+        REFERENCES users(cpf)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+
+    CONSTRAINT realiza_prova_APLICACAO_FK
+        FOREIGN KEY (idAplicacao)
+        REFERENCES APLICACAO_PROVA(idAplicacao)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
