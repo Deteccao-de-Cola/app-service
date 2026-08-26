@@ -155,6 +155,31 @@ class DetectionApiController extends Controller
             ->header('Content-Type', 'application/json');
     }
 
+    public function entregaJaccard(Request $request)
+    {
+        $response = Http::timeout(300)->get(
+            'http://detection-service:8000/api/entrega-jaccard/',
+            ['force' => $request->boolean('force') ? 1 : 0]
+        );
+
+        return response($response->body(), $response->status())
+            ->header('Content-Type', 'application/json');
+    }
+
+    public function entregaJaccardPermutacao(Request $request)
+    {
+        $response = Http::timeout(300)->get(
+            'http://detection-service:8000/api/entrega-jaccard/permutacao',
+            [
+                'force' => $request->boolean('force') ? 1 : 0,
+                'permutacoes' => $request->input('permutacoes', 2000),
+            ]
+        );
+
+        return response($response->body(), $response->status())
+            ->header('Content-Type', 'application/json');
+    }
+
     public function proxyHeatmap(string $filename)
     {
         if (!preg_match('/^[a-zA-Z0-9_\-]+\.png$/', $filename)) {
@@ -174,15 +199,15 @@ class DetectionApiController extends Controller
     public function importarCSV(Request $request)
     {
         $request->validate([
-            'titulo'       => 'required|string',
-            'periodo'      => 'required|in:matutino,vespertino',
-            'semestre'     => 'required|string',
-            'turma_ano'    => 'required|integer|in:1,2,3',
-            'grupo'        => 'nullable|string',
-            'arquivo_cod'  => 'nullable|file|mimes:csv,txt',
-            'arquivo_cn'   => 'nullable|file|mimes:csv,txt',
-            'arquivo_hum'  => 'nullable|file|mimes:csv,txt',
-            'arquivo_mat'  => 'nullable|file|mimes:csv,txt',
+            'titulo' => 'required|string',
+            'periodo' => 'required|in:matutino,vespertino',
+            'semestre' => 'required|string',
+            'turma_ano' => 'required|integer|in:1,2,3',
+            'grupo' => 'nullable|string',
+            'arquivo_cod' => 'nullable|file|mimes:csv,txt',
+            'arquivo_cn' => 'nullable|file|mimes:csv,txt',
+            'arquivo_hum' => 'nullable|file|mimes:csv,txt',
+            'arquivo_mat' => 'nullable|file|mimes:csv,txt',
         ]);
 
         $http = Http::timeout(120)->asMultipart();
@@ -199,11 +224,11 @@ class DetectionApiController extends Controller
         }
 
         $response = $http->post('http://detection-service:8000/api/importacao/importar', [
-            'titulo'    => $request->input('titulo'),
-            'periodo'   => $request->input('periodo'),
-            'semestre'  => $request->input('semestre'),
+            'titulo' => $request->input('titulo'),
+            'periodo' => $request->input('periodo'),
+            'semestre' => $request->input('semestre'),
             'turma_ano' => $request->input('turma_ano'),
-            'grupo'     => $request->input('grupo', ''),
+            'grupo' => $request->input('grupo', ''),
         ]);
 
         return response()->json($response->json(), $response->status());
