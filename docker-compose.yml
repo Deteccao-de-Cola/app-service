@@ -33,7 +33,21 @@ services:
     ports:
       - "9000:9000"
       
-
+  tcc-cola-queue:
+    image: guipeeix/app-service:latest
+    container_name: tcc-cola-queue
+    restart: unless-stopped
+    working_dir: /var/www/html/tcc-cola
+    command: php artisan queue:work --queue=sequencial
+    volumes:
+      - ./src:/var/www/html/tcc-cola
+      - /var/www/html/tcc-cola/vendor
+      - ./php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - tcc-cola-network
+    depends_on:
+      - db-tcc-cola
+      - tcc-cola-back
 
   db-tcc-cola:
     container_name: tcc-cola

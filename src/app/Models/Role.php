@@ -12,4 +12,7 @@ class Role extends SpatieRole
     protected $fillable = ['name', 'guard_name'];
     protected $hidden = ['pivot'];
     public $guard_name = 'web';
+
+    public const CREATED_AT = 'createdAt';
+    public const UPDATED_AT = 'updatedAt';
 }
