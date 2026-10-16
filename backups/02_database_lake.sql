@@ -2,7 +2,7 @@ CREATE TABLE respostas_lake (
     id INT NOT NULL AUTO_INCREMENT,
     sourceId INT NOT NULL,
     contestId INT NULL,
-    respondidaEm DATETIME NOT NULL,
+    respondidaEm DATETIME NULL,
     itemId INT NOT NULL,
     respostaUsuario VARCHAR(255),
     userId INT NOT NULL,
