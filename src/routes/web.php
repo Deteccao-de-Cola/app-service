@@ -264,6 +264,7 @@ Route::prefix('api/detection')->group(function () {
     // Route::get('jaccard', [DetectionApiController::class, 'jaccard'])->name('alternativas.jaccard');
     // Route::get('damerau-levenshtein', [DetectionApiController::class, 'damerauLevenshtein'])->name('alternativas.damerau_levenshtein');
     Route::get('comparison', [DetectionApiController::class, 'comparison'])->name('alternativas.comparison');
+    Route::get('status/{processamento}', [DetectionApiController::class, 'status'])->name('comparison.status');
     Route::post('importar-csv', [DetectionApiController::class, 'importarCSV'])->name('detection.importar_csv');
     Route::get('entrega-jaccard', [DetectionApiController::class, 'entregaJaccard'])->name('detection.entrega_jaccard');
     Route::get('entrega-jaccard/permutacao', [DetectionApiController::class, 'entregaJaccardPermutacao'])->name('detection.entrega_jaccard_permutacao');

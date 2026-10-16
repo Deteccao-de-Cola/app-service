@@ -415,3 +415,34 @@ CREATE TABLE realiza_prova (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+
+CREATE TABLE `processamentos` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `idProva` INT NOT NULL,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'pendente',
+  `erro` TEXT NULL,
+  `iniciado_em` TIMESTAMP NULL DEFAULT NULL,
+  `concluido_em` TIMESTAMP NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `processamentos_status_index` (`status`),
+  KEY `processamentos_idprova_status_index` (`idProva`, `status`),
+  CONSTRAINT `processamentos_idprova_foreign`
+    FOREIGN KEY (`idProva`) REFERENCES `PROVA` (`idProva`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE `jobs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `queue` VARCHAR(255) NOT NULL,
+  `payload` LONGTEXT NOT NULL,
+  `attempts` TINYINT UNSIGNED NOT NULL,
+  `reserved_at` INT UNSIGNED NULL,
+  `available_at` INT UNSIGNED NOT NULL,
+  `created_at` INT UNSIGNED NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `jobs_queue_index` (`queue`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

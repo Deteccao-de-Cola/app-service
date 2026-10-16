@@ -4,129 +4,14 @@ namespace App\Http\Controllers\System;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RetriveAnalyticsRequest;
+use App\Jobs\AnalisarProva;
+use App\Models\Processamento;
 use App\Models\PROVA;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 class DetectionApiController extends Controller
 {
-    // public function jaccard(RetriveAnalyticsRequest $request)
-    // {
-    //     $this->migrarRespostas($request->examId);
-
-    //     $response = Http::get(
-    //         'http://detection-service:8000/api/jaccard/compare',
-    //         [
-    //             'examId' => $request->examId,
-    //             'jaccardIndex' => $request->jaccardIndex,
-    //         ]
-    //     );
-
-    //     return $response->json();
-    // }
-
-    // public function damerauLevenshtein(RetriveAnalyticsRequest $request)
-    // {
-    //     $this->migrarRespostas($request->examId);
-
-    //     $response = Http::get(
-    //         'http://detection-service:8000/api/damerau_levenshtein/compare',
-    //         [
-    //             'examId' => $request->examId,
-    //             'demearauLevenshteinIndex' => $request->jaccardIndex,
-    //         ]
-    //     );
-
-    //     return $response->json();
-    // }
-
-    public function migrarRespostas($contestId)
-    {
-        $sourceId = 1;
-
-        $totalExcluidos = DB::table('respostas_lake')
-            ->where('contestId', $contestId)
-            ->where('sourceId', $sourceId)
-            ->delete();
-        // $totalExcluidos = DB::table('respostas_lake')->delete();
-
-        // $respostasMigradas = DB::table('RESPOSTA as r')
-        //     ->join('users as u', 'r.cpf', '=', 'u.cpf')
-        //     ->join('APLICACAO_PROVA as ap', 'r.idAplicacao', '=', 'ap.idAplicacao')
-        //     ->where('ap.idProva', $contestId)
-        //     ->whereNotNull('u.id')
-        //     ->whereIn('u.id', function ($query) use ($contestId) {
-        //         $query->select('u2.id')
-        //             ->from('users as u2')
-        //             ->join('RESPOSTA as r2', 'r2.cpf', '=', 'u2.cpf')
-        //             ->join('APLICACAO_PROVA as ap2', 'r2.idAplicacao', '=', 'ap2.idAplicacao')
-        //             ->where('ap2.idProva', $contestId)
-        //             ->groupBy('u2.id')
-        //             ->havingRaw('COUNT(DISTINCT r2.idAplicacao) >= 3');
-        //     })
-        //     ->get([
-        //         'r.dataHoraResposta',
-        //         'r.idQuestao',
-        //         'r.resposta',
-        //         'u.id as userId'
-        //     ]);
-        $respostasMigradas = DB::select("
-                SELECT
-                    r.dataHoraResposta,
-                    r.idQuestao,
-                    r.resposta,
-                    u.id           AS userId,
-                    area.sigla     AS tipoProva,
-                    rp.dataHoraFim,
-                    p.salvarTempoResposta
-                FROM RESPOSTA AS r
-                INNER JOIN users AS u
-                    ON u.cpf = r.cpf
-                INNER JOIN APLICACAO_PROVA AS ap
-                    ON ap.idAplicacao = r.idAplicacao
-                INNER JOIN AREA_CONHECIMENTO AS area
-                    ON area.idArea = ap.idArea
-                INNER JOIN realiza_prova AS rp
-                    ON rp.idAplicacao = ap.idAplicacao
-                AND rp.cpf = r.cpf
-                INNER JOIN PROVA AS p
-                    ON p.idProva = ap.idProva
-                WHERE ap.idProva = ?
-                AND u.id IS NOT NULL
-            ", [$contestId]);
-
-        $totalInseridos = 0;
-
-        if (!empty($respostasMigradas)) {
-            $dados = [];
-            foreach ($respostasMigradas as $resposta) {
-                $dados[] = [
-                    'sourceId' => $sourceId,
-                    'contestId' => $contestId,
-                    'respondidaEm' => $resposta->dataHoraResposta,
-                    'itemId' => $resposta->idQuestao,
-                    'respostaUsuario' => $resposta->resposta,
-                    'userId' => $resposta->userId,
-                    'tipoProva' => $resposta->tipoProva,
-                    'dataHoraFim' => $resposta->dataHoraFim,
-                ];
-            }
-
-            foreach (array_chunk($dados, 1000) as $chunk) {
-                DB::table('respostas_lake')->insert($chunk);
-            }
-            $totalInseridos = count($dados);
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Migração concluída com sucesso',
-            'total_excluidos' => $totalExcluidos,
-            'total_inseridos' => $totalInseridos
-        ], 200);
-    }
-
     public function comparison(RetriveAnalyticsRequest $request)
     {
         $prova = PROVA::findOrFail($request->examId);
@@ -136,23 +21,37 @@ class DetectionApiController extends Controller
                 ->header('Content-Type', 'application/json');
         }
 
-        $this->migrarRespostas($request->examId);
+        $processamento = Processamento::where('idProva', $prova->idProva)
+        ->whereIn('status', ['pendente', 'processando'])
+        ->first();
 
-        $metric = $request->input('metric', 'both');
+        if (! $processamento) {
+            $processamento = Processamento::create(['idProva' => $prova->idProva]);
 
-        $response = Http::timeout(1200)->get(
-            'http://detection-service:8000/api/comparison/compare',
-            [
-                'examId' => $request->examId,
-                'metric' => $metric
-            ]
-        );
+            AnalisarProva::dispatch($processamento, $request->input('metric', 'both'))
+                ->onQueue('sequencial');
+        }
+        
+        return response()->json([
+            'processamentoId' => $processamento->id,
+            'status' => $processamento->status,
+            'posicao' => $processamento->status === 'pendente' ? $processamento->posicaoNaFila() : null,
+            'consultarEm' => route('comparison.status', $processamento),
+        ], 202);
 
-        $prova->ultimaAnalise = $response->body();
-        $prova->save();
+    }
 
-        return response($response->body(), 200)
-            ->header('Content-Type', 'application/json');
+    public function status(Processamento $processamento)
+    {
+        $status = $processamento->status;
+
+        return response()->json([
+            'processamentoId' => $processamento->id,
+            'status' => $status,
+            'posicao' => $status === 'pendente' ? $processamento->posicaoNaFila() : null,
+            'resultado' => $status === 'concluido' ? json_decode($processamento->prova->ultimaAnalise) : null,
+            'erro' => $processamento->erro,
+        ]);
     }
 
     public function entregaJaccard(Request $request)
