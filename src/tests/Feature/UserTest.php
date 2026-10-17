@@ -42,6 +42,22 @@ class UserTest extends TestCase
         ]);
     }
 
+    public function test_admin_pode_pesquisar_usuarios_por_nome_ou_email(): void
+    {
+        $porNome = User::factory()->create(['name' => 'Fulano Pesquisavel', 'email' => 'fulano.teste@example.com']);
+        $porEmail = User::factory()->create(['name' => 'Beltrano', 'email' => 'pesquisavel.teste@example.com']);
+        $outro = User::factory()->create(['name' => 'Ciclano', 'email' => 'ciclano.teste@example.com']);
+
+        $response = $this->actingAs($this->admin, 'sanctum')
+            ->getJson('/users?search=pesquisavel');
+
+        $response->assertStatus(200);
+        $ids = collect($response->json('data'))->pluck('id');
+        $this->assertTrue($ids->contains($porNome->id));
+        $this->assertTrue($ids->contains($porEmail->id));
+        $this->assertFalse($ids->contains($outro->id));
+    }
+
     public function test_usuario_autenticado_pode_ver_dados_atuais(): void
     {
         $response = $this->actingAs($this->admin, 'sanctum')
