@@ -14,8 +14,8 @@ class StoreQUESTAORequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nome' => 'required|string|max:255',
             'descricao' => 'required|string',
+            'observacao' => 'required|string',
             'idProva' => 'required|integer|exists:PROVA,idProva',
             'dificuldade' => 'nullable|in:FACIL,MEDIA,DIFICIL,MUITO_DIFICIL',
             'areaConhecimento' => 'required|exists:AREA_CONHECIMENTO,sigla',
@@ -25,12 +25,11 @@ class StoreQUESTAORequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nome.required' => 'O campo Nome da Questão é obrigatório.',
-            'nome.string' => 'O campo Nome da Questão deve ser um texto.',
-            'nome.max' => 'O campo Nome da Questão deve ter no máximo :max caracteres.',
-
             'descricao.required' => 'O campo Descrição da Questão é obrigatório.',
             'descricao.string' => 'O campo Descrição da Questão deve ser um texto.',
+
+            'observacao.required' => 'O campo Observação da Questão é obrigatório.',
+            'observacao.string' => 'O campo Observação da Questão deve ser um texto.',
 
             'idProva.required' => 'O campo ID da Prova é obrigatório.',
             'idProva.integer' => 'O campo ID da Prova deve ser um número inteiro.',

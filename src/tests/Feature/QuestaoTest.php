@@ -44,16 +44,16 @@ class QuestaoTest extends TestCase
     {
         $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson('/questoes', [
-                'nome'        => 'Questão de exemplo',
-                'descricao'   => 'Descrição da questão de exemplo',
+                'descricao'   => 'Questão de exemplo',
+                'observacao'  => 'Descrição da questão de exemplo',
                 'dificuldade' => 'MEDIA',
                 'idProva'     => $this->prova->idProva,
             ]);
 
         $this->actingAs($this->admin, 'sanctum')
             ->postJson('/questoes', [
-                'nome'        => 'Questão de exemplo 2',
-                'descricao'   => 'Descrição da questão de exemplo 2',
+                'descricao'   => 'Questão de exemplo 2',
+                'observacao'  => 'Descrição da questão de exemplo 2',
                 'dificuldade' => 'DIFICIL',
                 'idProva'     => $this->prova->idProva,
             ]);
@@ -65,12 +65,12 @@ class QuestaoTest extends TestCase
 
         $response->assertJsonStructure([
             'data' => [
-                '*' => ['nome', 'descricao', 'dificuldade']
+                '*' => ['descricao', 'observacao', 'dificuldade']
             ]
         ]);
 
-        $response->assertJsonPath('data.0.nome', 'Questão de exemplo');
-        $response->assertJsonPath('data.1.nome', 'Questão de exemplo 2');
+        $response->assertJsonPath('data.0.descricao', 'Questão de exemplo');
+        $response->assertJsonPath('data.1.descricao', 'Questão de exemplo 2');
     }
     /** @var \App\Models\User $user */
     public function test_admin_pode_criar_questao(): void
@@ -78,8 +78,8 @@ class QuestaoTest extends TestCase
 
         $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson('/questoes', [
-                'nome'        => 'Questão de exemplo',
-                'descricao'   => 'Descrição da questão de exemplo',
+                'descricao'   => 'Questão de exemplo',
+                'observacao'  => 'Descrição da questão de exemplo',
                 'dificuldade' => 'MEDIA',
                 'idProva'     => $this->prova->idProva,
             ]);
@@ -87,10 +87,10 @@ class QuestaoTest extends TestCase
 
         $response->assertStatus(201);
 
-        $response->assertJsonPath('data.nome', 'Questão de exemplo');
+        $response->assertJsonPath('data.descricao', 'Questão de exemplo');
 
         $this->assertDatabaseHas('QUESTAO', [
-            'nome' => 'Questão de exemplo',
+            'descricao' => 'Questão de exemplo',
         ]);
     }
 
@@ -99,8 +99,8 @@ class QuestaoTest extends TestCase
 
         $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson('/questoes', [
-                'nome'        => 'Questão de exemplo',
-                'descricao'   => 'Descrição da questão de exemplo',
+                'descricao'   => 'Questão de exemplo',
+                'observacao'  => 'Descrição da questão de exemplo',
                 'dificuldade' => 'MEDIA',
                 'idProva'     => $this->prova->idProva,
             ]);
@@ -109,15 +109,15 @@ class QuestaoTest extends TestCase
 
         $response = $this->actingAs($this->admin, 'sanctum')
             ->put("/questoes/{$idQuestao}", [
-                'nome'        => 'Questão de exemplo etualizado',
+                'descricao'   => 'Questão de exemplo etualizado',
             ]);
 
         $response->assertStatus(200);
-        $response->assertJsonPath('data.nome', 'Questão de exemplo etualizado');
+        $response->assertJsonPath('data.descricao', 'Questão de exemplo etualizado');
 
         $this->assertDatabaseHas('QUESTAO', [
             'idQuestao' => $idQuestao,
-            'nome'      => 'Questão de exemplo etualizado',
+            'descricao' => 'Questão de exemplo etualizado',
         ]);
     }
 
@@ -140,15 +140,15 @@ class QuestaoTest extends TestCase
 
         $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson('/questoes', [
-                'nome'        => 'Questão de exemplo',
-                'descricao'   => 'Descrição da questão de exemplo',
+                'descricao'   => 'Questão de exemplo',
+                'observacao'  => 'Descrição da questão de exemplo',
                 'dificuldade' => 'MEDIA',
                 'idProva'     => $this->prova->idProva,
             ]);
 
         $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson('/questoes/verify-unique', [
-                'nome'        => 'Questão de exemplo 2',
+                'descricao'   => 'Questão de exemplo 2',
             ]);
 
 

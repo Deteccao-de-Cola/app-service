@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * Class QUESTAO
  *
  * @property int $idQuestao
- * @property string|null $nome
  * @property string|null $descricao
+ * @property string|null $observacao
  * @property string|null $dificuldade
  * @property int|null $idArea
  * @property-read string|null $areaConhecimento Sigla da área (via AREA_CONHECIMENTO), mantida como atributo virtual para não quebrar a API existente.
@@ -45,8 +45,8 @@ class QUESTAO extends Model
     ];
 
     protected $fillable = [
-        'nome',
         'descricao',
+        'observacao',
         'dificuldade',
         'idArea',
         'areaConhecimento',

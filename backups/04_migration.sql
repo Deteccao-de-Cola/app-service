@@ -29,7 +29,7 @@ VALUES
   ('3 ano - Vespertino', 90, '2024-01-01', '2024-01-01 07:00:00', '2024-01-01 23:59:59', 0, (SELECT id FROM users WHERE email = 'admin@admin.com'));
 
 
-INSERT INTO QUESTAO (nome)
+INSERT INTO QUESTAO (descricao)
 SELECT DISTINCT
     m.questao
 FROM migration m
@@ -41,7 +41,7 @@ SELECT DISTINCT
     q.idQuestao,
     m.resposta
 FROM migration m
-JOIN QUESTAO q ON q.nome = m.questao
+JOIN QUESTAO q ON q.descricao = m.questao
 WHERE m.periodo = 'matutino'
 AND m.turma_ano = 1
 
@@ -51,7 +51,7 @@ SELECT DISTINCT
     p.idProva,
     q.idQuestao
 FROM migration m
-JOIN QUESTAO q ON q.nome = m.questao
+JOIN QUESTAO q ON q.descricao = m.questao
 JOIN PROVA p   ON p.titulo = '1 ano - Matutino'
 WHERE m.periodo = 'matutino'
 AND m.turma_ano = 1;
@@ -66,7 +66,7 @@ SELECT
     NULL
 FROM migration m
 JOIN users u       ON u.id         = m.user_id
-JOIN QUESTAO q     ON q.nome       = m.questao
+JOIN QUESTAO q     ON q.descricao  = m.questao
 JOIN PROVA p       ON p.titulo     = '1 ano - Matutino'
 JOIN ALTERNATIVA a ON a.idQuestao  = q.idQuestao
                    AND a.descricao = m.resposta

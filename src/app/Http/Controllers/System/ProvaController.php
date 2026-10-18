@@ -362,7 +362,7 @@ class ProvaController extends Controller
         }
 
         $questionList = DB::table('contem')
-            ->select('QUESTAO.idQuestao', 'QUESTAO.nome', 'RESPOSTA.resposta')
+            ->select('QUESTAO.idQuestao', 'QUESTAO.descricao', 'RESPOSTA.resposta')
             ->join('QUESTAO', 'contem.idQuestao', '=', 'QUESTAO.idQuestao')
             ->leftJoin('RESPOSTA', function ($join) use ($cpf, $idAplicacao) {
                 $join->on('QUESTAO.idQuestao', '=', 'RESPOSTA.idQuestao')
@@ -507,7 +507,7 @@ class ProvaController extends Controller
         $questionResults = DB::table('QUESTAO')
             ->select(
                 'QUESTAO.idQuestao',
-                'QUESTAO.nome',
+                'QUESTAO.descricao',
                 DB::raw('(SELECT idAlternativa FROM ALTERNATIVA WHERE idQuestao = QUESTAO.idQuestao AND alternativaCorreta = 1 LIMIT 1) as opcaoCorreta'),
                 'RESPOSTA.resposta',
             )

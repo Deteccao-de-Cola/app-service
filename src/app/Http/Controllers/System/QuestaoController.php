@@ -22,8 +22,8 @@ class QuestaoController extends Controller
 
         $QuestaosList = QUESTAO::query()
             ->with('alternativas')
-            ->when($filters['nome'], function ($query, $nome) {
-                return $query->where('nome', 'LIKE', "%{$nome}%");
+            ->when($filters['descricao'], function ($query, $descricao) {
+                return $query->where('descricao', 'LIKE', "%{$descricao}%");
             })
             // ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
             ->when($filters['idProva'], function ($query, $idProva) {
@@ -56,7 +56,7 @@ class QuestaoController extends Controller
     public function QuestionFiltersRequest(Request $request)
     {
         return [
-            'nome' => $request->input('nome') == 'null' ? null : $request->input('nome'),
+            'descricao' => $request->input('descricao') == 'null' ? null : $request->input('descricao'),
             'idProva' => $request->input('idProva') == 'null' ? null : $request->input('idProva'),
             'areaConhecimento' => $request->input('areaConhecimento') == 'null' ? null : $request->input('areaConhecimento'),
         ];
@@ -73,9 +73,9 @@ class QuestaoController extends Controller
         $cpf = $user->cpf;
 
         $QuestaosList = QUESTAO::query()
-            ->select('QUESTAO.idQuestao AS id', 'QUESTAO.nome')
-            ->when($filters['nome'], function ($query, $nome) {
-                return $query->where('nome', 'LIKE', "%{$nome}%");
+            ->select('QUESTAO.idQuestao AS id', 'QUESTAO.descricao')
+            ->when($filters['descricao'], function ($query, $descricao) {
+                return $query->where('QUESTAO.descricao', 'LIKE', "%{$descricao}%");
             })
             ->when($filters['idProva'], function ($query, $idProva) {
                 return $query->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
@@ -110,8 +110,8 @@ class QuestaoController extends Controller
 
     public function verifyUnique(Request $request)
     {
-        $nome = $request->input('nome');
-        $Questao = QUESTAO::where('nome', $nome)->get();
+        $descricao = $request->input('descricao');
+        $Questao = QUESTAO::where('descricao', $descricao)->get();
         return QuestaoResource::collection($Questao);
     }
 
@@ -134,7 +134,7 @@ class QuestaoController extends Controller
     public function show_simple($idQuestao)
     {
         $question = DB::table('QUESTAO')
-            ->select('QUESTAO.idQuestao AS id', 'nome', 'resposta')
+            ->select('QUESTAO.idQuestao AS id', 'QUESTAO.descricao', 'resposta')
             ->leftJoin('RESPOSTA', 'QUESTAO.idQuestao', '=', 'RESPOSTA.idQuestao')
             ->where('QUESTAO.idQuestao', '=', $idQuestao)
             ->first();
@@ -160,7 +160,7 @@ class QuestaoController extends Controller
             ->value('idProva');
 
         $question = DB::table('QUESTAO')
-            ->select('QUESTAO.idQuestao AS id', 'QUESTAO.nome', 'QUESTAO.descricao', 'RESPOSTA.resposta')
+            ->select('QUESTAO.idQuestao AS id', 'QUESTAO.descricao', 'QUESTAO.observacao', 'RESPOSTA.resposta')
             ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
             ->leftJoin('RESPOSTA', function ($query) use ($cpf, $idAplicacao) {
                 $query->on('QUESTAO.idQuestao', '=', 'RESPOSTA.idQuestao')
