@@ -47,30 +47,52 @@ class ProvaController extends Controller
     public function store(StorePROVARequest $request)
     {
         $validated = $request->validated();
+        $turmas = $validated['turmas'];
+        unset($validated['turmas']);
+
+        // Texto: o MySQL trata número em ENUM('1','2','3') como posição na lista
+        $validated['serie'] = (string) $validated['serie'];
+        $validated['titulo'] = PROVA::tituloGerado($validated, $turmas);
 
         /** @var \App\Models\User $user */
         $user = Auth::user();
         $validated['createdBy'] = $user->id;
 
-        return ProvaResource::make(PROVA::create($validated));
+        $prova = DB::transaction(function () use ($validated, $turmas) {
+            $prova = PROVA::create($validated);
+            $prova->turmas()->createMany(array_map(fn ($letra) => ['letra' => $letra], $turmas));
+            return $prova;
+        });
+
+        return ProvaResource::make($prova->load('turmas'));
     }
 
     public function show(PROVA $Prova)
     {
-        $Prova->load('questoes.alternativas', 'aplicacoes');
+        $Prova->load('questoes.alternativas', 'aplicacoes', 'turmas');
         return ProvaResource::make($Prova);
     }
 
     public function update(UpdatePROVARequest $request, PROVA $Prova)
     {
         $validated = $request->validated();
+        $turmas = $validated['turmas'];
+        unset($validated['turmas']);
+
+        // Texto: o MySQL trata número em ENUM('1','2','3') como posição na lista
+        $validated['serie'] = (string) $validated['serie'];
 
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
         $validated['updatedByUser'] = $user ? $user->id : null;
 
-        $Prova->update($validated);
-        return ProvaResource::make($Prova);
+        DB::transaction(function () use ($Prova, $validated, $turmas) {
+            $Prova->update($validated);
+            $Prova->turmas()->delete();
+            $Prova->turmas()->createMany(array_map(fn ($letra) => ['letra' => $letra], $turmas));
+        });
+
+        return ProvaResource::make($Prova->load('turmas'));
     }
 
     public function destroy(PROVA $Prova)

@@ -233,6 +233,10 @@ DROP TABLE IF EXISTS `PROVA`;
 CREATE TABLE PROVA (
     idProva INT AUTO_INCREMENT,
     titulo VARCHAR(100) NOT NULL,
+    anoAplicacao SMALLINT NOT NULL,
+    serie ENUM('1', '2', '3') NOT NULL,
+    periodo ENUM('matutino', 'vespertino') NOT NULL,
+    bimestre ENUM('1B', '2B') NOT NULL,
     tempoMaximo INT,
     salvarTempoResposta TINYINT,
     createdBy INT,
@@ -240,11 +244,33 @@ CREATE TABLE PROVA (
 
     CONSTRAINT PROVA_PK PRIMARY KEY (idProva),
 
+    -- A prova é identificada por estes campos mais as turmas (PROVA_TURMA)
+    KEY PROVA_IDENTIFICACAO_IDX (anoAplicacao, serie, periodo, bimestre),
+
     CONSTRAINT PROVA_users_FK
         FOREIGN KEY (createdBy)
         REFERENCES users(id)
         ON DELETE SET NULL
         ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Table structure for table `PROVA_TURMA`
+--
+
+DROP TABLE IF EXISTS `PROVA_TURMA`;
+CREATE TABLE PROVA_TURMA (
+    idProva INT NOT NULL,
+    letra   CHAR(1) NOT NULL,
+
+    CONSTRAINT PROVA_TURMA_PK PRIMARY KEY (idProva, letra),
+
+    CONSTRAINT PROVA_TURMA_PROVA_FK
+        FOREIGN KEY (idProva) REFERENCES PROVA(idProva)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+
+    -- ASCII evita a comparação sem distinção de maiúsculas da collation: só passam 'A' (65) a 'X' (88)
+    CONSTRAINT PROVA_TURMA_LETRA_CK CHECK (ASCII(letra) BETWEEN 65 AND 88)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
