@@ -183,7 +183,7 @@ class QuestaoTest extends TestCase
         ]);
 
         $questao = QUESTAO::factory()->create();
-        DB::table('contem')->insert(['idProva' => $prova->idProva, 'idQuestao' => $questao->idQuestao]);
+        DB::table('contem')->insert(['idAplicacao' => $aplicacao->idAplicacao, 'idQuestao' => $questao->idQuestao]);
 
         ALTERNATIVA::factory()->create(['idQuestao' => $questao->idQuestao]);
         ALTERNATIVA::factory()->create(['idQuestao' => $questao->idQuestao]);
@@ -208,7 +208,7 @@ class QuestaoTest extends TestCase
         ]);
 
         $questao = QUESTAO::factory()->create();
-        DB::table('contem')->insert(['idProva' => $prova->idProva, 'idQuestao' => $questao->idQuestao]);
+        DB::table('contem')->insert(['idAplicacao' => $aplicacao->idAplicacao, 'idQuestao' => $questao->idQuestao]);
 
         $alternativa = ALTERNATIVA::factory()->create(['idQuestao' => $questao->idQuestao]);
         ALTERNATIVA::factory()->create(['idQuestao' => $questao->idQuestao]);
@@ -241,8 +241,14 @@ class QuestaoTest extends TestCase
         ]);
 
         $provaB = PROVA::factory()->create();
+        $aplicacaoB = APLICACAO_PROVA::create([
+            'idProva'        => $provaB->idProva,
+            'tipo'           => 'GERAL',
+            'dataHoraInicio' => now()->subHour(),
+            'dataHoraFim'    => now()->addHour(),
+        ]);
         $questaoDeB = QUESTAO::factory()->create();
-        DB::table('contem')->insert(['idProva' => $provaB->idProva, 'idQuestao' => $questaoDeB->idQuestao]);
+        DB::table('contem')->insert(['idAplicacao' => $aplicacaoB->idAplicacao, 'idQuestao' => $questaoDeB->idQuestao]);
 
         $response = $this->actingAs($this->admin, 'sanctum')
             ->getJson("/questoes/exam/{$aplicacaoA->idAplicacao}/question/{$questaoDeB->idQuestao}");
@@ -261,7 +267,7 @@ class QuestaoTest extends TestCase
             'dataHoraFim'    => now()->addHour(),
         ]);
         $questao = QUESTAO::factory()->create();
-        DB::table('contem')->insert(['idProva' => $provaA->idProva, 'idQuestao' => $questao->idQuestao]);
+        DB::table('contem')->insert(['idAplicacao' => $aplicacaoA->idAplicacao, 'idQuestao' => $questao->idQuestao]);
         REALIZA_PROVA::factory()->naoFinalizada()->create([
             'cpf'         => $this->admin->cpf,
             'idAplicacao' => $aplicacaoA->idAplicacao,

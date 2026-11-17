@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property-read string|null $areaConhecimento Sigla da área (via AREA_CONHECIMENTO), mantida como atributo virtual para não quebrar a API existente.
  *
  * @property AREA_CONHECIMENTO|null $area
- * @property Collection|PROVA[] $provas
+ * @property Collection|APLICACAO_PROVA[] $aplicacoes
  * @property Collection|ALTERNATIVA[] $alternativas
  * @property Collection|RESPOSTA[] $respostas
  *
@@ -70,14 +70,9 @@ class QUESTAO extends Model
             : null;
     }
 
-    public function provas()
+    public function aplicacoes()
     {
-        return $this->belongsToMany(
-            PROVA::class,
-            'contem',
-            'idQuestao',
-            'idProva'
-        );
+        return $this->belongsToMany(APLICACAO_PROVA::class, 'contem', 'idQuestao', 'idAplicacao');
     }
 
     public function alternativas()

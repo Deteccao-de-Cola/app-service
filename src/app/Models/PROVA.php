@@ -58,31 +58,19 @@ class PROVA extends Model
         'ultimaAnalise',
     ];
 
-    public function questoes()
-    {
-        /** @phpstan-ignore-next-line */
-        return $this->belongsToMany(
-            QUESTAO::class,
-            'contem',
-            'idProva',
-            'idQuestao'
-        )->orderBy('contem.idQuestao');
-    }
-
     public function creator()
     {
         return $this->belongsTo(User::class, 'createdBy', 'id');
     }
 
-
-    public function abrange()
-    {
-        return $this->questoes();
-    }
-
     public function aplicacoes()
     {
         return $this->hasMany(APLICACAO_PROVA::class, 'idProva', 'idProva');
+    }
+
+    public function aplicacaoDaArea(?int $idArea): ?APLICACAO_PROVA
+    {
+        return $this->aplicacoes()->where('idArea', $idArea)->first();
     }
 
     public function turmas()
@@ -186,12 +174,8 @@ class PROVA extends Model
             return false;
         }
 
-        $idProva = DB::table('APLICACAO_PROVA')
-            ->where('idAplicacao', $idAplicacao)
-            ->value('idProva');
-
         $totalQuestions = DB::table('contem')
-            ->where('idProva', $idProva)
+            ->where('idAplicacao', $idAplicacao)
             ->count();
 
         if ($totalQuestions == 0) {
@@ -223,12 +207,8 @@ class PROVA extends Model
             ];
         }
 
-        $idProva = DB::table('APLICACAO_PROVA')
-            ->where('idAplicacao', $idAplicacao)
-            ->value('idProva');
-
         $totalQuestions = DB::table('contem')
-            ->where('idProva', $idProva)
+            ->where('idAplicacao', $idAplicacao)
             ->count();
 
         $correctQuestions = DB::table('RESPOSTA')
