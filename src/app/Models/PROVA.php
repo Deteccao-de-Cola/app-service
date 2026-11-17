@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Auth;
  *
  * @property int $idProva
  * @property string|null $titulo
- * @property int|null $tempoMaximo
  * @property int|null $createdBy
  * @property string|null $ultimaAnalise
  * @property Collection|object $questionList
@@ -43,7 +42,6 @@ class PROVA extends Model
     protected $casts = [
         'idProva' => 'int',
         'anoAplicacao' => 'int',
-        'tempoMaximo' => 'int',
         'createdBy' => 'int',
         'salvarTempoResposta' => 'boolean',
         'ultimaAnalise' => 'string',
@@ -55,7 +53,6 @@ class PROVA extends Model
         'serie',
         'periodo',
         'bimestre',
-        'tempoMaximo',
         'createdBy',
         'salvarTempoResposta',
         'ultimaAnalise',

@@ -225,7 +225,7 @@ class ProvaController extends Controller
 
         $provasQuery = DB::table('PROVA')
             ->join('APLICACAO_PROVA', 'PROVA.idProva', '=', 'APLICACAO_PROVA.idProva')
-            ->select('PROVA.idProva', 'PROVA.titulo', 'PROVA.tempoMaximo', 'PROVA.salvarTempoResposta')
+            ->select('PROVA.idProva', 'PROVA.titulo', 'PROVA.salvarTempoResposta')
             ->where('PROVA.titulo', 'LIKE', '%' . $titulo . '%')
             ->where('APLICACAO_PROVA.dataHoraInicio', '<=', $now)
             ->where('APLICACAO_PROVA.dataHoraFim', '>=', $now)
@@ -235,7 +235,7 @@ class ProvaController extends Controller
                     ->where('cpf', '=', $cpf)
                     ->where('finalizada', '=', true);
             })
-            ->groupBy('PROVA.idProva', 'PROVA.titulo', 'PROVA.tempoMaximo', 'PROVA.salvarTempoResposta');
+            ->groupBy('PROVA.idProva', 'PROVA.titulo', 'PROVA.salvarTempoResposta');
 
         if ($user->hasRole('admin')) {
             $provasQuery->where('PROVA.createdBy', '=', $user->id);
@@ -300,7 +300,6 @@ class ProvaController extends Controller
             ->select(
                 'PROVA.idProva',
                 'PROVA.titulo',
-                'PROVA.tempoMaximo',
                 'APLICACAO_PROVA.idAplicacao',
                 'AREA_CONHECIMENTO.sigla as tipo',
                 'APLICACAO_PROVA.dataHoraInicio',
@@ -310,7 +309,6 @@ class ProvaController extends Controller
             ->groupBy(
                 'PROVA.idProva',
                 'PROVA.titulo',
-                'PROVA.tempoMaximo',
                 'APLICACAO_PROVA.idAplicacao',
                 'AREA_CONHECIMENTO.sigla',
                 'APLICACAO_PROVA.dataHoraInicio',
@@ -324,7 +322,6 @@ class ProvaController extends Controller
             return [
                 'idProva' => $row->idProva,
                 'titulo' => $row->titulo,
-                'tempoMaximo' => $row->tempoMaximo,
                 'aplicacoes' => [
                     [
                         'id' => $row->idAplicacao,
@@ -376,7 +373,7 @@ class ProvaController extends Controller
 
         $aplicacao = DB::table('APLICACAO_PROVA')
             ->join('PROVA', 'APLICACAO_PROVA.idProva', '=', 'PROVA.idProva')
-            ->select('APLICACAO_PROVA.*', 'PROVA.titulo', 'PROVA.tempoMaximo', 'PROVA.salvarTempoResposta')
+            ->select('APLICACAO_PROVA.*', 'PROVA.titulo', 'PROVA.salvarTempoResposta')
             ->where('APLICACAO_PROVA.idAplicacao', '=', $idAplicacao)
             ->first();
 
@@ -406,7 +403,6 @@ class ProvaController extends Controller
             'data' => [
                 'questionList' => $questionList,
                 'titulo' => $aplicacao->titulo,
-                'tempoMaximo' => $aplicacao->tempoMaximo,
                 'dataHoraInicio' => $aplicacao->dataHoraInicio,
                 'dataHoraInicioUsuario' => $realizaProva->dataHoraInicio ?? null,
                 'finalizada' => false,

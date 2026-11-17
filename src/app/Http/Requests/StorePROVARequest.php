@@ -26,7 +26,6 @@ class StorePROVARequest extends FormRequest
             'bimestre'            => 'required|in:1B,2B',
             'turmas'              => 'required|array|min:1',
             'turmas.*'            => 'distinct|regex:/^[A-X]$/',
-            'tempoMaximo'         => 'nullable|integer|min:1',
             'salvarTempoResposta' => 'nullable|boolean',
         ];
     }
@@ -73,8 +72,6 @@ class StorePROVARequest extends FormRequest
             'turmas.min'            => 'Selecione ao menos uma turma.',
             'turmas.*.regex'        => 'As turmas devem ser letras de A a X.',
             'turmas.*.distinct'     => 'Uma turma foi informada mais de uma vez.',
-            'tempoMaximo.integer'   => 'O tempo máximo deve ser um número inteiro.',
-            'tempoMaximo.min'       => 'O tempo máximo deve ser no mínimo 1 minuto.',
         ];
     }
 
@@ -91,7 +88,6 @@ class StorePROVARequest extends FormRequest
             'periodo'      => 'período',
             'bimestre'     => 'bimestre',
             'turmas'       => 'turmas',
-            'tempoMaximo'  => 'tempo máximo',
         ];
     }
 }

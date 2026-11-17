@@ -35,7 +35,6 @@ class ProvaTest extends TestCase
         $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson('/provas', [
                 'titulo'      => 'Prova de exemplo',
-                'tempoMaximo' => 60,
             ]);
 
         $response->assertStatus(200);
@@ -57,7 +56,7 @@ class ProvaTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'data' => [
-                '*' => ['id', 'titulo', 'tempoMaximo'],
+                '*' => ['id', 'titulo'],
             ],
         ]);
     }

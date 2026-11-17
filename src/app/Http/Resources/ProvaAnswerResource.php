@@ -19,7 +19,6 @@ class ProvaAnswerResource extends JsonResource
             'idAplicacao' => $this->idAplicacao,
             'idProva' => $this->idProva,
             'titulo' => $this->titulo,
-            'tempoMaximo' => $this->tempoMaximo,
             'dataHoraInicio' => $this->dataHoraInicio ? Carbon::parse($this->dataHoraInicio)->format('Y-m-d H:i:s') : null,
             'dataHoraFim' => $this->dataHoraFim ? Carbon::parse($this->dataHoraFim)->format('Y-m-d H:i:s') : null,
             'answered_count' => $this->answered_count ?? 0,
