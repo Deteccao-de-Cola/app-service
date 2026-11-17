@@ -57,7 +57,6 @@ class PermissionRolesController extends Controller
     public function update(Request $request, permission_roles $permission_roles)
     {
         //
-        echo "alow";
         return 200;
     }
 

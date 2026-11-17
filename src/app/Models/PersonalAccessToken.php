@@ -7,7 +7,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Model;
+use Laravel\Sanctum\PersonalAccessToken as SanctumPersonalAccessToken;
 
 /**
  * Class PersonalAccessToken
@@ -25,27 +25,8 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @package App\Models
  */
-class PersonalAccessToken extends Model
+class PersonalAccessToken extends SanctumPersonalAccessToken
 {
-    protected $table = 'personal_access_tokens';
-
-    protected $casts = [
-        'tokenable_id' => 'int',
-        'last_used_at' => 'datetime',
-        'expires_at' => 'datetime'
-    ];
-
-    protected $hidden = [
-        'token'
-    ];
-
-    protected $fillable = [
-        'tokenable_type',
-        'tokenable_id',
-        'name',
-        'token',
-        'abilities',
-        'last_used_at',
-        'expires_at'
-    ];
+    public const CREATED_AT = 'createdAt';
+    public const UPDATED_AT = 'updatedAt';
 }
