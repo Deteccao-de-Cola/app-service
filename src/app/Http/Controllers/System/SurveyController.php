@@ -21,8 +21,8 @@ class SurveyController extends Controller
 
         DB::table('survey_responses')->insert([
             'cpf'         => $user->cpf,
-            'idAplicacao' => $request->idAplicacao,
-            'respostas'   => json_encode($request->respostas),
+            'idAplicacao' => $request->input('idAplicacao'),
+            'respostas'   => json_encode($request->input('respostas')),
             'created_at'  => now(),
         ]);
 

@@ -250,8 +250,9 @@ class QuestaoTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonPath('data', null);
     }
-    
-    public function test_update_user_question_answer():void{
+
+    public function test_update_user_question_answer(): void
+    {
         $provaA = PROVA::factory()->create();
         $aplicacaoA = APLICACAO_PROVA::create([
             'idProva'        => $provaA->idProva,

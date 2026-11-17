@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Auth;
  * @property string|null $titulo
  * @property int|null $tempoMaximo
  * @property int|null $createdBy
+ * @property string|null $ultimaAnalise
  * @property Collection|object $questionList
  *
  * @property Collection|QUESTAO[] $questoes
@@ -89,6 +90,7 @@ class PROVA extends Model
 
     public function turmas()
     {
+        /** @phpstan-ignore-next-line */
         return $this->hasMany(PROVA_TURMA::class, 'idProva', 'idProva')->orderBy('letra');
     }
 

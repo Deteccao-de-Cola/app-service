@@ -14,7 +14,10 @@ use Illuminate\Support\Facades\Http;
 
 class AnalisarProva implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     public int $tries = 1;
     public int $timeout = 1260;
@@ -23,7 +26,8 @@ class AnalisarProva implements ShouldQueue
     public function __construct(
         public Processamento $processamento,
         public string $metric = 'both',
-    ) {}
+    ) {
+    }
 
     public function handle(): void
     {

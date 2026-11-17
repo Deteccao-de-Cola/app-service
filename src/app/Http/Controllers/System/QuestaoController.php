@@ -121,6 +121,7 @@ class QuestaoController extends Controller
         $idProva = $validated['idProva'] ?? null;
         unset($validated['idProva']);
 
+        /** @var QUESTAO $question */
         $question = QUESTAO::create($validated);
 
         if ($idProva) {

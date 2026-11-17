@@ -59,6 +59,7 @@ class ProvaController extends Controller
         $validated['createdBy'] = $user->id;
 
         $prova = DB::transaction(function () use ($validated, $turmas) {
+            /** @var PROVA $prova */
             $prova = PROVA::create($validated);
             $prova->turmas()->createMany(array_map(fn ($letra) => ['letra' => $letra], $turmas));
             return $prova;
@@ -407,7 +408,7 @@ class ProvaController extends Controller
                 'titulo' => $aplicacao->titulo,
                 'tempoMaximo' => $aplicacao->tempoMaximo,
                 'dataHoraInicio' => $aplicacao->dataHoraInicio,
-                'dataHoraInicioUsuario' => $realizaProva?->dataHoraInicio ?? null,
+                'dataHoraInicioUsuario' => $realizaProva->dataHoraInicio ?? null,
                 'finalizada' => false,
             ]
         ];

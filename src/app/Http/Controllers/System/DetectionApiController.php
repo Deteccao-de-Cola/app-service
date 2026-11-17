@@ -15,6 +15,7 @@ class DetectionApiController extends Controller
 {
     public function comparison(RetriveAnalyticsRequest $request)
     {
+        /** @var PROVA $prova */
         $prova = PROVA::findOrFail($request->examId);
 
         if ($prova->ultimaAnalise !== null && !$request->boolean('force')) {
@@ -32,7 +33,7 @@ class DetectionApiController extends Controller
             AnalisarProva::dispatch($processamento, $request->input('metric', 'both'))
                 ->onQueue('sequencial');
         }
-        
+
         return response()->json([
             'processamentoId' => $processamento->id,
             'status' => $processamento->status,

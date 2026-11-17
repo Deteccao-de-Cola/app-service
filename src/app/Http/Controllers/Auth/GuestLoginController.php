@@ -22,10 +22,10 @@ class GuestLoginController extends Controller
             'cpf'  => ['nullable', 'string'],
         ]);
 
-        $cpfProvided = filled($request->cpf);
+        $cpfProvided = filled($request->input('cpf'));
 
         if ($cpfProvided) {
-            $cpf = preg_replace('/\D/', '', $request->cpf);
+            $cpf = preg_replace('/\D/', '', $request->input('cpf'));
 
             if (!Helper::validaCPF($cpf)) {
                 return response()->json([
@@ -44,7 +44,7 @@ class GuestLoginController extends Controller
         }
 
         $user = User::create([
-            'name'     => $request->name,
+            'name'     => $request->input('name'),
             'email'    => 'guest_' . Str::uuid() . '@provatest.local',
             'password' => Hash::make(self::GUEST_PASSWORD),
             'cpf'      => $cpf,

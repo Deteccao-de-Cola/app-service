@@ -1,8 +1,23 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Class Processamento
+ *
+ * @property int $id
+ * @property int $idProva
+ * @property string $status
+ * @property string|null $erro
+ * @property \Carbon\Carbon|null $iniciado_em
+ * @property \Carbon\Carbon|null $concluido_em
+ *
+ * @property PROVA $prova
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder
+ */
 class Processamento extends Model
 {
     protected $fillable = ['dados', 'status', 'erro', 'iniciado_em', 'concluido_em', 'idProva'];

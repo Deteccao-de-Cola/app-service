@@ -1,11 +1,12 @@
 <?php
 
 namespace App\Services;
+
 use Illuminate\Support\Facades\DB;
 
 class MigracaoRespostas
 {
-    public static function execute(int $contestId):void
+    public static function execute(int $contestId): void
     {
         $sourceId = 1;
 
@@ -32,8 +33,8 @@ class MigracaoRespostas
                 ON p.idProva = ap.idProva
             WHERE ap.idProva = ?
             AND u.id IS NOT NULL
-        ", [$contestId]);     
-        
+        ", [$contestId]);
+
         $dados = [];
 
         if (!empty($respostasMigradas)) {
