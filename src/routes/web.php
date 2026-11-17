@@ -28,20 +28,21 @@ use Illuminate\Support\Facades\Artisan;
  * Run the following routes if is the app first run
  */
 
-Route::get('/clear', function () {
-    Artisan::call('cache:clear');
-    Artisan::call('config:clear');
-    Artisan::call('config:cache');
-    Artisan::call('view:clear');
+// Route::get('/clear', function () {
+//     Artisan::call('cache:clear');
+//     Artisan::call('config:clear');
+//     Artisan::call('config:cache');
+//     Artisan::call('view:clear');
+//
+//     return "Cleared!";
+// });
 
-    return "Cleared!";
-});
-
-Route::post('user/{user}', [UserController::class, 'update'])->name('user.update');
+Route::post('user/{user}', [UserController::class, 'update'])
+    ->middleware(['auth:sanctum', 'verified', 'can:update usuario'])
+    ->name('user.update');
 
 Route::get('/', function () {
-    echo "aloooha";
-    return ['Laravel' => phpinfo()];
+    return ['status' => 'ok'];
 });
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
@@ -71,7 +72,8 @@ Route::group(['middleware' => ['auth:sanctum', 'verified']], function () {
     });
 });
 
-Route::put('user-confirm-info', [UserController::class, 'updateCurrentUser']);
+Route::put('user-confirm-info', [UserController::class, 'updateCurrentUser'])
+    ->middleware(['auth:sanctum']);
 
 Route::get('areas-conhecimento', [AreaConhecimentoController::class, 'index'])
     ->middleware(['auth:sanctum', 'verified'])
@@ -260,7 +262,7 @@ Route::post('survey', [SurveyController::class, 'store'])
     ->middleware(['auth:sanctum'])
     ->name('survey.store');
 
-Route::prefix('api/detection')->group(function () {
+Route::prefix('api/detection')->middleware(['auth:sanctum', 'verified'])->group(function () {
     // Route::get('jaccard', [DetectionApiController::class, 'jaccard'])->name('alternativas.jaccard');
     // Route::get('damerau-levenshtein', [DetectionApiController::class, 'damerauLevenshtein'])->name('alternativas.damerau_levenshtein');
     Route::get('comparison', [DetectionApiController::class, 'comparison'])->name('alternativas.comparison');
