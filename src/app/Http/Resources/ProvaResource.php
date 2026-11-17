@@ -17,6 +17,11 @@ class ProvaResource extends JsonResource
         return [
             'id'                  => $this->idProva,
             'titulo'              => $this->titulo,
+            'anoAplicacao'        => $this->anoAplicacao,
+            'serie'               => $this->serie,
+            'periodo'             => $this->periodo,
+            'bimestre'            => $this->bimestre,
+            'turmas'              => $this->whenLoaded('turmas', fn () => $this->turmas->pluck('letra')),
             'tempoMaximo'         => $this->tempoMaximo,
             'salvarTempoResposta' => (bool) $this->salvarTempoResposta,
             'aplicacoes'          => AplicacaoProvaResource::collection($this->whenLoaded('aplicacoes')),

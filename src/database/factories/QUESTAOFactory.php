@@ -13,8 +13,8 @@ class QUESTAOFactory extends Factory
     public function definition(): array
     {
         return [
-            'nome' => $this->faker->sentence(6),
-            'descricao' => $this->faker->paragraph(3),
+            'descricao' => $this->faker->sentence(6),
+            'observacao' => $this->faker->paragraph(3),
         ];
     }
 

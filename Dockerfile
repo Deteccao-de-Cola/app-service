@@ -1,5 +1,9 @@
 FROM php:8.2.1-fpm
 
+RUN sed -i '/security/d' /etc/apt/sources.list \
+    && sed -i 's|http://deb.debian.org/debian|http://archive.debian.org/debian|g' /etc/apt/sources.list \
+    && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
+
 RUN apt-get update && apt-get install -y \
     build-essential \
     libfreetype-dev \
@@ -16,7 +20,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) gd pdo_mysql mysqli zip
+    && docker-php-ext-install -j$(nproc) gd pdo_mysql mysqli zip pcntl
 
 RUN echo "memory_limit=1G" > /usr/local/etc/php/conf.d/memory.ini
 

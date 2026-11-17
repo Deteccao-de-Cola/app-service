@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Alternativa;
+use App\Models\ALTERNATIVA;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -13,6 +13,6 @@ class AlternativaSeeder extends Seeder
      */
     public function run(): void
     {
-        Alternativa::factory()->count(9999)->create();
+        ALTERNATIVA::factory()->count(9999)->create();
     }
 }

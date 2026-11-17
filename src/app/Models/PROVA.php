@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Auth;
  * @property string|null $titulo
  * @property int|null $tempoMaximo
  * @property int|null $createdBy
+ * @property string|null $ultimaAnalise
  * @property Collection|object $questionList
  *
  * @property Collection|QUESTAO[] $questoes
@@ -41,6 +42,7 @@ class PROVA extends Model
 
     protected $casts = [
         'idProva' => 'int',
+        'anoAplicacao' => 'int',
         'tempoMaximo' => 'int',
         'createdBy' => 'int',
         'salvarTempoResposta' => 'boolean',
@@ -49,6 +51,10 @@ class PROVA extends Model
 
     protected $fillable = [
         'titulo',
+        'anoAplicacao',
+        'serie',
+        'periodo',
+        'bimestre',
         'tempoMaximo',
         'createdBy',
         'salvarTempoResposta',
@@ -80,6 +86,73 @@ class PROVA extends Model
     public function aplicacoes()
     {
         return $this->hasMany(APLICACAO_PROVA::class, 'idProva', 'idProva');
+    }
+
+    public function turmas()
+    {
+        /** @phpstan-ignore-next-line */
+        return $this->hasMany(PROVA_TURMA::class, 'idProva', 'idProva')->orderBy('letra');
+    }
+
+    /**
+     * Provas do mesmo ano, série, período e bimestre não dividem turma (mesma regra do import).
+     * Devolve a mensagem de erro, ou null se não houver conflito. Na edição, $idProva é a própria prova.
+     */
+    public static function conflitoDeTurmas(array $dados, ?int $idProva = null): ?string
+    {
+        $conflitos = DB::table('PROVA as p')
+            ->join('PROVA_TURMA as t', 't.idProva', '=', 'p.idProva')
+            ->when($idProva, fn ($query) => $query->where('p.idProva', '<>', $idProva))
+            ->where('p.anoAplicacao', $dados['anoAplicacao'])
+            ->where('p.serie', (string) $dados['serie'])
+            ->where('p.periodo', $dados['periodo'])
+            ->where('p.bimestre', $dados['bimestre'])
+            ->whereIn('t.letra', $dados['turmas'])
+            ->orderBy('p.idProva')
+            ->orderBy('t.letra')
+            ->get(['p.idProva', 't.letra']);
+
+        if ($conflitos->isEmpty()) {
+            return null;
+        }
+
+        $provas = $conflitos->groupBy('idProva')
+            ->map(fn ($linhas, $id) => "prova {$id} (" . $linhas->pluck('letra')->implode(', ') . ')')
+            ->implode('; ');
+
+        return "Turmas já usadas em outra prova do mesmo ano, série, período e bimestre: {$provas}.";
+    }
+
+    /**
+     * idProva da prova com exatamente esta identificação (mesmo ano, série, período, bimestre
+     * e mesmo conjunto de turmas), ou null. É a prova que um reimport atualiza.
+     */
+    public static function idComMesmasTurmas(array $dados): ?int
+    {
+        $turmas = $dados['turmas'];
+        sort($turmas);
+
+        $idProva = DB::table('PROVA as p')
+            ->join('PROVA_TURMA as t', 't.idProva', '=', 'p.idProva')
+            ->where('p.anoAplicacao', $dados['anoAplicacao'])
+            ->where('p.serie', (string) $dados['serie'])
+            ->where('p.periodo', $dados['periodo'])
+            ->where('p.bimestre', $dados['bimestre'])
+            ->groupBy('p.idProva')
+            ->havingRaw("GROUP_CONCAT(t.letra ORDER BY t.letra SEPARATOR '') = ?", [implode('', $turmas)])
+            ->value('p.idProva');
+
+        return $idProva === null ? null : (int) $idProva;
+    }
+
+    /**
+     * Título no formato do import ('3 ano - matutino - 2B - HIJKLMN'). A coluna titulo ainda
+     * é obrigatória; isto sai quando o Resource passar a montar o título a partir dos campos.
+     */
+    public static function tituloGerado(array $dados, array $turmas): string
+    {
+        sort($turmas);
+        return "{$dados['serie']} ano - {$dados['periodo']} - {$dados['bimestre']} - " . implode('', $turmas);
     }
 
     public function realizacoes()

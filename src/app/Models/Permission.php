@@ -28,6 +28,9 @@ class Permission extends Model
 {
     protected $table = 'permissions';
 
+    public const CREATED_AT = 'createdAt';
+    public const UPDATED_AT = 'updatedAt';
+
     protected $fillable = [
         'name',
         'guard_name'

@@ -17,8 +17,8 @@ class QuestaoResource extends JsonResource
     {
         return [
             'id' => $this->idQuestao,
-            'nome' => strip_tags(html_entity_decode($this->nome ?? '', ENT_QUOTES, 'UTF-8')),
             'descricao' => strip_tags(html_entity_decode($this->descricao ?? '', ENT_QUOTES, 'UTF-8')),
+            'observacao' => strip_tags(html_entity_decode($this->observacao ?? '', ENT_QUOTES, 'UTF-8')),
             'dificuldade' => $this->dificuldade,
             'areaConhecimento' => $this->areaConhecimento,
             'provas' => ProvaResource::collection($this->whenLoaded('provas')),

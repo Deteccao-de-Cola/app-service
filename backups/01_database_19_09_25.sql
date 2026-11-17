@@ -233,12 +233,19 @@ DROP TABLE IF EXISTS `PROVA`;
 CREATE TABLE PROVA (
     idProva INT AUTO_INCREMENT,
     titulo VARCHAR(100) NOT NULL,
+    anoAplicacao SMALLINT NOT NULL,
+    serie ENUM('1', '2', '3') NOT NULL,
+    periodo ENUM('matutino', 'vespertino') NOT NULL,
+    bimestre ENUM('1B', '2B') NOT NULL,
     tempoMaximo INT,
     salvarTempoResposta TINYINT,
     createdBy INT,
     ultimaAnalise LONGTEXT NULL DEFAULT NULL,
 
     CONSTRAINT PROVA_PK PRIMARY KEY (idProva),
+
+    -- A prova é identificada por estes campos mais as turmas (PROVA_TURMA)
+    KEY PROVA_IDENTIFICACAO_IDX (anoAplicacao, serie, periodo, bimestre),
 
     CONSTRAINT PROVA_users_FK
         FOREIGN KEY (createdBy)
@@ -248,14 +255,33 @@ CREATE TABLE PROVA (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
+-- Table structure for table `PROVA_TURMA`
+--
+
+DROP TABLE IF EXISTS `PROVA_TURMA`;
+CREATE TABLE PROVA_TURMA (
+    idProva INT NOT NULL,
+    letra   CHAR(1) NOT NULL,
+
+    CONSTRAINT PROVA_TURMA_PK PRIMARY KEY (idProva, letra),
+
+    CONSTRAINT PROVA_TURMA_PROVA_FK
+        FOREIGN KEY (idProva) REFERENCES PROVA(idProva)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+
+    -- ASCII evita a comparação sem distinção de maiúsculas da collation: só passam 'A' (65) a 'X' (88)
+    CONSTRAINT PROVA_TURMA_LETRA_CK CHECK (ASCII(letra) BETWEEN 65 AND 88)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
 -- Table structure for table `QUESTAO`
 --
 
 DROP TABLE IF EXISTS `QUESTAO`;
 CREATE TABLE QUESTAO (
     idQuestao INT AUTO_INCREMENT,
-    nome TEXT NOT NULL,
     descricao TEXT NOT NULL,
+    observacao TEXT NOT NULL,
     dificuldade ENUM('FACIL', 'MEDIA', 'DIFICIL', 'MUITO_DIFICIL'),
     idArea INT NOT NULL,
 
@@ -415,3 +441,34 @@ CREATE TABLE realiza_prova (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+
+CREATE TABLE `processamentos` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `idProva` INT NOT NULL,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'pendente',
+  `erro` TEXT NULL,
+  `iniciado_em` TIMESTAMP NULL DEFAULT NULL,
+  `concluido_em` TIMESTAMP NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `processamentos_status_index` (`status`),
+  KEY `processamentos_idprova_status_index` (`idProva`, `status`),
+  CONSTRAINT `processamentos_idprova_foreign`
+    FOREIGN KEY (`idProva`) REFERENCES `PROVA` (`idProva`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE `jobs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `queue` VARCHAR(255) NOT NULL,
+  `payload` LONGTEXT NOT NULL,
+  `attempts` TINYINT UNSIGNED NOT NULL,
+  `reserved_at` INT UNSIGNED NULL,
+  `available_at` INT UNSIGNED NOT NULL,
+  `created_at` INT UNSIGNED NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `jobs_queue_index` (`queue`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

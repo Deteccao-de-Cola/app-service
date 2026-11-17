@@ -2,7 +2,7 @@ CREATE TABLE respostas_lake (
     id INT NOT NULL AUTO_INCREMENT,
     sourceId INT NOT NULL,
     contestId INT NULL,
-    respondidaEm DATETIME NOT NULL,
+    respondidaEm DATETIME NULL,
     itemId INT NOT NULL,
     respostaUsuario VARCHAR(255),
     userId INT NOT NULL,
@@ -16,6 +16,11 @@ CREATE TABLE respostas_lake (
 ALTER TABLE respostas_lake
     ADD COLUMN tipoProva ENUM('CN', 'COD', 'HUM', 'MAT', 'GERAL') NULL,
     ADD COLUMN dataHoraFim DATETIME NULL;
+
+-- Cobre o padrao "ultima resposta por (userId, itemId) dentro de um contestId"
+-- usado por select_user_questions no detection-service (evita full table scan)
+ALTER TABLE respostas_lake
+    ADD INDEX idx_respostas_lake_contest_user_item_id (contestId, userId, itemId, id);
 
 -- Queries uteis para esta tabela
 -- SELECT DISTINCT(itemId), COUNT(itemId) AS total FROM respostas_lake GROUP BY itemId ORDER BY  total DESC

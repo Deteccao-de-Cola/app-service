@@ -36,9 +36,16 @@ class UserController extends Controller
         $email = $request->input('email');
         $userType = $request->input('userType');
         $userStatus = $request->input('status');
+        $search = $request->input('search');
 
         $builder = USER::where('name', 'LIKE', "%" . $name . "%")
             ->where('email', 'LIKE', "%" . $email . "%");
+        if ($search != '') {
+            $builder->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%" . $search . "%")
+                    ->orWhere('email', 'LIKE', "%" . $search . "%");
+            });
+        }
         if ($userType != "") {
             if ($userType == "aluno") {
                 $builder->has('aluno');
