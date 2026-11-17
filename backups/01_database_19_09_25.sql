@@ -237,7 +237,6 @@ CREATE TABLE PROVA (
     serie ENUM('1', '2', '3') NOT NULL,
     periodo ENUM('matutino', 'vespertino') NOT NULL,
     bimestre ENUM('1B', '2B') NOT NULL,
-    tempoMaximo INT,
     salvarTempoResposta TINYINT,
     createdBy INT,
     ultimaAnalise LONGTEXT NULL DEFAULT NULL,

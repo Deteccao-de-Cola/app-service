@@ -13,7 +13,6 @@ class PROVAFactory extends Factory
     {
         return [
             'titulo'              => $this->faker->unique()->sentence(4),
-            'tempoMaximo'         => $this->faker->numberBetween(30, 180),
             'salvarTempoResposta' => $this->faker->boolean(),
         ];
     }
