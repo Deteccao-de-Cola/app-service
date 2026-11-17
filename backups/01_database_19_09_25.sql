@@ -266,10 +266,7 @@ CREATE TABLE PROVA_TURMA (
 
     CONSTRAINT PROVA_TURMA_PROVA_FK
         FOREIGN KEY (idProva) REFERENCES PROVA(idProva)
-        ON DELETE CASCADE ON UPDATE CASCADE,
-
-    -- ASCII evita a comparação sem distinção de maiúsculas da collation: só passam 'A' (65) a 'X' (88)
-    CONSTRAINT PROVA_TURMA_LETRA_CK CHECK (ASCII(letra) BETWEEN 65 AND 88)
+        ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
