@@ -266,6 +266,7 @@ Route::prefix('api/detection')->middleware(['auth:sanctum', 'verified'])->group(
     Route::post('importar-csv', [DetectionApiController::class, 'importarCSV'])->name('detection.importar_csv');
     Route::get('entrega-jaccard', [DetectionApiController::class, 'entregaJaccard'])->name('detection.entrega_jaccard');
     Route::get('entrega-jaccard/permutacao', [DetectionApiController::class, 'entregaJaccardPermutacao'])->name('detection.entrega_jaccard_permutacao');
+    Route::get('analise-geral', [DetectionApiController::class, 'analiseGeral'])->name('detection.analise_geral');
 });
 
 Route::get('proxy/heatmap/{filename}', [DetectionApiController::class, 'proxyHeatmap'])
