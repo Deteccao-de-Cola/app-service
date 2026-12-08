@@ -128,7 +128,7 @@ class DetectionApiController extends Controller
 
         $dados = $request->only(['anoAplicacao', 'serie', 'periodo', 'bimestre', 'turmas']);
 
-        // Reimportar a mesma prova (mesmo conjunto de turmas) pode; cruzar com outra prova, não
+        // Reimportar a mesma prova (mesmo conjunto de turmas) pode; cruzar com outra prova
         $conflito = PROVA::conflitoDeTurmas($dados, PROVA::idComMesmasTurmas($dados));
         if ($conflito) {
             throw ValidationException::withMessages(['turmas' => $conflito]);

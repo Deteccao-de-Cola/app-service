@@ -17,8 +17,6 @@ ALTER TABLE respostas_lake
     ADD COLUMN tipoProva ENUM('CN', 'COD', 'HUM', 'MAT', 'GERAL') NULL,
     ADD COLUMN dataHoraFim DATETIME NULL;
 
--- Cobre o padrao "ultima resposta por (userId, itemId) dentro de um contestId"
--- usado por select_user_questions no detection-service (evita full table scan)
 ALTER TABLE respostas_lake
     ADD INDEX idx_respostas_lake_contest_user_item_id (contestId, userId, itemId, id);
 
