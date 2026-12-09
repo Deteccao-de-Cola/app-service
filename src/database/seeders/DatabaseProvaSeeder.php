@@ -4,6 +4,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\APLICACAO_PROVA;
 use App\Models\PROVA;
 use App\Models\QUESTAO;
 use App\Models\ALTERNATIVA;
@@ -30,7 +31,11 @@ class DatabaseProvaSeeder extends Seeder
 
             $questoesSelecionadas = $questoes->random($numQuestoes)->pluck('idQuestao')->toArray();
 
-            $prova->questoes()->attach($questoesSelecionadas);
+            $aplicacao = APLICACAO_PROVA::factory()->create([
+                'idProva' => $prova->idProva,
+                'tipo'    => 'GERAL',
+            ]);
+            $aplicacao->questoes()->attach($questoesSelecionadas);
 
         });
         $totalRespostas = 0;
@@ -40,8 +45,10 @@ class DatabaseProvaSeeder extends Seeder
             $provasParaResponder = $provas->random(rand(1, $provas->count()));
 
             foreach ($provasParaResponder as $prova) {
+                $aplicacao = APLICACAO_PROVA::where('idProva', $prova->idProva)->first();
+
                 $questoesDaProva = DB::table('contem')
-                    ->where('idProva', $prova->idProva)
+                    ->where('idAplicacao', $aplicacao->idAplicacao)
                     ->pluck('idQuestao')
                     ->toArray();
 
@@ -58,7 +65,7 @@ class DatabaseProvaSeeder extends Seeder
                         RESPOSTA::factory()->create([
                             'cpf' => $user->cpf,
                             'idQuestao' => $idQuestao,
-                            'idProva' => $prova->idProva,
+                            'idAplicacao' => $aplicacao->idAplicacao,
                             'resposta' => $alternativas[array_rand($alternativas)]
                         ]);
                         $totalRespostas++;

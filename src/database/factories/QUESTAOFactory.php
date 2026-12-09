@@ -15,6 +15,7 @@ class QUESTAOFactory extends Factory
         return [
             'descricao' => $this->faker->sentence(6),
             'observacao' => $this->faker->paragraph(3),
+            'idArea' => DB::table('AREA_CONHECIMENTO')->where('sigla', 'GERAL')->value('idArea'),
         ];
     }
 

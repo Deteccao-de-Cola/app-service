@@ -226,10 +226,6 @@ Route::prefix('provas')->middleware(['auth:sanctum', 'verified'])->group(functio
         ->middleware('can:manage prova questions')
         ->name('provas.questions.update');
 
-    Route::post('/{Prova}/questions-with-pivot', [ProvaController::class, 'updateQuestionsWithPivot'])
-        ->middleware('can:manage prova questions')
-        ->name('provas.questions.update.pivot');
-
 });
 
 Route::prefix('alternativas')->middleware(['auth:sanctum', 'verified'])->group(function () {

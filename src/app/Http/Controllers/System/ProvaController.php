@@ -5,6 +5,7 @@ namespace App\Http\Controllers\System;
 use App\Http\Controllers\Controller;
 use App\Models\APLICACAO_PROVA;
 use App\Models\PROVA;
+use App\Models\QUESTAO;
 use App\Http\Requests\StorePROVARequest;
 use App\Http\Requests\UpdatePROVARequest;
 use App\Http\Resources\AplicacaoProvaResource;
@@ -70,7 +71,16 @@ class ProvaController extends Controller
 
     public function show(PROVA $Prova)
     {
-        $Prova->load('questoes.alternativas', 'aplicacoes', 'turmas');
+        $Prova->load('aplicacoes.questoes.alternativas', 'turmas');
+
+        $questoes = collect();
+        foreach ($Prova->aplicacoes as $aplicacao) {
+            foreach ($aplicacao->questoes as $questao) {
+                $questoes->push($questao);
+            }
+        }
+        $Prova->setRelation('questoes', $questoes);
+
         return ProvaResource::make($Prova);
     }
 
@@ -104,8 +114,9 @@ class ProvaController extends Controller
     public function getQuestionIdsFromContest($idProva)
     {
         $data = DB::table('contem')
-            ->select('idQuestao AS id')
-            ->where('idProva', '=', $idProva)
+            ->join('APLICACAO_PROVA', 'APLICACAO_PROVA.idAplicacao', '=', 'contem.idAplicacao')
+            ->select('contem.idQuestao AS id')
+            ->where('APLICACAO_PROVA.idProva', '=', $idProva)
             ->get();
 
         return ['data' => $data];
@@ -130,39 +141,31 @@ class ProvaController extends Controller
             ], 422);
         }
 
-        $Prova->abrange()->sync($validator->validated()['idQuestao']);
+        $questoesPorAplicacao = [];
+        foreach ($Prova->aplicacoes as $aplicacao) {
+            $questoesPorAplicacao[$aplicacao->idAplicacao] = [];
+        }
+
+        $questoes = QUESTAO::whereIn('idQuestao', $validator->validated()['idQuestao'])->get();
+        foreach ($questoes as $questao) {
+            $aplicacao = $Prova->aplicacaoDaArea($questao->idArea);
+            if (!$aplicacao) {
+                return response()->json([
+                    'message' => "A questão {$questao->idQuestao} é de uma área que esta prova não tem.",
+                ], 422);
+            }
+            $questoesPorAplicacao[$aplicacao->idAplicacao][] = $questao->idQuestao;
+        }
+
+        DB::transaction(function () use ($Prova, $questoesPorAplicacao) {
+            foreach ($Prova->aplicacoes as $aplicacao) {
+                $aplicacao->questoes()->sync($questoesPorAplicacao[$aplicacao->idAplicacao]);
+            }
+        });
 
         return response()->json([
             'message' => 'Questões atualizadas com sucesso',
             'total_questions' => count($validator->validated()['idQuestao']),
-        ]);
-    }
-
-    public function updateQuestionsWithPivot(Request $request, PROVA $Prova)
-    {
-        $validator = Validator::make($request->all(), [
-            'questoes' => 'required|array',
-            'questoes.*.idQuestao' => 'required|integer|exists:QUESTAO,idQuestao',
-            'questoes.*.pontuacao' => 'nullable|numeric',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'message' => 'Validation failed',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $syncData = [];
-        foreach ($validator->validated()['questoes'] as $questao) {
-            $syncData[$questao['idQuestao']] = ['pontuacao' => $questao['pontuacao'] ?? null];
-        }
-
-        $Prova->abrange()->sync($syncData);
-
-        return response()->json([
-            'message' => 'Questões atualizadas com sucesso',
-            'total_questions' => count($syncData),
         ]);
     }
 
@@ -389,7 +392,7 @@ class ProvaController extends Controller
                     ->where('RESPOSTA.cpf', '=', $cpf)
                     ->where('RESPOSTA.idAplicacao', '=', $idAplicacao);
             })
-            ->where('contem.idProva', '=', $aplicacao->idProva)
+            ->where('contem.idAplicacao', '=', $idAplicacao)
             ->get();
 
         foreach ($questionList as $question) {
@@ -536,7 +539,7 @@ class ProvaController extends Controller
                     ->where('RESPOSTA.cpf', '=', $cpf)
                     ->where('RESPOSTA.idAplicacao', '=', $idAplicacao);
             })
-            ->where('contem.idProva', '=', $idProva)
+            ->where('contem.idAplicacao', '=', $idAplicacao)
             ->get();
 
         $questionResults = $this->resolveCorrect($questionResults);

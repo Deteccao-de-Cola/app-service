@@ -3,15 +3,20 @@
 namespace App\Http\Controllers\System;
 
 use App\Http\Controllers\Controller;
+use App\Models\AREA_CONHECIMENTO;
+use App\Models\PROVA;
 use App\Models\QUESTAO;
+use App\Models\APLICACAO_PROVA;
 use App\Http\Requests\StoreQUESTAORequest;
 use App\Http\Requests\UpdateQUESTAORequest;
 use App\Http\Resources\QuestaoResource;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class QuestaoController extends Controller
 {
@@ -28,7 +33,8 @@ class QuestaoController extends Controller
             // ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
             ->when($filters['idProva'], function ($query, $idProva) {
                 return $query->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
-                    ->where('contem.idProva', $idProva);
+                    ->join('APLICACAO_PROVA', 'APLICACAO_PROVA.idAplicacao', '=', 'contem.idAplicacao')
+                    ->where('APLICACAO_PROVA.idProva', $idProva);
             })
             ->when($filters['areaConhecimento'], function ($query, $areaConhecimento) {
                 return $query->whereHas('area', function ($q) use ($areaConhecimento) {
@@ -79,7 +85,8 @@ class QuestaoController extends Controller
             })
             ->when($filters['idProva'], function ($query, $idProva) {
                 return $query->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
-                    ->where('contem.idProva', $idProva);
+                    ->join('APLICACAO_PROVA', 'APLICACAO_PROVA.idAplicacao', '=', 'contem.idAplicacao')
+                    ->where('APLICACAO_PROVA.idProva', $idProva);
             });
 
         if ($filters['questionType'] == 1) {
@@ -121,11 +128,24 @@ class QuestaoController extends Controller
         $idProva = $validated['idProva'] ?? null;
         unset($validated['idProva']);
 
+        $aplicacao = null;
+        if ($idProva) {
+            $idArea = AREA_CONHECIMENTO::where('sigla', $validated['areaConhecimento'])->value('idArea');
+            /** @var PROVA $prova */
+            $prova = PROVA::findOrFail($idProva);
+            $aplicacao = $prova->aplicacaoDaArea($idArea);
+            if (!$aplicacao) {
+                throw ValidationException::withMessages([
+                    'idProva' => 'Esta prova não tem aplicação da área da questão.',
+                ]);
+            }
+        }
+
         /** @var QUESTAO $question */
         $question = QUESTAO::create($validated);
 
-        if ($idProva) {
-            $question->provas()->attach($idProva);
+        if ($aplicacao) {
+            $aplicacao->questoes()->attach($question->idQuestao);
         }
 
         return QuestaoResource::make($question)->response()->setStatusCode(201);
@@ -156,10 +176,6 @@ class QuestaoController extends Controller
         $user = Auth::user();
         $cpf = $user->cpf;
 
-        $idProva = DB::table('APLICACAO_PROVA')
-            ->where('idAplicacao', $idAplicacao)
-            ->value('idProva');
-
         $question = DB::table('QUESTAO')
             ->select('QUESTAO.idQuestao AS id', 'QUESTAO.descricao', 'QUESTAO.observacao', 'RESPOSTA.resposta')
             ->join('contem', 'QUESTAO.idQuestao', '=', 'contem.idQuestao')
@@ -168,7 +184,7 @@ class QuestaoController extends Controller
                     ->where('RESPOSTA.cpf', '=', $cpf)
                     ->where('RESPOSTA.idAplicacao', '=', $idAplicacao);
             })
-            ->where('contem.idProva', '=', $idProva)
+            ->where('contem.idAplicacao', '=', $idAplicacao)
             ->where('QUESTAO.idQuestao', '=', $idQuestao)
             ->first();
 
@@ -185,7 +201,7 @@ class QuestaoController extends Controller
     public function show(QUESTAO $Questao)
     {
         $data = QuestaoResource::make(
-            $Questao->load('alternativas', 'provas')
+            $Questao->load('alternativas', 'aplicacoes.prova')
         );
         return $data;
     }
@@ -245,13 +261,9 @@ class QuestaoController extends Controller
             ], 400);
         }
 
-        $idProva = DB::table('APLICACAO_PROVA')
-            ->where('idAplicacao', $validated['idAplicacao'])
-            ->value('idProva');
-
         if (!DB::table('contem')
             ->where('idQuestao', '=', $Questao->idQuestao)
-            ->where('idProva', '=', $idProva)
+            ->where('idAplicacao', '=', $validated['idAplicacao'])
             ->exists()
         ) {
             Log::error('Questao nao pertence a prova', [
@@ -298,21 +310,48 @@ class QuestaoController extends Controller
         $idProva = $validated['idProva'] ?? null;
         unset($validated['idProva']);
 
-        $Questao->update($validated);
+        DB::transaction(function () use ($Questao, $validated, $hasIdProva, $idProva) {
+            $Questao->update($validated);
 
-        if ($hasIdProva) {
-            $idProva ? $Questao->provas()->sync([$idProva]) : $Questao->provas()->detach();
-        }
+            if ($hasIdProva) {
+                if ($idProva) {
+                    /** @var PROVA $prova */
+                    $prova = PROVA::findOrFail($idProva);
+                    $aplicacao = $prova->aplicacaoDaArea($Questao->idArea);
+                    if (!$aplicacao) {
+                        throw ValidationException::withMessages([
+                            'idProva' => 'Esta prova não tem aplicação da área da questão.',
+                        ]);
+                    }
+                    $Questao->aplicacoes()->sync([$aplicacao->idAplicacao]);
+                } else {
+                    $Questao->aplicacoes()->detach();
+                }
+            }
+        });
 
         return QuestaoResource::make($Questao);
     }
 
     public function getQuestionListByUserResponse(Request $request)
     {
-        $questionList = $request->input('questionList', []);
-        if (is_string($questionList[0] ?? null)) {
-            $questionList = explode(',', $questionList[0]);
-        }
+
+        /**
+         * $aplicacao = DB::table('APLICACAO_PROVA')
+         *  ->where('idAplicacao', $idAplicacao)
+         *  ->first();
+         *  if ($aplicacao === null) {
+         *      return ['data' => null, 'error' => 'Aplicação não encontrada.'];
+         *  }
+         *  $agora = Carbon::now();
+         *  $fim = Carbon::parse($aplicacao->dataHoraFim);
+         *  if ($agora->lessThanOrEqualTo($fim)) {
+         *      return ['data' => null, 'error' => 'O resultado fica disponível após ' . $fim->format('d/m/Y H:i') . '.'];
+         *  }
+         * 
+         * 
+         */
+        
 
         $idAplicacao = $request->input('idAplicacao');
 
@@ -321,20 +360,37 @@ class QuestaoController extends Controller
         $cpf = $user->cpf;
         $error = '';
 
-        $userRespondeData = QUESTAO::with('alternativas')
-            ->with(['respostas' => function ($query) use ($cpf, $idAplicacao) {
-                $query->where('cpf', '=', $cpf);
-                if ($idAplicacao) {
-                    $query->where('idAplicacao', '=', $idAplicacao);
-                }
-                $query->orderBy('dataHoraResposta', 'DESC');
-            }])
-            ->whereIn('idQuestao', $questionList)
+        $userRespondeData = DB::table("contem")
+            ->select("QUESTAO.idQuestao AS id","RESPOSTA.resposta", "QUESTAO.descricao", "QUESTAO.observacao", "QUESTAO.dificuldade", "AREA_CONHECIMENTO.nome")
+            ->join("QUESTAO", "contem.idQuestao", "=", "QUESTAO.idQuestao")
+            ->leftJoin("RESPOSTA", function ($join) use ($cpf, $idAplicacao) {
+                $join->on("QUESTAO.idQuestao", "=", "RESPOSTA.idQuestao")
+                    ->where("RESPOSTA.cpf", "=", $cpf)
+                    ->where("RESPOSTA.idAplicacao", "=", $idAplicacao);
+            })
+            ->leftJoin("AREA_CONHECIMENTO", "QUESTAO.idArea", "=", "AREA_CONHECIMENTO.idArea")
+            ->where("contem.idAplicacao", "=", $idAplicacao)
+            ->orderBy("contem.idQuestao")
             ->get();
+        
+        $respostas = [];
 
-        $data = QuestaoResource::collection($userRespondeData);
+        if(sizeof($userRespondeData) > 0){
+            foreach($userRespondeData as $resposta){
+                $resposta->alternativas = DB::table("ALTERNATIVA")
+                    ->select("ALTERNATIVA.idAlternativa AS id", "descricao", "ALTERNATIVA.idQuestao", "ALTERNATIVA.alternativaCorreta" )
+                    ->where("idQuestao", "=", $resposta->id)
+                    ->get();
 
-        return ['data' => $data, 'error' => $error];
+                $resposta->respostas = ($resposta->resposta === null) ? [] : [["resposta" => $resposta->resposta]];
+  
+                $respostas[] = $resposta;
+            }
+        }    
+
+
+        return ['data' => $respostas, 'error' => $error];
+        
     }
 
     public function destroy(QUESTAO $Questao)

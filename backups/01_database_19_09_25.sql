@@ -316,14 +316,14 @@ CREATE TABLE ALTERNATIVA (
 
 DROP TABLE IF EXISTS `contem`;
 CREATE TABLE contem (
-    idProva INT NOT NULL,
+    idAplicacao INT NOT NULL,
     idQuestao INT NOT NULL,
 
-    CONSTRAINT contem_PK PRIMARY KEY (idProva, idQuestao),
+    CONSTRAINT contem_PK PRIMARY KEY (idAplicacao, idQuestao),
 
-    CONSTRAINT contem_PROVA_FK
-        FOREIGN KEY (idProva)
-        REFERENCES PROVA(idProva)
+    CONSTRAINT contem_APLICACAO_FK
+        FOREIGN KEY (idAplicacao)
+        REFERENCES APLICACAO_PROVA(idAplicacao)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
 
