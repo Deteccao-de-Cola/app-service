@@ -336,22 +336,22 @@ class QuestaoController extends Controller
     public function getQuestionListByUserResponse(Request $request)
     {
 
-        $idAplicacao = (int) $request->input('idAplicacao');
+        /**
+         * $aplicacao = DB::table('APLICACAO_PROVA')
+         *  ->where('idAplicacao', $idAplicacao)
+         *  ->first();
+         *  if ($aplicacao === null) {
+         *      return ['data' => null, 'error' => 'Aplicação não encontrada.'];
+         *  }
+         *  $agora = Carbon::now();
+         *  $fim = Carbon::parse($aplicacao->dataHoraFim);
+         *  if ($agora->lessThanOrEqualTo($fim)) {
+         *      return ['data' => null, 'error' => 'O resultado fica disponível após ' . $fim->format('d/m/Y H:i') . '.'];
+         *  }
+         * 
+         * 
+         */
         
-        $aplicacao = DB::table('APLICACAO_PROVA')
-            ->where('idAplicacao', $idAplicacao)
-            ->first();
-
-        if ($aplicacao === null) {
-            return ['data' => null, 'error' => 'Aplicação não encontrada.'];
-        }
-
-        $agora = Carbon::now();
-        $fim = Carbon::parse($aplicacao->dataHoraFim);
-
-        if ($agora->lessThanOrEqualTo($fim)) {
-            return ['data' => null, 'error' => 'O resultado fica disponível após ' . $fim->format('d/m/Y H:i') . '.'];
-        }
 
         $idAplicacao = $request->input('idAplicacao');
 
