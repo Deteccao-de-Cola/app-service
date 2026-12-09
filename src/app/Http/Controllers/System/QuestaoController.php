@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\AREA_CONHECIMENTO;
 use App\Models\PROVA;
 use App\Models\QUESTAO;
+use App\Models\APLICACAO_PROVA;
 use App\Http\Requests\StoreQUESTAORequest;
 use App\Http\Requests\UpdateQUESTAORequest;
 use App\Http\Resources\QuestaoResource;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -333,9 +335,22 @@ class QuestaoController extends Controller
 
     public function getQuestionListByUserResponse(Request $request)
     {
-        $questionList = $request->input('questionList', []);
-        if (is_string($questionList[0] ?? null)) {
-            $questionList = explode(',', $questionList[0]);
+
+        $idAplicacao = (int) $request->input('idAplicacao');
+        
+        $aplicacao = DB::table('APLICACAO_PROVA')
+            ->where('idAplicacao', $idAplicacao)
+            ->first();
+
+        if ($aplicacao === null) {
+            return ['data' => null, 'error' => 'Aplicação não encontrada.'];
+        }
+
+        $agora = Carbon::now();
+        $fim = Carbon::parse($aplicacao->dataHoraFim);
+
+        if ($agora->lessThanOrEqualTo($fim)) {
+            return ['data' => null, 'error' => 'O resultado fica disponível após ' . $fim->format('d/m/Y H:i') . '.'];
         }
 
         $idAplicacao = $request->input('idAplicacao');
@@ -345,20 +360,37 @@ class QuestaoController extends Controller
         $cpf = $user->cpf;
         $error = '';
 
-        $userRespondeData = QUESTAO::with('alternativas')
-            ->with(['respostas' => function ($query) use ($cpf, $idAplicacao) {
-                $query->where('cpf', '=', $cpf);
-                if ($idAplicacao) {
-                    $query->where('idAplicacao', '=', $idAplicacao);
-                }
-                $query->orderBy('dataHoraResposta', 'DESC');
-            }])
-            ->whereIn('idQuestao', $questionList)
+        $userRespondeData = DB::table("contem")
+            ->select("QUESTAO.idQuestao AS id","RESPOSTA.resposta", "QUESTAO.descricao", "QUESTAO.observacao", "QUESTAO.dificuldade", "AREA_CONHECIMENTO.nome")
+            ->join("QUESTAO", "contem.idQuestao", "=", "QUESTAO.idQuestao")
+            ->leftJoin("RESPOSTA", function ($join) use ($cpf, $idAplicacao) {
+                $join->on("QUESTAO.idQuestao", "=", "RESPOSTA.idQuestao")
+                    ->where("RESPOSTA.cpf", "=", $cpf)
+                    ->where("RESPOSTA.idAplicacao", "=", $idAplicacao);
+            })
+            ->leftJoin("AREA_CONHECIMENTO", "QUESTAO.idArea", "=", "AREA_CONHECIMENTO.idArea")
+            ->where("contem.idAplicacao", "=", $idAplicacao)
+            ->orderBy("contem.idQuestao")
             ->get();
+        
+        $respostas = [];
 
-        $data = QuestaoResource::collection($userRespondeData);
+        if(sizeof($userRespondeData) > 0){
+            foreach($userRespondeData as $resposta){
+                $resposta->alternativas = DB::table("ALTERNATIVA")
+                    ->select("ALTERNATIVA.idAlternativa AS id", "descricao", "ALTERNATIVA.idQuestao", "ALTERNATIVA.alternativaCorreta" )
+                    ->where("idQuestao", "=", $resposta->id)
+                    ->get();
 
-        return ['data' => $data, 'error' => $error];
+                $resposta->respostas = ($resposta->resposta === null) ? [] : [["resposta" => $resposta->resposta]];
+  
+                $respostas[] = $resposta;
+            }
+        }    
+
+
+        return ['data' => $respostas, 'error' => $error];
+        
     }
 
     public function destroy(QUESTAO $Questao)
