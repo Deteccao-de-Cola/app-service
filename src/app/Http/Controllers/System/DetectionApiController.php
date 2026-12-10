@@ -81,6 +81,16 @@ class DetectionApiController extends Controller
             ->header('Content-Type', 'application/json');
     }
 
+    public function analiseGeral()
+    {
+        $response = Http::timeout(300)->get(
+            'http://detection-service:8000/api/analise-geral/'
+        );
+
+        return response($response->body(), $response->status())
+            ->header('Content-Type', 'application/json');
+    }
+
     public function proxyHeatmap(string $filename)
     {
         if (!preg_match('/^[a-zA-Z0-9_\-]+\.png$/', $filename)) {
