@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Shared\Helper;
 use App\Models\User;
+use Faker\Factory as FakerFactory;
+use Faker\Generator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -17,37 +18,16 @@ class GuestLoginController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'cpf'  => ['nullable', 'string'],
-        ]);
+        // só entra quem marcou a caixa do termo
+        $request->validate(['consentimento' => ['accepted']]);
 
-        $cpfProvided = filled($request->input('cpf'));
-
-        if ($cpfProvided) {
-            $cpf = preg_replace('/\D/', '', $request->input('cpf'));
-
-            if (!Helper::validaCPF($cpf)) {
-                return response()->json([
-                    'message' => 'CPF inválido. Insira um CPF válido ou deixe o campo em branco.',
-                ], 422);
-            }
-
-            $existing = User::where('cpf', $cpf)->first();
-            if ($existing) {
-                Auth::login($existing);
-                $request->session()->regenerate();
-                return $this->loginResponse();
-            }
-        } else {
-            $cpf = $this->generateUniqueFakeCPF();
-        }
+        $faker = FakerFactory::create('pt_BR');
 
         $user = User::create([
-            'name'     => $request->input('name'),
+            'name'     => $faker->name(),
             'email'    => 'guest_' . Str::uuid() . '@provatest.local',
             'password' => Hash::make(self::GUEST_PASSWORD),
-            'cpf'      => $cpf,
+            'cpf'      => $this->generateUniqueFakeCPF($faker),
             'status'   => 1,
         ]);
 
@@ -62,10 +42,11 @@ class GuestLoginController extends Controller
         return $this->loginResponse();
     }
 
-    private function generateUniqueFakeCPF(): string
+    // CPF fictício do Faker, sem repetir um já cadastrado
+    private function generateUniqueFakeCPF(Generator $faker): string
     {
         do {
-            $digits = str_pad((string) random_int(0, 99999999999), 11, '0', STR_PAD_LEFT);
+            $digits = (string) $faker->format('cpf', [false]);
         } while (User::where('cpf', $digits)->exists());
 
         return $digits;

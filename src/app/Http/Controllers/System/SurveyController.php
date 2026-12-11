@@ -19,12 +19,11 @@ class SurveyController extends Controller
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
-        DB::table('survey_responses')->insert([
-            'cpf'         => $user->cpf,
-            'idAplicacao' => $request->input('idAplicacao'),
-            'respostas'   => json_encode($request->input('respostas')),
-            'created_at'  => now(),
-        ]);
+        // uma resposta por participante: se enviar de novo, vale a última
+        DB::table('survey_responses')->updateOrInsert(
+            ['cpf' => $user->cpf, 'idAplicacao' => $request->input('idAplicacao')],
+            ['respostas' => json_encode($request->input('respostas')), 'created_at' => now()]
+        );
 
         return response()->json(['message' => 'Respostas da pesquisa registradas com sucesso.']);
     }
