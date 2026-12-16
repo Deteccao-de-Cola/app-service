@@ -79,10 +79,6 @@ class PROVA extends Model
         return $this->hasMany(PROVA_TURMA::class, 'idProva', 'idProva')->orderBy('letra');
     }
 
-    /**
-     * Provas do mesmo ano, série, período e bimestre não dividem turma (mesma regra do import).
-     * Devolve a mensagem de erro, ou null se não houver conflito. Na edição, $idProva é a própria prova.
-     */
     public static function conflitoDeTurmas(array $dados, ?int $idProva = null): ?string
     {
         $conflitos = DB::table('PROVA as p')
@@ -108,10 +104,7 @@ class PROVA extends Model
         return "Turmas já usadas em outra prova do mesmo ano, série, período e bimestre: {$provas}.";
     }
 
-    /**
-     * idProva da prova com exatamente esta identificação (mesmo ano, série, período, bimestre
-     * e mesmo conjunto de turmas), ou null. É a prova que um reimport atualiza.
-     */
+
     public static function idComMesmasTurmas(array $dados): ?int
     {
         $turmas = $dados['turmas'];
@@ -131,8 +124,7 @@ class PROVA extends Model
     }
 
     /**
-     * Título no formato do import ('3 ano - matutino - 2B - HIJKLMN'). A coluna titulo ainda
-     * é obrigatória; isto sai quando o Resource passar a montar o título a partir dos campos.
+     * Título no formato do import ('3 ano - matutino - 2B - HIJKLMN'). Coluna mantida para facilitar consultas. (embora seja inconsistente com regras de banco)
      */
     public static function tituloGerado(array $dados, array $turmas): string
     {
