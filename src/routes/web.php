@@ -154,6 +154,11 @@ Route::prefix('provas')->middleware(['auth:sanctum', 'verified'])->group(functio
         ->middleware('can:read prova')
         ->name('provas.past');
 
+    // antes de /{Prova}, senão "filtros" seria lido como id de prova
+    Route::get('/filtros', [ProvaController::class, 'filtros'])
+        ->middleware('can:read prova')
+        ->name('provas.filtros');
+
     Route::get('/answers', [ProvaController::class, 'getAll'])
         ->middleware('can:read prova')
         ->name('alternativas.read_all');
