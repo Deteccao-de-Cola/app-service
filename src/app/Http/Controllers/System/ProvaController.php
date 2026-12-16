@@ -23,20 +23,108 @@ class ProvaController extends Controller
     {
         $titulo = $request->input('titulo', '');
         $per_page = $request->input('per_page', 15);
+        $turmas = $this->listaDoFiltro($request, 'turmas');
+        $areas = $this->listaDoFiltro($request, 'areas');
+        $ano = $this->valorDoFiltro($request, 'anoAplicacao');
+        $serie = $this->valorDoFiltro($request, 'serie');
+        $periodo = $this->valorDoFiltro($request, 'periodo');
 
         /** @var \App\Models\User $user */
         $user = auth()->user();
 
         $query = PROVA::query()
-            ->where('titulo', 'LIKE', '%' . $titulo . '%');
+            ->select('PROVA.*')
+            ->selectSub(function ($sub) {
+                $sub->from('APLICACAO_PROVA as ap')
+                    ->join('AREA_CONHECIMENTO as ac', 'ac.idArea', '=', 'ap.idArea')
+                    ->whereColumn('ap.idProva', 'PROVA.idProva')
+                    ->selectRaw("GROUP_CONCAT(DISTINCT ac.sigla ORDER BY ac.sigla SEPARATOR ', ')");
+            }, 'areas')
+            ->where('titulo', 'LIKE', '%' . $titulo . '%')
+            ->when($turmas, function ($query, $turmas) {
+                return $query->leftJoin('PROVA_TURMA', 'PROVA_TURMA.idProva', '=', 'PROVA.idProva')
+                    ->whereIn('PROVA_TURMA.letra', $turmas)
+                    ->groupBy('PROVA.idProva');
+            })
+
+            ->when($areas, function ($query, $areas) {
+                return $query->whereExists(function ($sub) use ($areas) {
+                    $sub->from('APLICACAO_PROVA as ap')
+                        ->join('AREA_CONHECIMENTO as ac', 'ac.idArea', '=', 'ap.idArea')
+                        ->whereColumn('ap.idProva', 'PROVA.idProva')
+                        ->whereIn('ac.sigla', $areas);
+                });
+            })
+            ->when($ano, fn ($query, $ano) => $query->where('PROVA.anoAplicacao', (int) $ano))
+
+            ->when($serie, fn ($query, $serie) => $query->where('PROVA.serie', $serie))
+            ->when($periodo, fn ($query, $periodo) => $query->where('PROVA.periodo', $periodo));
 
         if (!$user->hasRole('admin')) {
             $query->where('createdBy', '=', $user->id);
         }
 
         return ProvaResource::collection(
-            $query->orderBy('idProva', 'desc')->paginate($per_page)
+            $query->orderBy('PROVA.idProva', 'desc')->paginate($per_page)
         );
+    }
+
+    /**
+     * Valores que os filtros da listagem podem assumir (distintos, só entre as provas que o usuário enxerga):
+     * ano, série, período e as áreas das aplicações. A tela monta os campos a partir disso.
+     */
+    public function filtros()
+    {
+        /** @var \App\Models\User $user */
+        $user = auth()->user();
+        $dono = fn ($query) => $query->when(
+            !$user->hasRole('admin'),
+            fn ($q) => $q->where('PROVA.createdBy', $user->id)
+        );
+
+        $distintos = fn (string $coluna, string $ordem = 'asc') => $dono(DB::table('PROVA'))
+            ->whereNotNull($coluna)
+            ->distinct()
+            ->orderBy($coluna, $ordem)
+            ->pluck($coluna);
+
+        return response()->json(['data' => [
+            'anos'     => $distintos('anoAplicacao', 'desc'),
+            'series'   => $distintos('serie'),
+            'periodos' => $distintos('periodo'),
+            'areas'    => $dono(DB::table('PROVA'))
+                ->join('APLICACAO_PROVA as ap', 'ap.idProva', '=', 'PROVA.idProva')
+                ->join('AREA_CONHECIMENTO as ac', 'ac.idArea', '=', 'ap.idArea')
+                ->distinct()
+                ->orderBy('ac.sigla')
+                ->pluck('ac.sigla'),
+        ]]);
+    }
+
+    /**
+     * Lista enviada pelo filtro (turmas[]=A&turmas[]=B), em maiúsculas e sem vazios.
+     *
+     * @return string[]
+     */
+    private function listaDoFiltro(Request $request, string $campo): array
+    {
+        return collect($request->input($campo, []))
+            ->filter(fn ($valor) => is_scalar($valor))
+            ->map(fn ($valor) => strtoupper(trim((string) $valor)))
+            ->filter(fn ($valor) => $valor !== '')
+            ->unique()
+            ->values()
+            ->all();
+    }
+    private function valorDoFiltro(Request $request, string $campo): ?string
+    {
+        $valor = $request->input($campo);
+
+        if (!is_scalar($valor) || trim((string) $valor) === '') {
+            return null;
+        }
+
+        return trim((string) $valor);
     }
 
     public function verifyUnique(Request $request)
