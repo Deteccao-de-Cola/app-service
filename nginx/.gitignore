@@ -1,2 +1,7 @@
 ./certs/*
 /certs/*
+
+# chaves e certificados nunca vao para o git
+*.key
+*.pem
+/certs_valid_*/
